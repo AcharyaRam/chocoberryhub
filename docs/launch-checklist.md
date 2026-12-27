@@ -31,6 +31,6 @@ Nothing here has been done yet. Publishing is a separate decision for the owner.
 ## Known limits
 
 - The site takes no payments, keeps no orders, and cannot tell whether a customer pressed send.
-- On a slow 4G phone the opening takes about 7 seconds, including the loading screen. On 2G or 3G, with data saver on, or with 2 GB of memory or less, visitors get drawings instead of 3D.
+- On a slow 4G phone the opening takes about 7 seconds, including the loading screen. On a very slow connection (under 0.7 Mbps), with data saver on, or with 2 GB of memory or less, visitors get drawings instead of 3D.
 - iPhones and Firefox do not report a slow connection, so they always get the 3D.
 - There is no visitor counting. Adding it needs an account and a decision about privacy.
