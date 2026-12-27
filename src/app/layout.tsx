@@ -1,0 +1,21 @@
+import type { Metadata, Viewport } from "next";
+import { anek, bagel, shrikhand } from "@/lib/fonts";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: "ChocoBerry Hub",
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = { themeColor: "#4e1a06" };
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en-IN"
+      className={`${anek.variable} ${shrikhand.variable} ${bagel.variable}`}
+    >
+      <body>{children}</body>
+    </html>
+  );
+}

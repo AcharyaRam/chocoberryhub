@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/*
+ * Brand colours. Tailwind's default palette is removed on purpose, so only
+ * these can be used. src/data/palette.ts repeats them for the style board and
+ * a test keeps the two in step.
+ */
+@theme {
+  --color-*: initial;
+  --color-pink: #f9b3bf;
+  --color-berry: #ce1126;
+  --color-chocolate: #4e1a06;
+  --color-cream: #fbf1e0;
+  --color-wafer: #f8d8a8;
+
+  /* Illustration and product colours, not for text or backgrounds. */
+  --color-berry-deep: #a90c1d;
+  --color-leaf: #2f6b34;
+  --color-coat-milk: #8a4420;
+  --color-coat-dark: #37120a;
+  --color-coat-white: #f7e6c6;
+  --color-shine-milk: #b87040;
+  --color-shine-dark: #70301c;
+  --color-shine-white: #fffaf0;
+
+  --ease-pour: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-anek);
+}
+
+/* The three headline candidates. The scale makes them equally wide. */
+[data-headline="shrikhand"] {
+  --headline-font: var(--font-shrikhand);
+  --headline-weight: 400;
+  --headline-stretch: 100%;
+  --headline-scale: 1;
+  --headline-leading: 1;
+  --headline-tracking: -0.01em;
+}
+[data-headline="bagel"] {
+  --headline-font: var(--font-bagel);
+  --headline-weight: 400;
+  --headline-stretch: 100%;
+  --headline-scale: 1.13;
+  --headline-leading: 0.92;
+  --headline-tracking: -0.01em;
+}
+[data-headline="anek"] {
+  --headline-font: var(--font-anek);
+  --headline-weight: 800;
+  --headline-stretch: 125%;
+  --headline-scale: 0.96;
+  --headline-leading: 0.98;
+  --headline-tracking: -0.035em;
+}
+
+/*
+ * What a button looks like depends on what it sits on. Set data-ground on the
+ * section and the buttons inside follow.
+ */
+[data-ground] {
+  --btn: var(--color-berry);
+  --btn-text: var(--color-cream);
+  --btn-line: var(--color-chocolate);
+  --dip: var(--color-chocolate);
+  --dip-text: var(--color-cream);
+  --focus: var(--color-chocolate);
+}
+[data-ground="berry"] {
+  --btn: var(--color-cream);
+  --btn-text: var(--color-berry);
+  --btn-line: var(--color-cream);
+  --focus: var(--color-cream);
+}
+[data-ground="chocolate"] {
+  --btn: var(--color-pink);
+  --btn-text: var(--color-chocolate);
+  --btn-line: var(--color-pink);
+  --dip: var(--color-berry);
+  --focus: var(--color-cream);
+}
+
+@layer base {
+  html {
+    background: var(--color-chocolate);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-pink);
+    color: var(--color-chocolate);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.5;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus, var(--color-chocolate));
+    outline-offset: 3px;
+  }
+}
+
+/* Headlines. Set the size with [--size:...]. */
+@utility headline {
+  font-family: var(--headline-font);
+  font-weight: var(--headline-weight);
+  font-stretch: var(--headline-stretch);
+  font-size: calc(var(--size, 4rem) * var(--headline-scale));
+  line-height: var(--headline-leading);
+  letter-spacing: var(--headline-tracking);
+}
+
+@utility gutter {
+  padding-inline: clamp(1.25rem, 3.2vw, 4rem);
+}
+
+/* The dip: chocolate with a wavy surface rises through the button. */
+.dip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    color 0.25s 0.08s,
+    scale 0.2s var(--ease-pour);
+}
+.dip::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.75rem -3rem -2px;
+  background: var(--dip);
+  translate: -1.5rem 102%;
+  transition: translate 0.55s var(--ease-pour);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 6C8 6 8 0 16 0S28 12 36 12 42 6 48 6V12H0Z'/%3E%3C/svg%3E");
+  mask:
+    var(--wave) repeat-x 0 0 / 48px 12px,
+    linear-gradient(#000 0 0) no-repeat 0 11.5px / 100% 100%;
+}
+@media (hover: hover) {
+  .dip:hover {
+    color: var(--dip-text);
+  }
+  .dip:hover::before {
+    translate: 1.5rem 0;
+  }
+}
+.dip:focus-visible {
+  color: var(--dip-text);
+}
+.dip:focus-visible::before {
+  translate: 1.5rem 0;
+}
+.dip:active {
+  scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
