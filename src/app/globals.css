@@ -214,3 +214,17 @@
     transition-delay: 0s !important;
   }
 }
+
+/*
+ * On a weak phone the opening starts as it will stay: a dipped strawberry with
+ * its words and choices. Set here because no script has run yet.
+ */
+[data-light] [data-act="hero"] [data-in~="still"] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0;
+}
+[data-light] [data-act="hero"] [data-in="hero"] {
+  visibility: hidden;
+  opacity: 0;
+}

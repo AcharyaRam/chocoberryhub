@@ -1,10 +1,14 @@
 import type { Metadata, Viewport } from "next";
+import { baseUrl, launched } from "@/data/site";
 import { anek, shrikhand } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(baseUrl),
   title: { default: "ChocoBerry Hub", template: "%s | ChocoBerry Hub" },
-  robots: { index: false, follow: false },
+  robots: { index: launched, follow: launched },
+  // Phones would otherwise turn prices and times into phone links.
+  formatDetection: { telephone: false, address: false, email: false },
 };
 
 export const viewport: Viewport = { themeColor: "#4e1a06" };

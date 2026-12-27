@@ -45,12 +45,12 @@ function Prices({ line, size, chosen }: { line: ProductLine; size?: SizeId; chos
       {line.variants.map((variant) => {
         const { chocolate } = variant;
         const amount = priceOf(variant, size);
+        const label = variant.printedName ?? chocolateNames[chocolate].replace(" Chocolate", "");
         return (
           <li key={chocolate} className={columns[chocolate]}>
             <Link
               href={dessertHref(line.slug, chocolate, size)}
-              aria-label={`${line.name}, ${nameOf(variant)}${size ? `, ${size}` : ""}, ₹${amount}`}
-              className="group/price flex h-full flex-col items-center gap-2 py-2 text-center"
+              className="group/price relative flex h-full flex-col items-center gap-2 py-2 text-center"
             >
               <span aria-hidden="true" className="relative size-7 transition-[scale] duration-300 ease-pour group-hover/price:scale-120 sm:size-8">
                 <span className={`absolute -inset-1.5 rounded-full bg-chocolate transition-[scale] duration-300 ease-pour ${chosen === chocolate ? "" : "scale-50"}`} />
@@ -58,7 +58,12 @@ function Prices({ line, size, chosen }: { line: ProductLine; size?: SizeId; chos
                 <span className="absolute inset-0 rounded-full" style={{ background: swatches[chocolate] }} />
               </span>
               <span className={`flex flex-1 items-start text-[0.95rem] leading-tight sm:text-lg sm:leading-tight ${chosen === chocolate ? "font-extrabold" : "font-medium"}`}>
-                {variant.printedName ?? chocolateNames[chocolate].replace(" Chocolate", "")}
+                <span className="sr-only">{line.name}, </span>
+                {label}
+                <span className="sr-only">
+                  {nameOf(variant).slice(label.length)}
+                  {size && `, ${size}`},{" "}
+                </span>
               </span>
               <Price amount={amount} className="text-[1.35rem] sm:text-3xl" />
             </Link>

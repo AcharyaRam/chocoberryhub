@@ -85,6 +85,7 @@ export function Footer() {
           <div className="sm:pt-2.5">
             <p className="font-extrabold">{stall.hours}</p>
             <p>{stall.address}</p>
+            {stall.fssai && <p>FSSAI {stall.fssai}</p>}
           </div>
         </div>
       </div>

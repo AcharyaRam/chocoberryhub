@@ -1,0 +1,36 @@
+# Launch checklist
+
+Nothing here has been done yet. Publishing is a separate decision for the owner.
+
+## From the owner
+
+| Needed | Why | Must have before launch? |
+|---|---|---|
+| Web address (domain) | The site needs a home. Buying one costs money, so it is yours to do | Yes |
+| Hosting account | The computer that serves the site. Vercel's free plan is for personal, non-commercial use, so a business needs a paid plan or another host | Yes |
+| One real test order from a phone | Proves Krupa's WhatsApp receives it | Yes |
+| A look at the site on a real phone | It has only been tested on simulated phones | Yes |
+| Check the 7 dessert descriptions | We wrote them from the menu pictures | Yes |
+| FSSAI number | 14 digits, from the certificate. It appears in the footer | Strongly advised |
+| Eggless or not, and allergens | Customers will ask. The site says nothing until you confirm | Strongly advised |
+| Nights you close | The open sign assumes you open every night | Yes |
+| Logo file | The name is plain text, and the browser tab shows our strawberry drawing | Can follow later |
+| Photos of the desserts | The drawings stand in for them | Can follow later |
+
+## On launch day
+
+1. Put the address in `src/data/site.ts`. This one line lets Google in and corrects the sharing links and site map.
+2. Put the FSSAI number in `src/data/stall.ts`.
+3. Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build`.
+4. Publish, only after the owner says yes.
+5. Open the live site on a real phone: opening, menu, cart, WhatsApp, map, phone calls.
+6. Share a dessert link in WhatsApp and check its picture appears.
+7. Test the home and menu pages at https://search.google.com/test/rich-results
+8. Add the site to Google Search Console, and the address to the stall's Google Business Profile and Instagram. These need the owner's accounts.
+
+## Known limits
+
+- The site takes no payments, keeps no orders, and cannot tell whether a customer pressed send.
+- On a slow 4G phone the opening takes about 7 seconds, including the loading screen. On 2G or 3G, with data saver on, or with 2 GB of memory or less, visitors get drawings instead of 3D.
+- iPhones and Firefox do not report a slow connection, so they always get the 3D.
+- There is no visitor counting. Adding it needs an account and a decision about privacy.

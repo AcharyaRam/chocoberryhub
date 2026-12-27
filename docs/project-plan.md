@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phases 1 to 5 are approved. Phase 6 (cart and WhatsApp ordering) is built and waiting for owner approval. Phase 7 has not started.
+Status: Phases 1 to 6 are approved. Phase 7 (polish and launch preparation) is built and waiting for owner approval. The site is not published. What is left is in `launch-checklist.md`.
 Prepared 27 December 2026.
 
 ---
@@ -299,8 +299,8 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 
 | Question | Needed by |
 |---|---|
-| Which logo is the official one, and do you have the original file? | Phase 3 |
+| Which logo is the official one, and do you have the original file? | Whenever ready |
 | Real photos of the 8 desserts, to replace the drawings | Whenever ready |
 | Are there nights you close, such as festivals? The open-now sign assumes none. | Before launch |
 | Are the desserts eggless / pure veg? Any allergens to state besides nuts? The site is silent until answered. | Before launch |
-| Do you have an FSSAI number to display, and a domain name? | Phase 7 |
+| Do you have an FSSAI number to display, and a domain name? | Before launch |

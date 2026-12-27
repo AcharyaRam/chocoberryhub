@@ -16,10 +16,10 @@ export function Makers() {
           <li key={phone} className="border-b-2 border-cream">
             <a
               href={callUrl(phone)}
-              aria-label={`Call ${name}, ${spokenPhone(phone)}`}
               className="dip gutter flex flex-col gap-4 py-7 -outline-offset-6! active:scale-100! beside:flex-row beside:items-center beside:justify-between beside:py-[3.2vw]"
             >
               <span className="headline [--size:clamp(2.6rem,12.4vw,6rem)] beside:[--size:clamp(3rem,7.6vw,10rem)]">
+                <span className="sr-only">Call </span>
                 {name}
               </span>
               <span className="flex items-center gap-4 text-2xl leading-none font-bold whitespace-nowrap tabular-nums sm:text-3xl beside:text-[clamp(1.5rem,2.5vw,3rem)]">

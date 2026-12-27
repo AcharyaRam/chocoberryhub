@@ -6,6 +6,8 @@ export const stall = {
   address: "Trident Complex, Racecourse, Vadodara",
   hours: "Open 10 PM to 3 AM",
   instagram: "chocoberry_hub",
+  /** The 14 digits on the certificate. The footer shows it once filled in. */
+  fssai: "",
   makers: [
     { name: "Krupa Desai", phone: "7567982057" },
     { name: "Divyesh Thakkar", phone: "6354109267" },

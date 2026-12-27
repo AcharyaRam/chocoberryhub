@@ -1,3 +1,5 @@
+import { WEAK_TEST } from "./weak";
+
 /** How far the opening has loaded. The story reports, the loader listens. */
 
 type Report = { amount: number; horizon: number };
@@ -22,9 +24,10 @@ export function onLoaded(listener: (report: Report) => void) {
 
 /**
  * Runs before the page is first painted. The loader shows once per visit, and
- * gives up by itself if the rest of the page never arrives.
+ * gives up by itself if the rest of the page never arrives. A weak phone never
+ * sees it: the page is marked `data-light` and starts with the drawing.
  */
-export const INTRO_SCRIPT = `(function(){var d=document.documentElement;try{if(sessionStorage.getItem("chocoberry-intro"))return}catch(e){return}d.dataset.intro="pending";setTimeout(function(){d.dataset.intro="done"},12000)})()`;
+export const INTRO_SCRIPT = `(function(){var d=document.documentElement;if(${WEAK_TEST}){d.dataset.light="true";return}try{if(sessionStorage.getItem("chocoberry-intro"))return}catch(e){return}d.dataset.intro="pending";setTimeout(function(){d.dataset.intro="done"},12000)})()`;
 
 export function finishIntro() {
   document.documentElement.dataset.intro = "done";

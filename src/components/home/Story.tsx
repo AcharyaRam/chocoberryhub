@@ -14,6 +14,7 @@ import { LayeredGlass } from "@/components/ui/LayeredGlass";
 import { findLine, type Chocolate } from "@/data/menu";
 import { reportLoaded } from "@/lib/intro";
 import { openMenu } from "@/lib/panels";
+import { tooWeakFor3D } from "@/lib/weak";
 import { glideTo } from "@/lib/scroll";
 
 /** Length of each chapter, in hundredths of a screen height. */
@@ -29,6 +30,15 @@ const coats: { id: Coat; label: string; color: string }[] = [
   { id: "dark", label: "Dark", color: "var(--color-coat-dark)" },
   { id: "white", label: "White", color: "var(--color-coat-white)" },
 ];
+
+/**
+ * Asked for as soon as this file runs, without waiting for the page to wake up.
+ * A weak phone never downloads it at all.
+ */
+const scenery =
+  typeof window === "undefined" || tooWeakFor3D() ? null : import("@/components/three/scene");
+// Whatever goes wrong is dealt with where it is used.
+scenery?.catch(() => {});
 
 const glassLine = findLine("strawberry-in-glass");
 
@@ -152,7 +162,7 @@ export function Story() {
     };
 
     document.fonts.ready.then(() => reportLoaded(0.35));
-    import("@/components/three/scene")
+    (scenery ?? Promise.reject())
       .then(async ({ createStoryScene }) => {
         reportLoaded(0.7);
         // Let the loader draw once before the heavy work begins.
@@ -207,7 +217,7 @@ export function Story() {
       data-bare=""
       data-act="hero"
       data-words="0"
-      className="relative bg-pink motion-reduce:h-[220svh]! data-[simple=true]:h-[220svh]!"
+      className="relative bg-pink motion-reduce:h-[220svh]! in-data-light:h-[220svh]! data-[simple=true]:h-[220svh]!"
       style={{ height: `${TOTAL + 100}svh` }}
     >
       <div className="sticky top-0 h-svh overflow-hidden">
@@ -250,6 +260,13 @@ export function Story() {
           className="pointer-events-none absolute inset-0 size-full transition-opacity duration-500 data-[state=failed]:hidden data-[state=loading]:opacity-0"
           data-state={state}
         />
+        {/* What a weak phone sees while the scripts are still on their way. */}
+        {state === "loading" && (
+          <DippedStrawberry
+            chocolate="milk"
+            className="absolute inset-x-0 bottom-[16svh] mx-auto hidden h-[46svh] w-auto in-data-light:block beside:right-[12vw] beside:bottom-[12svh] beside:mr-0 beside:h-[66svh]"
+          />
+        )}
         {state === "failed" && (
           <>
             <DippedStrawberry

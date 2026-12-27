@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { sharing } from "@/lib/sharing";
 import { findLine, menu, startingPrice } from "@/data/menu";
 import { NextDessert } from "./NextDessert";
 import { Product } from "./Product";
@@ -8,7 +9,11 @@ export function dessertMetadata(slug: string): Metadata {
   const { from, varies } = startingPrice(line);
   return {
     title: line.name,
-    description: `${line.about.replace("{chocolate}", "chocolate")} ${varies ? "From " : ""}₹${from}.`,
+    ...sharing(
+      `${line.name} | ChocoBerry Hub`,
+      `${line.about.replace("{chocolate}", "chocolate")} ${varies ? "From " : ""}₹${from}.`,
+      `/menu/${slug}`,
+    ),
   };
 }
 
