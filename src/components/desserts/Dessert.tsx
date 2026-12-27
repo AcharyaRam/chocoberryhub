@@ -259,7 +259,7 @@ export function Dessert({ dessert, chocolate, over, extras, ...svg }: Props) {
   if (!drawing) throw new Error(`No drawing for "${dessert}"`);
   const { box, art: Drawn } = drawing;
   return (
-    <svg viewBox={`0 0 ${box[0]} ${box[1]}`} aria-hidden="true" overflow="visible" {...svg}>
+    <svg viewBox={`0 0 ${box[0]} ${box[1]}`} data-dessert={dessert} aria-hidden="true" overflow="visible" {...svg}>
       <Drawn chocolate={chocolate} over={over} extras={extras} />
     </svg>
   );

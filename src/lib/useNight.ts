@@ -17,16 +17,18 @@ export function useNight() {
     () => null,
   );
   const night = minute === null ? null : nightAt(minute);
-  if (!night) return { night, headline: `${stall.hours}.`, detail: "Every night." };
+  if (!night) return { night, minute, headline: `${stall.hours}.`, detail: "Every night." };
   if (night.open) {
     return {
       night,
+      minute,
       headline: "Open right now.",
       detail: `Until 3 AM. ${duration(night.left)} to go.`,
     };
   }
   return {
     night,
+    minute,
     headline: "Open at 10 PM.",
     detail: `Every night until 3 AM. That’s in ${duration(night.wait)}.`,
   };

@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phases 1 to 4 are approved. Phase 5 (menu and dessert pages) is built and waiting for owner approval. Phases 6 and 7 have not started.
+Status: Phases 1 to 5 are approved. Phase 6 (cart and WhatsApp ordering) is built and waiting for owner approval. Phase 7 has not started.
 Prepared 27 December 2026.
 
 ---
@@ -281,6 +281,9 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 4. **Result:** a real order message ready to send.
 5. **Testing:** totals with sizes and extras, empty cart, refresh, a test message to you.
 6. **You approve:** the message wording and which number receives it.
+   **Owner's answers, 27 December 2026:** orders go to Krupa, 75679 82057; pickup only.
+   **Assumed, not objected to:** party enquiries also go to Krupa; orders can be sent while closed, with a note that the reply comes after 10 PM; the message asks for a name and an optional note.
+   **Still to do by the owner:** send one real test order from a phone. The site was only tested as far as WhatsApp's own page, and nothing was sent.
 
 ### Phase 7: Polish and launch preparation
 1. **What:** speed, accessibility, Google listing details, sharing preview, final corrections.
@@ -300,6 +303,4 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 | Real photos of the 8 desserts, to replace the drawings | Whenever ready |
 | Are there nights you close, such as festivals? The open-now sign assumes none. | Before launch |
 | Are the desserts eggless / pure veg? Any allergens to state besides nuts? The site is silent until answered. | Before launch |
-| Which number should receive WhatsApp orders? | Phase 6 |
-| Pickup only, or delivery too? | Phase 6 |
 | Do you have an FSSAI number to display, and a domain name? | Phase 7 |

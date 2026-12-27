@@ -13,7 +13,7 @@ import { DripCurtain, type Curtain } from "@/components/ui/DripCurtain";
 import { LayeredGlass } from "@/components/ui/LayeredGlass";
 import { findLine, type Chocolate } from "@/data/menu";
 import { reportLoaded } from "@/lib/intro";
-import { openMenu } from "@/lib/menuPanel";
+import { openMenu } from "@/lib/panels";
 import { glideTo } from "@/lib/scroll";
 
 /** Length of each chapter, in hundredths of a screen height. */

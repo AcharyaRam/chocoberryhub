@@ -2,9 +2,9 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { AddToCart } from "@/components/cart/AddToCart";
 import { Dessert, dessertShapes, wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
-import { ButtonLink } from "@/components/ui/Button";
 import { ChocolatePicker } from "@/components/ui/ChocolatePicker";
 import { Price } from "@/components/ui/Price";
 import { SizePicker } from "@/components/ui/SizePicker";
@@ -128,9 +128,10 @@ function Builder({ line, chocolate: start, startSize = "regular", arrived, still
               {chosen.join(", ")}
             </span>
           </p>
-          <ButtonLink href="/#visit" className="shrink-0">
-            Find us
-          </ButtonLink>
+          <AddToCart
+            choice={{ slug: line.slug, chocolate, size: line.sizes && size, extras: [...added] }}
+            className="shrink-0"
+          />
         </div>
       </div>
     </section>

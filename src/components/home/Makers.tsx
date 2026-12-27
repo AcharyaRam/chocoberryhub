@@ -1,4 +1,5 @@
 import { MeltEdge } from "@/components/ui/MeltEdge";
+import { PartyEnquiry } from "./PartyEnquiry";
 import { callUrl, spokenPhone, stall } from "@/data/stall";
 
 /** The two people behind the counter. The whole row rings them. */
@@ -8,7 +9,7 @@ export function Makers() {
       <MeltEdge color="var(--color-pink)" gloss="var(--color-cream)" drop={140} seed={62} />
       <div className="gutter flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3 pb-8">
         <h2 className="text-2xl leading-tight font-extrabold sm:text-4xl">Meet the makers</h2>
-        <p className="text-xl leading-tight font-medium sm:text-2xl">Party orders accepted. Give either one a call.</p>
+        <p className="text-xl leading-tight font-medium sm:text-2xl">Party orders accepted. Call either one, or write to us below.</p>
       </div>
       <ul className="border-t-2 border-cream">
         {stall.makers.map(({ name, phone }) => (
@@ -31,6 +32,7 @@ export function Makers() {
           </li>
         ))}
       </ul>
+      <PartyEnquiry />
     </section>
   );
 }

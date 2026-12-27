@@ -21,3 +21,10 @@ export const callUrl = (phone: string) => `tel:+91${phone}`;
 
 /** 75679 82057, the way Indian mobile numbers are read out. */
 export const spokenPhone = (phone: string) => `${phone.slice(0, 5)} ${phone.slice(5)}`;
+
+/** Krupa takes the website's orders. Chosen by the owner, 27 December 2026. */
+export const orders = { name: "Krupa", phone: stall.makers[0].phone };
+
+/** Opens a chat with the message already typed. The customer still presses send. */
+export const whatsappUrl = (message: string) =>
+  `https://wa.me/91${orders.phone}?text=${encodeURIComponent(message)}`;

@@ -1,6 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
+import { AddToCart } from "@/components/cart/AddToCart";
 import { Dessert, dessertShapes } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
 import { ButtonLink } from "@/components/ui/Button";
@@ -111,12 +112,14 @@ export function PickChocolate({
               <SizePicker line={line} value={size} onChange={onSize} />
             </div>
           )}
-          <ButtonLink
-            href={dessertHref(line.slug, chocolate, line.sizes && size)}
-            className="mt-7"
-          >
-            {line.extras.length > 0 ? "Add extras" : "Take a closer look"}
-          </ButtonLink>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <AddToCart
+              choice={{ slug: line.slug, chocolate, size: line.sizes && size, extras: [] }}
+            />
+            <ButtonLink kind="quiet" href={dessertHref(line.slug, chocolate, line.sizes && size)}>
+              {line.extras.length > 0 ? "Choose extras" : "Take a closer look"}
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </section>
