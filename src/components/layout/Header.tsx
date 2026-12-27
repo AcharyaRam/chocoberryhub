@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
+import { stall } from "@/data/stall";
 import { openMenu } from "@/lib/menuPanel";
 
 /**
@@ -22,11 +23,15 @@ export function Header() {
 
     const matchSection = () => {
       let pouring = false;
-      for (const section of document.querySelectorAll<HTMLElement>("main > [data-ground]")) {
+      let index = 0;
+      for (const section of document.querySelectorAll<HTMLElement>("main > [data-ground], footer[data-ground]")) {
         const box = section.getBoundingClientRect();
+        index += 1;
         if (box.top > 40 || box.bottom <= 40) continue;
         header.dataset.ground = section.dataset.ground;
         pouring = section.dataset.pouring === "true";
+        // Past the opening it gets a solid ground, to stay readable over desserts.
+        header.dataset.solid = String(index > 1);
       }
       header.dataset.away = String(goingDown || pouring);
     };
@@ -64,7 +69,7 @@ export function Header() {
       ref={ref}
       data-ground="pink"
       data-away="false"
-      className="gutter fixed inset-x-0 top-0 z-30 flex h-19 items-center justify-between gap-6 text-chocolate transition-[translate,color] duration-500 ease-pour not-has-focus-visible:data-[away=true]:-translate-y-full data-[ground=berry]:text-cream data-[ground=chocolate]:text-cream"
+      className="gutter fixed inset-x-0 top-0 z-30 flex h-19 items-center justify-between gap-6 text-chocolate transition-[translate,color,background-color] duration-500 ease-pour not-has-focus-visible:data-[away=true]:-translate-y-full data-[ground=berry]:text-cream data-[ground=chocolate]:text-cream data-[solid=true]:bg-pink data-[solid=true]:data-[ground=berry]:bg-berry data-[solid=true]:data-[ground=chocolate]:bg-chocolate"
     >
       <Link
         href="/"
@@ -73,7 +78,10 @@ export function Header() {
         ChocoBerry Hub
       </Link>
       <div className="flex items-center gap-6">
-        <p className="hidden text-lg leading-none font-medium sm:block">Open 10 PM to 3 AM</p>
+        <a href="#visit" className="flex min-h-12 items-center text-lg leading-none font-medium underline-offset-6 hover:underline">
+          <span className="sm:hidden">Visit</span>
+          <span className="hidden sm:inline">{stall.hours}</span>
+        </a>
         <Button className="min-h-12! px-6!" aria-haspopup="dialog" onClick={openMenu}>
           Menu
         </Button>

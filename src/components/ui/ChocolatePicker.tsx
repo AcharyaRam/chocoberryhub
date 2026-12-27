@@ -10,7 +10,7 @@ import {
 import { Price } from "./Price";
 
 /** The same colours the drawing uses, as a small cut-through of the dip. */
-const swatches: Record<Chocolate, string> = {
+export const swatches: Record<Chocolate, string> = {
   milk: "var(--color-coat-milk)",
   dark: "var(--color-coat-dark)",
   white: "var(--color-coat-white)",
@@ -24,13 +24,15 @@ type Props = {
   line: ProductLine;
   value: Chocolate;
   size?: SizeId;
+  /** Set when the same dessert has two pickers on one page. */
+  name?: string;
   onChange: (chocolate: Chocolate) => void;
   /** Tighter rows, for when the dessert shares the screen. */
   compact?: boolean;
 };
 
 /** Choose a chocolate. Every price stays visible, so nothing is hidden. */
-export function ChocolatePicker({ line, value, size, onChange, compact }: Props) {
+export function ChocolatePicker({ line, value, size, name = line.slug, onChange, compact }: Props) {
   return (
     <fieldset>
       <legend className="sr-only">Chocolate for {line.name}</legend>
@@ -41,7 +43,7 @@ export function ChocolatePicker({ line, value, size, onChange, compact }: Props)
         >
           <input
             type="radio"
-            name={line.slug}
+            name={name}
             value={variant.chocolate}
             checked={value === variant.chocolate}
             onChange={() => onChange(variant.chocolate)}

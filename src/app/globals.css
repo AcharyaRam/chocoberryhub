@@ -81,6 +81,9 @@
   }
 }
 
+/* The dessert counter moves sideways while the page scrolls down. */
+@custom-variant counter (@media (min-aspect-ratio: 5/4) and (min-height: 561px) and (prefers-reduced-motion: no-preference));
+
 /* Headlines. Set the size with [--size:...]. */
 @utility headline {
   font-family: var(--font-shrikhand);
@@ -132,6 +135,40 @@
 }
 .dip:active {
   scale: 0.97;
+}
+
+/* New chocolate running down over a drawing. */
+.pour {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: pour 0.95s cubic-bezier(0.3, 0.9, 0.35, 1) backwards;
+}
+@keyframes pour {
+  from {
+    transform: scaleY(0);
+  }
+}
+.trail {
+  stroke-dasharray: 1;
+  animation: trail 0.7s ease-in-out backwards;
+}
+@keyframes trail {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+.arrive {
+  animation: arrive 0.5s var(--ease-pour) backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

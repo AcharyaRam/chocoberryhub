@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { useEffect, useRef } from "react";
 import { finishIntro, onLoaded } from "@/lib/intro";
 import { holdScroll } from "@/lib/scroll";
+import { warmDrawings } from "@/lib/warm";
 
 const SHORTEST = 1000;
 /** Counted from arrival. After this the page shows, and the 3D fades in later. */
@@ -47,6 +48,7 @@ export function Loader() {
     let ending = false;
     let horizon = 1.1;
     path.setAttribute("d", surface(chocolate.level, 0, 0));
+    warmDrawings(() => !ending);
 
     const context = gsap.context(() => {});
     const done = () => {

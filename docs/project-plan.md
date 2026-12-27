@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phases 1 and 2 are approved. Phase 3 (home page, first half) is built and waiting for owner approval. Phases 4 to 7 have not started.
+Status: Phases 1, 2 and 3 are approved. Phase 4 (home page, second half) is built and waiting for owner approval. Phases 5 to 7 have not started.
 Prepared 27 December 2026.
 
 ---
@@ -260,6 +260,8 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 3. **Files:** `src/components/home`, `public/images`.
 4. **Result:** a complete home page.
 5. **Testing:** as Phase 3, plus the open-now sign before and after midnight.
+6. **Owner's answers, 27 December 2026:** drawings for now, real photos later; Instagram is @chocoberry_hub; Trident Complex, Racecourse, open 10 PM to 3 AM every day; show both names and both numbers.
+7. **Left for later on purpose:** dessert pages and menu names as links (Phase 5), cart and WhatsApp ordering (Phase 6), the official logo (waiting for the file).
 6. **You approve:** the full home page. **Needs:** photos and logo.
 
 ### Phase 5: Menu and dessert pages
@@ -293,9 +295,8 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 | Question | Needed by |
 |---|---|
 | Which logo is the official one, and do you have the original file? | Phase 3 |
-| Do you have real photos, or should I write a simple shot list? | Phase 4 |
-| Which Instagram handle is correct? | Phase 4 |
-| Are the address and hours current, and open every day? | Phase 4 |
+| Real photos of the 8 desserts, to replace the drawings | Whenever ready |
+| Are there nights you close, such as festivals? The open-now sign assumes none. | Before launch |
 | Are the prices current, including the White Strawberry Cone at ₹100? | Phase 5 |
 | Does Double always mean two chocolates? Which two? | Phase 5 |
 | Which extras can be added to which desserts? | Phase 5 |

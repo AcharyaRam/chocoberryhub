@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { DripCurtain, type Curtain } from "@/components/ui/DripCurtain";
 import { Price } from "@/components/ui/Price";
 import { menu, priceOf } from "@/data/menu";
+import { stall } from "@/data/stall";
 import { registerMenu } from "@/lib/menuPanel";
 import { holdScroll } from "@/lib/scroll";
 
@@ -135,9 +136,9 @@ export function MenuPanel() {
             </ul>
           </div>
           <div data-rise className="self-end text-xl leading-snug font-medium lg:pb-3">
-            <p className="font-extrabold">Open 10 PM to 3 AM</p>
+            <p className="font-extrabold">{stall.hours}</p>
             <address className="mt-1 not-italic">
-              Trident Complex, Racecourse, Vadodara
+              {stall.address}
             </address>
           </div>
         </div>

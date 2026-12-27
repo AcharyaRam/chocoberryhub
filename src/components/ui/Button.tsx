@@ -1,23 +1,30 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
-  /** One "main" per screen. "quiet" for everything beside it. */
-  kind?: "main" | "quiet";
-};
+/** One "main" per screen. "quiet" for everything beside it. */
+type Kind = "main" | "quiet";
 
-/** Colours come from the data-ground of the surrounding section. */
-export function Button({ kind = "main", className = "", ...rest }: Props) {
-  const look =
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & { kind?: Kind };
+
+function look(kind: Kind) {
+  const colours =
     kind === "main"
       ? "bg-(--btn) text-(--btn-text)"
       : "text-(--btn-line) shadow-[inset_0_0_0_2px_var(--btn-line)]";
-  return (
-    <button
-      type="button"
-      className={`dip inline-flex min-h-14 cursor-pointer items-center justify-center rounded-full px-7 pt-[0.15em] text-lg leading-none font-bold whitespace-nowrap ${look} ${className}`}
-      {...rest}
-    />
-  );
+  return `dip inline-flex min-h-14 cursor-pointer items-center justify-center rounded-full px-7 pt-[0.15em] text-lg leading-none font-bold whitespace-nowrap ${colours}`;
+}
+
+/** Colours come from the data-ground of the surrounding section. */
+export function Button({ kind = "main", className = "", ...rest }: Props) {
+  return <button type="button" className={`${look(kind)} ${className}`} {...rest} />;
+}
+
+/** Looks like a button, goes somewhere. */
+export function ButtonLink({
+  kind = "main",
+  className = "",
+  ...rest
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { kind?: Kind }) {
+  return <a className={`${look(kind)} ${className}`} {...rest} />;
 }
 
 /** Round add button, for product rows and cards. */

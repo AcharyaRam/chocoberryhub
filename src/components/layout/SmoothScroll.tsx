@@ -20,7 +20,21 @@ export function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     registerScroll(lenis);
+
+    // Fonts arriving or a longer dessert name change the page height, and every
+    // scroll position worked out earlier would be off.
+    let height = document.body.offsetHeight;
+    let timer = 0;
+    const remeasure = new ResizeObserver(() => {
+      if (document.body.offsetHeight === height) return;
+      height = document.body.offsetHeight;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
+    });
+    remeasure.observe(document.body);
     return () => {
+      remeasure.disconnect();
+      window.clearTimeout(timer);
       registerScroll(null);
       gsap.ticker.remove(tick);
       lenis.destroy();

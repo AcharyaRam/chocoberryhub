@@ -1,6 +1,7 @@
 import { useId, type SVGProps } from "react";
 import type { Chocolate } from "@/data/menu";
 import { DippedStrawberry } from "./DippedStrawberry";
+import { random } from "./drips";
 
 type Coat = Extract<Chocolate, "milk" | "dark" | "white">;
 
@@ -20,12 +21,13 @@ const ROWS = [
 ];
 
 /** Chocolate pieces heaped on top. */
-const CHUNKS = Array.from({ length: 72 }, (_, i) => {
+const next = random(11);
+const CHUNKS = Array.from({ length: 84 }, (_, i) => {
   const across = ((i * 0.618) % 1) * 2 - 1;
   const heap = 1 - across * across;
   return {
     x: 200 + across * 142,
-    y: 206 - heap * 74 * ((i * 0.377) % 1),
+    y: 206 - heap * 74 * next() ** 0.8,
     turn: (i * 47) % 90,
     size: 17 + ((i * 7) % 5) * 2,
   };
