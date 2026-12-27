@@ -30,32 +30,6 @@
   --font-sans: var(--font-anek);
 }
 
-/* The three headline candidates. The scale makes them equally wide. */
-[data-headline="shrikhand"] {
-  --headline-font: var(--font-shrikhand);
-  --headline-weight: 400;
-  --headline-stretch: 100%;
-  --headline-scale: 1;
-  --headline-leading: 1;
-  --headline-tracking: -0.01em;
-}
-[data-headline="bagel"] {
-  --headline-font: var(--font-bagel);
-  --headline-weight: 400;
-  --headline-stretch: 100%;
-  --headline-scale: 1.13;
-  --headline-leading: 0.92;
-  --headline-tracking: -0.01em;
-}
-[data-headline="anek"] {
-  --headline-font: var(--font-anek);
-  --headline-weight: 800;
-  --headline-stretch: 125%;
-  --headline-scale: 0.96;
-  --headline-leading: 0.98;
-  --headline-tracking: -0.035em;
-}
-
 /*
  * What a button looks like depends on what it sits on. Set data-ground on the
  * section and the buttons inside follow.
@@ -104,12 +78,11 @@
 
 /* Headlines. Set the size with [--size:...]. */
 @utility headline {
-  font-family: var(--headline-font);
-  font-weight: var(--headline-weight);
-  font-stretch: var(--headline-stretch);
-  font-size: calc(var(--size, 4rem) * var(--headline-scale));
-  line-height: var(--headline-leading);
-  letter-spacing: var(--headline-tracking);
+  font-family: var(--font-shrikhand);
+  font-weight: 400;
+  font-size: var(--size, 4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
 }
 
 @utility gutter {

@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phase 1 is built and waiting for owner approval. Phases 2 to 7 have not started.
+Status: Phase 1 is approved. Phase 2 (3D strawberry test) is built and waiting for owner approval. Phases 3 to 7 have not started.
 Prepared 27 December 2026.
 
 ---
@@ -164,7 +164,7 @@ You are open **10 PM to 3 AM**. The page should travel from bright pink to deep 
 
 ### Typography
 
-- **Headlines:** three live options on the style board: Shrikhand (recommended), Bagel Fat One and Anek. The owner chooses one.
+- **Headlines:** Shrikhand, chosen by the owner on 27 December 2026.
 - **Reading text and prices:** Anek, an Indian type family designed with a matching Gujarati version, in case you want Gujarati later. Its ₹ sign was checked on screen.
 - **Script lettering:** only in your logo. Used everywhere, it is what makes many dessert sites look cheap.
 
@@ -242,6 +242,7 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 4. **Result:** scroll to dip the strawberry, on desktop and phone.
 5. **Testing:** side by side with Palmo's coconut for realism, smoothness, and a check on your own phone.
 6. **You approve:** the quality, or a switch to a fallback.
+7. **Result so far:** built in code at `/hero-test`, in milk, dark and white. Checked at phone, tablet, laptop and large screen sizes, with animations off and with 3D unavailable. Not yet tried on a real phone.
 
 ### Phase 3: Home page, first half
 1. **What:** loader, navigation, hero, dip, layers, melt.

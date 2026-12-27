@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { anek, bagel, shrikhand } from "@/lib/fonts";
+import { anek, shrikhand } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,10 +11,7 @@ export const viewport: Viewport = { themeColor: "#4e1a06" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en-IN"
-      className={`${anek.variable} ${shrikhand.variable} ${bagel.variable}`}
-    >
+    <html lang="en-IN" className={`${anek.variable} ${shrikhand.variable}`}>
       <body>{children}</body>
     </html>
   );
