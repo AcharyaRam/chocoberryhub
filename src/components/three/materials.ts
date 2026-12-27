@@ -23,6 +23,8 @@ export function createUniforms() {
     uMeniscus: { value: 0 },
     /** Strength of the rings while the fruit moves through the surface. */
     uRings: { value: 0 },
+    /** How far the pool spreads. It gathers itself in after the dip. */
+    uReach: { value: 99 },
     /** Seconds since a drop landed, and where. */
     uDropAge: { value: 99 },
     uDropAt: { value: new Vector2() },
@@ -218,7 +220,11 @@ export function dripMaterial(uniforms: Uniforms) {
 
 /** The pool: slow swirls, rings around the fruit, and the fruit's reflection. */
 export function poolMaterial(uniforms: Uniforms) {
-  const material = new MeshPhysicalMaterial({ ...chocolateLook, clearcoatRoughness: 0.09 });
+  const material = new MeshPhysicalMaterial({
+    ...chocolateLook,
+    clearcoatRoughness: 0.09,
+    transparent: true,
+  });
   material.color = uniforms.uChocolate.value;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -254,6 +260,8 @@ export function poolMaterial(uniforms: Uniforms) {
         ${surface}
         uniform sampler2D uMirror;
         uniform mat4 uMirrorMatrix;
+        uniform float uReach;
+        float poolEdge;
         vec3 poolNormal;`,
       )
       .replace(
@@ -264,6 +272,15 @@ export function poolMaterial(uniforms: Uniforms) {
           float e = 0.012 + 0.012 * max(length(cameraPosition - vWorld) - 7.0, 0.0);
           float here = poolHeight(q);
           poolNormal = normalize(vec3(here - poolHeight(q + vec2(e, 0.0)), e, here - poolHeight(q + vec2(0.0, e))));
+          // A wandering edge with a rounded lip.
+          float middle = max(length(q), 0.001);
+          float angle = atan(q.y, q.x);
+          float wander = 0.11 * sin(angle * 3.0 + 1.0) + 0.07 * sin(angle * 5.0 - uTime * 0.4) + 0.04 * sin(angle * 9.0 + 2.0);
+          float inside = uReach * (1.0 + wander) - middle;
+          poolEdge = smoothstep(0.0, max(fwidth(inside) * 1.5, 0.001), inside);
+          if (poolEdge <= 0.0) discard;
+          vec2 outward = q / middle;
+          poolNormal = normalize(poolNormal + vec3(outward.x, 0.0, outward.y) * 1.5 * exp(-inside / 0.09));
           normal = normalize((viewMatrix * vec4(poolNormal, 0.0)).xyz);
         }`,
       )
@@ -285,6 +302,7 @@ export function poolMaterial(uniforms: Uniforms) {
           vec4 mirror = texture2D(uMirror, clamp(uv, 0.0, 1.0), 1.0) * inside;
           float strength = 0.1 + 0.55 * pow(1.0 - facing, 2.5);
           outgoingLight = outgoingLight * (1.0 - mirror.a * strength) + mirror.rgb * strength * (0.35 + diffuse * 2.0);
+          diffuseColor.a = poolEdge;
         }
         #include <opaque_fragment>`,
       );

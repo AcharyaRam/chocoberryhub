@@ -26,6 +26,11 @@
   --ease-pour: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Wide enough to put words beside the 3D scene instead of above it. */
+@custom-variant beside (@media (min-aspect-ratio: 5/4));
+/* Phones held sideways. */
+@custom-variant shallow (@media (min-aspect-ratio: 5/4) and (max-height: 560px));
+
 @theme inline {
   --font-sans: var(--font-anek);
 }

@@ -31,7 +31,7 @@ export const smoothstep = (from: number, to: number, x: number) => {
 };
 
 /** Small seeded generator, so the fruit is the same on every visit. */
-function random(seed: number) {
+export function random(seed: number) {
   let s = seed;
   return () => {
     s = (s + 0x6d2b79f5) | 0;

@@ -42,14 +42,24 @@ import {
   buildStem,
   smoothstep,
 } from "./shape";
+import { createGlass, fall, TOPPING, within } from "./glass";
+import { GLASS_STEPS } from "./steps";
 import { buildStudio } from "./studio";
+import { Thread } from "./thread";
 
-export type DipChocolate = "milk" | "dark" | "white";
+export type StoryChocolate = "milk" | "dark" | "white";
 
-const CHOCOLATE: Record<DipChocolate, Color> = {
+const CHOCOLATE: Record<StoryChocolate, Color> = {
   milk: new Color("#5e2a12"),
   dark: new Color("#2b0f07"),
   white: new Color("#f7e8cb"),
+};
+
+/** The chocolate cream in the glass, lighter than the chocolate itself. */
+const CREAM: Record<StoryChocolate, Color> = {
+  milk: new Color("#93604c"),
+  dark: new Color("#4a281d"),
+  white: new Color("#f4e2bf"),
 };
 
 const PINK = "#f9b3bf";
@@ -112,48 +122,6 @@ function poolGeometry(rings: number, around: number) {
   geometry.setAttribute("normal", new BufferAttribute(new Float32Array(normals), 3));
   geometry.setIndex(index);
   return geometry;
-}
-
-/** A round thread of chocolate whose thickness is set along its length. */
-class Thread {
-  static readonly ROWS = 36;
-  static readonly SIDES = 18;
-  readonly geometry = new BufferGeometry();
-
-  constructor() {
-    const count = (Thread.ROWS + 1) * (Thread.SIDES + 1);
-    this.geometry.setAttribute("position", new BufferAttribute(new Float32Array(count * 3), 3));
-    this.geometry.setAttribute("normal", new BufferAttribute(new Float32Array(count * 3), 3));
-    const index: number[] = [];
-    for (let i = 0; i < Thread.ROWS; i++) {
-      for (let j = 0; j < Thread.SIDES; j++) {
-        const a = i * (Thread.SIDES + 1) + j;
-        const b = a + Thread.SIDES + 1;
-        index.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-    }
-    this.geometry.setIndex(index);
-  }
-
-  shape(top: number, bottom: number, radius: (t: number) => number) {
-    const position = this.geometry.getAttribute("position");
-    const normal = this.geometry.getAttribute("normal");
-    const length = Math.max(0.001, top - bottom);
-    for (let i = 0; i <= Thread.ROWS; i++) {
-      const t = i / Thread.ROWS;
-      const r = Math.max(0, radius(t));
-      const slope = (radius(Math.min(1, t + 0.01)) - radius(Math.max(0, t - 0.01))) / (0.02 * length);
-      const flat = 1 / Math.hypot(1, slope);
-      for (let j = 0; j <= Thread.SIDES; j++) {
-        const angle = (j / Thread.SIDES) * Math.PI * 2;
-        const k = i * (Thread.SIDES + 1) + j;
-        position.setXYZ(k, Math.cos(angle) * r, top - t * length, Math.sin(angle) * r);
-        normal.setXYZ(k, Math.cos(angle) * flat, slope * flat, Math.sin(angle) * flat);
-      }
-    }
-    position.needsUpdate = true;
-    normal.needsUpdate = true;
-  }
 }
 
 /**
@@ -227,26 +195,29 @@ function dropGeometry() {
   return geometry;
 }
 
-export type DipScene = {
-  /** Where the visitor has scrolled to, 0 to 1. */
-  setProgress: (progress: number) => void;
-  setChocolate: (chocolate: DipChocolate) => void;
+export type StoryScene = {
+  /** Settles once the first picture is on screen. Rejects if there cannot be one. */
+  ready: Promise<void>;
+  /** Where the visitor has scrolled to: 0 to 1 is the dip, 1 to 2 the glass. */
+  setStory: (story: number) => void;
+  setChocolate: (chocolate: StoryChocolate) => void;
   setPointer: (x: number, y: number) => void;
   /** Stop drawing while off screen. */
   setVisible: (visible: boolean) => void;
+  /** Where the far edge of the pool sits on screen, 0 at the top to 1. */
+  horizon: () => number;
   dispose: () => void;
 };
 
 type Options = {
-  chocolate: DipChocolate;
-  progress: number;
-  /** Draw one still picture of the finished strawberry and never move. */
+  chocolate: StoryChocolate;
+  story: number;
+  /** Never move. Only the two finished pictures are drawn. */
   still: boolean;
-  onReady: () => void;
   onLost: () => void;
 };
 
-export function createDipScene(canvas: HTMLCanvasElement, options: Options): DipScene {
+export function createStoryScene(canvas: HTMLCanvasElement, options: Options): StoryScene {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const renderer = new WebGLRenderer({
     canvas,
@@ -274,12 +245,14 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
   sun.shadow.radius = 5;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.025;
-  Object.assign(sun.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 1, far: 14 });
+  Object.assign(sun.shadow.camera, { left: -2.1, right: 2.1, top: 2.1, bottom: -2.1, near: 1, far: 14 });
   scene.add(sun, sun.target);
 
   const uniforms = createUniforms();
   const wanted = CHOCOLATE[options.chocolate].clone();
   uniforms.uChocolate.value.copy(wanted);
+  const wantedCream = CREAM[options.chocolate].clone();
+  const cream = wantedCream.clone();
 
   // The fruit and everything that moves with it.
   const detail = small ? { around: 220, down: 170 } : { around: 320, down: 240 };
@@ -314,17 +287,21 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
   const hanging = new Mesh(bead.geometry, chocolate);
   const falling = new Mesh(dropGeometry(), chocolate);
   for (const mesh of [strand, hanging, falling]) mesh.frustumCulled = false;
-  scene.add(fruit, pool, strand, hanging, falling);
+  const glass = createGlass(small);
+  scene.add(fruit, pool, strand, hanging, falling, glass.group, ...glass.extras);
 
   const mirror = new Mirror(small ? 384 : 640);
   uniforms.uMirror.value = mirror.target.texture;
   uniforms.uMirrorMatrix.value = mirror.matrix;
 
-  let target = options.still ? 1 : options.progress;
-  let progress = target;
+  /** Without movement there are only two pictures: dipped, and served. */
+  const settle = (value: number) => (options.still ? (value > 1.2 ? 2 : 1) : value);
+
+  let target = settle(options.story);
+  let story = target;
   let time = 0;
   let swell = 0;
-  let lastHeight = fruitHeight(progress);
+  let lastHeight = fruitHeight(Math.min(1, story));
   const pointer = { x: 0, y: 0, easedX: 0, easedY: 0 };
   const drop = { cycle: 0, y: 0, speed: 0, active: false };
   const tip = new Vector3();
@@ -333,6 +310,8 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
   let height = 0;
 
   const pose = (dt: number) => {
+    const progress = Math.min(1, story);
+    const q = Math.max(0, story - 1);
     const y = fruitHeight(progress);
     const rising = progress >= UP[0];
     const lifted = part(progress, UP);
@@ -342,7 +321,9 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
     pointer.easedX += (pointer.x - pointer.easedX) * Math.min(1, dt * 3);
     pointer.easedY += (pointer.y - pointer.easedY) * Math.min(1, dt * 3);
     const upright = 1 - under;
-    fruit.position.y = y;
+    fruit.position.set(0, y + 6.5 * within(q, [0, 0.11]) ** 2.2, 0);
+    fruit.scale.setScalar(1);
+    fruit.visible = coat.visible = true;
     fruit.rotation.set(
       (0.1 + pointer.easedY * 0.1) * upright + finish * 0.1,
       0.5 + time * 0.16 + progress * 2.6 + pointer.easedX * 0.5,
@@ -405,7 +386,7 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
         return ball * neck + 0.1 * Math.exp(-up / 0.045) * smoothstep(0, round * 2, left);
       });
     }
-    if (dripping && drop.cycle > 2.6 && !drop.active) {
+    if (dripping && q < 0.02 && drop.cycle > 2.6 && !drop.active) {
       drop.active = true;
       drop.cycle = 0;
       drop.speed = 0;
@@ -433,27 +414,76 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
       material.emissive.copy(uniforms.uChocolate.value).multiplyScalar(glow);
     }
 
+    // The pool gathers itself in, and the glass takes its place.
+    uniforms.uReach.value = q > 0 ? 62 * (1 - within(q, [0, 0.15])) ** 3 : 99;
+    pool.visible = q < 0.15;
+    glass.pose(q, time);
+    cream.lerp(wantedCream, options.still ? 1 : Math.min(1, dt * 4));
+    glass.paint({ cream, solid: uniforms.uChocolate.value });
+    if (q >= 0.12) {
+      // The same strawberry returns fresh, as the menu shows it.
+      const landing = within(q, GLASS_STEPS.topping);
+      coat.visible = false;
+      uniforms.uLine.value = -9;
+      hanging.visible = strand.visible = falling.visible = false;
+      drop.active = false;
+      fruit.visible = landing > 0;
+      fruit.scale.setScalar(TOPPING.scale);
+      fruit.position.set(0, TOPPING.y + fall(landing, 3.4), 0);
+      fruit.rotation.set(0.14, glass.group.rotation.y + 1.2, 0.16, "ZXY");
+    }
+
     // The camera rises to look into the pool, then drops back and moves in.
     const aspect = width / Math.max(1, height);
     // Beside the headline on wide screens, below it on tall ones. The same
-    // 5:4 switch is in StrawberryDip.
+    // 5:4 switch is in Story.
     const wide = aspect >= 1.25 ? 1 : 0;
     const away = (wide ? Math.max(9.6, 14 / aspect) : Math.max(12.9, 5.9 / aspect)) * (1 - 0.1 * finish);
-    camera.position.set(0, 1.35 + under * 1.75, away);
-    lookAt.set(0, MathUtils.lerp(1.55, 1.7, wide) - under * 0.72 + finish * 0.12, 0);
+    const turnTo = smoothstep(0.03, 0.2, q);
+    const served = smoothstep(0.86, 0.95, q);
+    const squat = MathUtils.clamp((aspect - 0.5) / 0.3, 0, 1);
+    // The prices keep their size on a small phone, so the glass gives way.
+    const short = 1.4 * MathUtils.clamp((740 - height) / 100, 0, 1);
+    const awayGlass = wide ? Math.max(9.9, 15 / aspect) : Math.max(13.4 + 2.4 * squat + (1.5 + short) * served * (1 - squat), 5.6 / aspect);
+    camera.position.set(
+      0,
+      MathUtils.lerp(1.35 + under * 1.75, 2.75, turnTo),
+      MathUtils.lerp(away, awayGlass, turnTo),
+    );
+    const lookDip = MathUtils.lerp(1.55, 1.7, wide) - under * 0.72 + finish * 0.12;
+    lookAt.set(0, MathUtils.lerp(lookDip, 1.68, turnTo), 0);
     camera.lookAt(lookAt);
     camera.aspect = aspect;
-    camera.setViewOffset(width, height, -width * 0.225 * wide, -height * 0.13 * (1 - wide) * (1 - 0.95 * under), width, height);
+    const dropDip = 0.13 * (1 - 0.95 * under);
+    const dropGlass = MathUtils.lerp(0.07 + 0.045 * squat, -0.036 + 0.066 * squat, served);
+    const lower = (1 - wide) * MathUtils.lerp(dropDip, dropGlass, turnTo);
+    camera.setViewOffset(width, height, -width * 0.225 * wide, -height * lower, width, height);
 
-    sun.position.set(-3.6, y + 5.2, 4.6);
-    sun.target.position.set(0, y, 0);
+    const lit = MathUtils.lerp(y, 1.75, turnTo);
+    sun.position.set(-3.6, lit + 5.2, 4.6);
+    sun.target.position.set(0, lit, 0);
+  };
+
+  // The glass arrives as the pool leaves, so the pool never mirrors it.
+  const reflect = () => {
+    const parts = [glass.group, ...glass.extras];
+    const seen = parts.map((part) => part.visible);
+    for (const part of parts) part.visible = false;
+    mirror.render(renderer, scene, camera, fruit.position, pool);
+    parts.forEach((part, i) => {
+      part.visible = seen[i];
+    });
   };
 
   const draw = (dt: number) => {
     pose(dt);
-    mirror.render(renderer, scene, camera, fruit.position, pool);
+    if (pool.visible) reflect();
     renderer.render(scene, camera);
   };
+
+  let prepared = false;
+  let disposed = false;
+  let visible = false;
 
   const resize = () => {
     const box = canvas.getBoundingClientRect();
@@ -462,7 +492,7 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
     height = Math.round(box.height);
     renderer.setPixelRatio(sharpness);
     renderer.setSize(width, height, false);
-    draw(0);
+    if (prepared) draw(0);
   };
 
   // If a device cannot keep up, lower the sharpness before the smoothness.
@@ -483,19 +513,25 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
 
   let frame = 0;
   let last = 0;
+  const run = () => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (visible && prepared && !options.still) frame = requestAnimationFrame(tick);
+  };
   const tick = (now: number) => {
     frame = requestAnimationFrame(tick);
     const seconds = last ? (now - last) / 1000 : 1 / 60;
     last = now;
     const dt = Math.min(0.05, seconds);
     time += dt;
-    progress += (target - progress) * (1 - Math.exp(-seconds * 9));
+    story += (target - story) * (1 - Math.exp(-seconds * 12));
     draw(dt);
     watchSpeed(seconds);
   };
 
   const lost = (event: Event) => {
     event.preventDefault();
+    prepared = false;
     cancelAnimationFrame(frame);
     options.onLost();
   };
@@ -503,27 +539,66 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
 
   const observer = new ResizeObserver(resize);
   observer.observe(canvas);
-  resize();
-  options.onReady();
+
+  /**
+   * Graphics drivers build a material the first time it is seen, which would
+   * jolt the scroll. So everything is built now, in the background to keep the
+   * loader moving, and then drawn once before anyone looks.
+   */
+  const prepare = async () => {
+    resize();
+    // Materials differ slightly between the reflection and the screen.
+    renderer.setRenderTarget(mirror.target);
+    renderer.compile(fruit, camera, scene);
+    renderer.compile(strand, camera, scene);
+    renderer.setRenderTarget(null);
+    await renderer.compileAsync(scene, camera);
+    if (disposed) return;
+
+    story = 1.97;
+    pose(0);
+    scene.traverse((object) => {
+      object.visible = true;
+    });
+    reflect();
+    renderer.render(scene, camera);
+
+    prepared = true;
+    story = target;
+    draw(0);
+    run();
+  };
 
   return {
-    setProgress(value) {
-      if (!options.still) target = value;
+    ready: prepare(),
+    setStory(value) {
+      const next = settle(value);
+      if (next === target) return;
+      target = next;
+      if (options.still) {
+        story = next;
+        if (prepared) draw(0);
+      }
     },
     setChocolate(value) {
       wanted.copy(CHOCOLATE[value]);
-      if (options.still) draw(0);
+      wantedCream.copy(CREAM[value]);
+      if (options.still && prepared) draw(0);
     },
     setPointer(x, y) {
       pointer.x = x;
       pointer.y = y;
     },
-    setVisible(visible) {
-      cancelAnimationFrame(frame);
-      last = 0;
-      if (visible && !options.still) frame = requestAnimationFrame(tick);
+    setVisible(value) {
+      visible = value;
+      run();
+    },
+    horizon() {
+      const far = new Vector3(0, 0, -45).project(camera);
+      return MathUtils.clamp((1 - far.y) / 2, 0, 1.2);
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
       canvas.removeEventListener("webglcontextlost", lost);
@@ -533,6 +608,7 @@ export function createDipScene(canvas: HTMLCanvasElement, options: Options): Dip
         (object.material as Material).dispose();
       });
       seeds.dispose();
+      glass.dispose();
       sun.dispose();
       studio.dispose();
       mirror.target.dispose();

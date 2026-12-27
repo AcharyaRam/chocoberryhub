@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phase 1 is approved. Phase 2 (3D strawberry test) is built and waiting for owner approval. Phases 3 to 7 have not started.
+Status: Phases 1 and 2 are approved. Phase 3 (home page, first half) is built and waiting for owner approval. Phases 4 to 7 have not started.
 Prepared 27 December 2026.
 
 ---
@@ -29,7 +29,7 @@ I went through the home, Flavours and Story pages at 1440 x 900, and the home pa
 
 - **Fonts:** Khand (condensed, heavy, about 115-135px headlines at 1440 wide, tight spacing), Inter for reading text, Patrick Hand for small handwritten notes.
 - **Colours:** off-white `#F8F8F0`, dark brown `#463721`, yellow `#FFE386`, olive-brown `#684900`.
-- **Technology:** Next.js, three.js with React Three Fiber (3D), GSAP with ScrollTrigger (scroll animation), Lenis (smooth scrolling).
+- **Technology:** Next.js, three.js (3D), GSAP with ScrollTrigger (scroll animation), Lenis (smooth scrolling).
 - **Length:** about 11,800px on desktop and 9,550px on a phone.
 - **Mobile:** recomposed, not shrunk. The headline is centred, facts move into one row, cards stack, and the 3D object stays.
 - **Shopping:** "+" on a card opens a small pack picker, then a basket drawer with quantity controls and totals.
@@ -215,7 +215,7 @@ Designed separately. The strawberry sits higher, text is centred, the range beco
 | Tailwind CSS | Consistent spacing, colours and sizes |
 | GSAP with ScrollTrigger | Scroll-driven animation |
 | Lenis | Smooth scrolling |
-| three.js with React Three Fiber | The 3D strawberry only, loaded only where used |
+| three.js | The 3D opening only, loaded only where used |
 
 **Left out on purpose:** Motion (GSAP already covers it), a database, user accounts and paid services. All menu data lives in one file, so a price change is a one-line edit.
 
@@ -242,7 +242,7 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 4. **Result:** scroll to dip the strawberry, on desktop and phone.
 5. **Testing:** side by side with Palmo's coconut for realism, smoothness, and a check on your own phone.
 6. **You approve:** the quality, or a switch to a fallback.
-7. **Result so far:** built in code at `/hero-test`, in milk, dark and white. Checked at phone, tablet, laptop and large screen sizes, with animations off and with 3D unavailable. Not yet tried on a real phone.
+7. **Outcome:** approved. The strawberry is now the opening of the home page, so the separate test page is gone. Not yet tried on a real phone.
 
 ### Phase 3: Home page, first half
 1. **What:** loader, navigation, hero, dip, layers, melt.
@@ -251,6 +251,8 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 4. **Result:** the complete opening sequence.
 5. **Testing:** screenshots at four screen sizes, scrolling both directions, animations-off mode.
 6. **You approve:** pacing and wording.
+7. **Result so far:** built, at the site's front page. The loader's chocolate drains into the pool, the strawberry dips, the pool becomes a Strawberry in Glass filled layer by layer, prices appear, and chocolate runs down into the closing line. Checked at seven screen sizes, scrolling both ways, by keyboard, with animations off, with 3D unavailable and on a simulated slow phone. Not yet tried on a real phone.
+8. **Left for later on purpose:** cart button (Phase 6), visit link (Phase 4), menu names as links (Phase 5), the official logo (waiting for the file).
 
 ### Phase 4: Home page, second half
 1. **What:** range, chocolate switcher, makers, visit, footer.

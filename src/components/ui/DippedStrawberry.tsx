@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type SVGProps } from "react";
 import type { Chocolate } from "@/data/menu";
 
 const milk = "var(--color-coat-milk)";
@@ -61,19 +61,19 @@ const LEAVES = [
   [-48, 0.7],
 ];
 
-type Props = {
-  chocolate?: Chocolate;
-  className?: string;
+type Props = SVGProps<SVGSVGElement> & {
+  /** `null` leaves it fresh. */
+  chocolate?: Chocolate | null;
 };
 
 /**
  * Flat drawing of a dipped strawberry. It stands in for photography on the
  * style board and changes colour with the chosen chocolate.
  */
-export function DippedStrawberry({ chocolate = "dark", className }: Props) {
+export function DippedStrawberry({ chocolate = "dark", ...svg }: Props) {
   const id = useId();
   return (
-    <svg viewBox="0 0 400 480" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 400 480" aria-hidden="true" {...svg}>
       <defs>
         <clipPath id={`${id}body`}>
           <path d={BODY} />
@@ -102,7 +102,7 @@ export function DippedStrawberry({ chocolate = "dark", className }: Props) {
         ))}
       </g>
 
-      {LAYERS.map((_, i) => (
+      {chocolate && LAYERS.map((_, i) => (
         <g key={i} clipPath={`url(#${id}layer${i})`}>
           <path
             d={BODY}

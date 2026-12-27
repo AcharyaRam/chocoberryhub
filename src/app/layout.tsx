@@ -11,7 +11,12 @@ export const viewport: Viewport = { themeColor: "#4e1a06" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${anek.variable} ${shrikhand.variable}`}>
+    <html
+      lang="en-IN"
+      className={`${anek.variable} ${shrikhand.variable}`}
+      // The loader's script marks this element before React arrives.
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );
