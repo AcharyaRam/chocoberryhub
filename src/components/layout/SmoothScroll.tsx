@@ -14,7 +14,7 @@ export function SmoothScroll() {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.12, anchors: true });
+    const lenis = new Lenis({ lerp: 0.12, anchors: true, stopInertiaOnNavigate: true });
     const tick = (seconds: number) => lenis.raf(seconds * 1000);
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(tick);

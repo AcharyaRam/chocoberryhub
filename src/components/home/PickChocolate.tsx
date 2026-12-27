@@ -2,11 +2,14 @@
 
 import type { RefObject } from "react";
 import { Dessert, dessertShapes } from "@/components/desserts/Dessert";
+import { Travelling } from "@/components/desserts/Travelling";
+import { ButtonLink } from "@/components/ui/Button";
 import { ChocolatePicker } from "@/components/ui/ChocolatePicker";
 import { MeltEdge } from "@/components/ui/MeltEdge";
 import { Price } from "@/components/ui/Price";
 import { SizePicker } from "@/components/ui/SizePicker";
 import { priceOf, type Chocolate, type ProductLine, type SizeId } from "@/data/menu";
+import { dessertHref } from "@/lib/address";
 
 type Props = {
   line: ProductLine;
@@ -68,16 +71,20 @@ export function PickChocolate({
             <div key={line.slug} className="arrive relative">
               {/* Its shadow on the table. */}
               <div aria-hidden="true" className="absolute inset-x-[4%] -bottom-[calc(14*var(--unit))] h-[calc(34*var(--unit))] rounded-[50%] bg-berry-deep opacity-25" />
-              <Dessert
-                dessert={line.slug}
-                chocolate={chocolate}
-                over={over}
-                className="relative block"
-                style={{
-                  width: `calc(${width} * var(--unit))`,
-                  height: `calc(${height} * var(--unit))`,
-                }}
-              />
+              <Travelling slug={line.slug}>
+                <div className="relative">
+                  <Dessert
+                    dessert={line.slug}
+                    chocolate={chocolate}
+                    over={over}
+                    className="block"
+                    style={{
+                      width: `calc(${width} * var(--unit))`,
+                      height: `calc(${height} * var(--unit))`,
+                    }}
+                  />
+                </div>
+              </Travelling>
             </div>
           </div>
           <div className="mt-10 flex items-center justify-between gap-4">
@@ -104,6 +111,12 @@ export function PickChocolate({
               <SizePicker line={line} value={size} onChange={onSize} />
             </div>
           )}
+          <ButtonLink
+            href={dessertHref(line.slug, chocolate, line.sizes && size)}
+            className="mt-7"
+          >
+            {line.extras.length > 0 ? "Add extras" : "Take a closer look"}
+          </ButtonLink>
         </div>
       </div>
     </section>

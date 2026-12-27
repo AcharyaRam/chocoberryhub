@@ -3,10 +3,10 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { ButtonLink } from "@/components/ui/Button";
 import { MeltEdge } from "@/components/ui/MeltEdge";
 import { callUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
-import { openMenu } from "@/lib/menuPanel";
+import { warmDrawings } from "@/lib/warm";
 
 const letters = "headline block [--size:27vw] leading-[0.86]! sm:[--size:10.6vw] sm:leading-none! sm:whitespace-nowrap";
 
@@ -34,6 +34,10 @@ function Name() {
 
 /** The name itself gets dipped as the page comes to its end. */
 export function Footer() {
+  useEffect(() => {
+    if (document.documentElement.dataset.intro !== "pending") warmDrawings(() => true);
+  }, []);
+
   const nameRef = useRef<HTMLDivElement>(null);
   const coatRef = useRef<HTMLParagraphElement>(null);
 
@@ -65,7 +69,7 @@ export function Footer() {
       <MeltEdge color="var(--color-chocolate)" gloss="var(--color-coat-milk)" drop={200} seed={90} />
       <div className="gutter relative flex flex-col justify-between gap-12 beside:flex-row beside:items-end">
         <div className="flex flex-wrap gap-3">
-          <Button onClick={openMenu}>See the menu</Button>
+          <ButtonLink href="/menu">See the menu</ButtonLink>
           <ButtonLink kind="quiet" href={instagramUrl} target="_blank" rel="noopener">
             @{stall.instagram}
           </ButtonLink>

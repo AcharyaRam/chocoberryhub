@@ -1,36 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { MeltEdge } from "@/components/ui/MeltEdge";
 import { directionsUrl, stall } from "@/data/stall";
-import { duration, nightAt } from "@/lib/night";
+import { useNight } from "@/lib/useNight";
 import { NightBar } from "./NightBar";
-
-function everySecond(update: () => void) {
-  const timer = window.setInterval(update, 1000);
-  return () => window.clearInterval(timer);
-}
 
 /** Address, hours, and whether the stall is open at this very minute. */
 export function Visit() {
-  const minute = useSyncExternalStore(
-    everySecond,
-    () => Math.floor(Date.now() / 60000),
-    () => null,
-  );
-  const night = minute === null ? null : nightAt(minute);
-
-  let headline = `${stall.hours}.`;
-  let detail = "Every night.";
-  if (night?.open) {
-    headline = "Open right now.";
-    detail = `Until 3 AM. ${duration(night.left)} to go.`;
-  } else if (night) {
-    headline = "Open at 10 PM.";
-    detail = `Every night until 3 AM. That’s in ${duration(night.wait)}.`;
-  }
-
+  const { night, headline, detail } = useNight();
   return (
     <section
       id="visit"

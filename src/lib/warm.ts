@@ -1,13 +1,14 @@
 /**
  * The first time a browser draws each new kind of shape it pauses to prepare,
  * up to a fifth of a second. This draws the later sections once, all but
- * invisibly, while the loader still covers the page, so scrolling never waits.
+ * invisibly, so scrolling never waits. The loader covers it on the home page.
+ * Elsewhere it runs as the page opens, before anyone has scrolled.
  */
 export async function warmDrawings(stillWaiting: () => boolean) {
   await document.fonts.ready;
   const range = document.getElementById("range");
   const footer = document.querySelector("footer");
-  if (!range || !footer) return;
+  if (!footer) return;
 
   const stage = document.createElement("div");
   stage.setAttribute("aria-hidden", "true");
@@ -16,8 +17,8 @@ export async function warmDrawings(stillWaiting: () => boolean) {
     "position:fixed;inset:0;z-index:60;overflow:hidden;opacity:0.01;will-change:opacity;pointer-events:none";
   document.body.append(stage);
 
-  const show = async (section: HTMLElement, adjust: (copy: HTMLElement) => void) => {
-    if (!stillWaiting()) return;
+  const show = async (section: HTMLElement | null, adjust: (copy: HTMLElement) => void) => {
+    if (!section || !stillWaiting()) return;
     const copy = section.cloneNode(true) as HTMLElement;
     copy.removeAttribute("id");
     adjust(copy);

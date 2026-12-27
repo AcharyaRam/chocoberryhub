@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  chocolateNames,
+  nameOf,
   priceOf,
   type Chocolate,
   type ProductLine,
@@ -39,7 +39,7 @@ export function ChocolatePicker({ line, value, size, name = line.slug, onChange,
       {line.variants.map((variant) => (
         <label
           key={variant.chocolate}
-          className={`group flex cursor-pointer items-center gap-4 border-b-2 border-chocolate has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-chocolate ${compact ? "min-h-13 py-1" : "min-h-16 py-2 sm:min-h-19"}`}
+          className={`group flex cursor-pointer items-center gap-4 border-b-2 border-current has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus) ${compact ? "min-h-13 py-1" : "min-h-16 py-2 sm:min-h-19"}`}
         >
           <input
             type="radio"
@@ -54,15 +54,15 @@ export function ChocolatePicker({ line, value, size, name = line.slug, onChange,
             className="relative size-8 shrink-0 transition-[scale] duration-300 ease-pour group-hover:scale-110 group-has-checked:scale-115"
           >
             {/* Plain circles: a box-shadow ring stalls the first frame it is drawn. */}
-            <span className="absolute -inset-1.5 scale-50 rounded-full bg-chocolate transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
-            <span className="absolute -inset-0.75 scale-50 rounded-full bg-pink transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
+            <span className="absolute -inset-1.5 scale-50 rounded-full bg-current transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
+            <span className="absolute -inset-0.75 scale-50 rounded-full bg-(--ground) transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
             <span
               className="absolute inset-0 rounded-full"
               style={{ background: swatches[variant.chocolate] }}
             />
           </span>
           <span className="flex-1 text-xl leading-tight font-medium transition-[translate] duration-300 ease-pour group-has-checked:translate-x-1.5 group-has-checked:font-extrabold sm:text-2xl">
-            {variant.printedName ?? chocolateNames[variant.chocolate]}
+            {nameOf(variant)}
           </span>
           <Price amount={priceOf(variant, size)} className="text-2xl sm:text-3xl" />
         </label>

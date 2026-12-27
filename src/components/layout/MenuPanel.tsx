@@ -1,19 +1,21 @@
 "use client";
 
 import gsap from "gsap";
+import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { DripCurtain, type Curtain } from "@/components/ui/DripCurtain";
 import { Price } from "@/components/ui/Price";
-import { menu, priceOf } from "@/data/menu";
+import { menu, startingPrice } from "@/data/menu";
 import { stall } from "@/data/stall";
+import { dessertHref } from "@/lib/address";
 import { registerMenu } from "@/lib/menuPanel";
 import { holdScroll } from "@/lib/scroll";
 
 const lines = menu.map((line) => ({
   slug: line.slug,
   name: line.name,
-  from: Math.min(...line.variants.map((variant) => priceOf(variant))),
+  from: startingPrice(line).from,
 }));
 
 /** The full-screen menu. Berry runs down over the page, then the names rise. */
@@ -122,20 +124,29 @@ export function MenuPanel() {
                 <li
                   key={line.slug}
                   data-rise
-                  className="flex items-baseline justify-between gap-4 border-b-2 border-cream py-[clamp(0.55rem,1.25svh,1rem)]"
+                  className="border-b-2 border-cream"
                 >
-                  <span className="headline [--size:clamp(1.4rem,min(4.4vw,6svh),3.9rem)]">
+                  <Link
+                    href={dessertHref(line.slug)}
+                    onClick={() => play(false)}
+                    className="group flex items-baseline justify-between gap-4 py-[clamp(0.55rem,1.25svh,1rem)]"
+                  >
+                    <span className="headline transition-[translate] duration-300 ease-pour group-hover:translate-x-3 [--size:clamp(1.4rem,min(4.4vw,6svh),3.9rem)]">
                     {line.name}
                   </span>
                   <Price
                     amount={line.from}
                     className="text-xl leading-none font-bold sm:text-3xl"
                   />
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
           <div data-rise className="self-end text-xl leading-snug font-medium lg:pb-3">
+            <ButtonLink href="/menu" onClick={() => play(false)} className="mb-7">
+              See the whole menu
+            </ButtonLink>
             <p className="font-extrabold">{stall.hours}</p>
             <address className="mt-1 not-italic">
               {stall.address}

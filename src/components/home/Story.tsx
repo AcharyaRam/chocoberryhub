@@ -204,6 +204,7 @@ export function Story() {
     <section
       ref={trackRef}
       data-ground="pink"
+      data-bare=""
       data-act="hero"
       data-words="0"
       className="relative bg-pink motion-reduce:h-[220svh]! data-[simple=true]:h-[220svh]!"

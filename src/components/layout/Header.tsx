@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { stall } from "@/data/stall";
@@ -14,6 +15,7 @@ import { openMenu } from "@/lib/menuPanel";
  */
 export function Header() {
   const ref = useRef<HTMLElement>(null);
+  const path = usePathname();
 
   useEffect(() => {
     const header = ref.current;
@@ -23,15 +25,13 @@ export function Header() {
 
     const matchSection = () => {
       let pouring = false;
-      let index = 0;
       for (const section of document.querySelectorAll<HTMLElement>("main > [data-ground], footer[data-ground]")) {
         const box = section.getBoundingClientRect();
-        index += 1;
         if (box.top > 40 || box.bottom <= 40) continue;
         header.dataset.ground = section.dataset.ground;
         pouring = section.dataset.pouring === "true";
-        // Past the opening it gets a solid ground, to stay readable over desserts.
-        header.dataset.solid = String(index > 1);
+        // A solid ground keeps it readable over desserts. The opening is left bare.
+        header.dataset.solid = String(section.dataset.bare === undefined && window.scrollY > 0);
       }
       header.dataset.away = String(goingDown || pouring);
     };
@@ -45,9 +45,9 @@ export function Header() {
       matchSection();
     };
 
-    const main = document.querySelector("main");
     const sections = new MutationObserver(matchSection);
-    if (main) {
+    // Pages you left stay in the document, hidden, so there can be several.
+    for (const main of document.querySelectorAll("main")) {
       sections.observe(main, {
         subtree: true,
         attributeFilter: ["data-ground", "data-pouring"],
@@ -62,7 +62,16 @@ export function Header() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [path]);
+
+  const visit = (
+    <>
+      <span className="sm:hidden">Visit</span>
+      <span className="hidden sm:inline">{stall.hours}</span>
+    </>
+  );
+  const visitLook =
+    "flex min-h-12 items-center text-lg leading-none font-medium underline-offset-6 hover:underline";
 
   return (
     <header
@@ -78,10 +87,15 @@ export function Header() {
         ChocoBerry Hub
       </Link>
       <div className="flex items-center gap-6">
-        <a href="#visit" className="flex min-h-12 items-center text-lg leading-none font-medium underline-offset-6 hover:underline">
-          <span className="sm:hidden">Visit</span>
-          <span className="hidden sm:inline">{stall.hours}</span>
-        </a>
+        {path === "/" ? (
+          <a href="#visit" className={visitLook}>
+            {visit}
+          </a>
+        ) : (
+          <Link href="/#visit" className={visitLook}>
+            {visit}
+          </Link>
+        )}
         <Button className="min-h-12! px-6!" aria-haspopup="dialog" onClick={openMenu}>
           Menu
         </Button>

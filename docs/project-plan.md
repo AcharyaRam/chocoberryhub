@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phases 1, 2 and 3 are approved. Phase 4 (home page, second half) is built and waiting for owner approval. Phases 5 to 7 have not started.
+Status: Phases 1 to 4 are approved. Phase 5 (menu and dessert pages) is built and waiting for owner approval. Phases 6 and 7 have not started.
 Prepared 27 December 2026.
 
 ---
@@ -103,7 +103,7 @@ Total: **8 product lines, 35 products, 40 prices.**
 
 1. **Instagram:** `@chocoberryhub` on three menus, `@chocoberry_hub` on the Fruit Platter menu.
 2. **Strawberry Cone:** the first item is listed as "Chocolate" but labelled "Milk Chocolate" under its picture. The table above assumes Milk.
-3. **White Strawberry Cone is ₹100**, the same as milk and dark. On your other cones and bowls, white costs ₹10 more.
+3. **White Strawberry Cone is ₹100** (confirmed correct by the owner), the same as milk and dark. On your other cones and bowls, white costs ₹10 more.
 4. **Double Chocolate Brownie Waffle Bowl** says "3 layers", the same as Triple. The strawberry menu says Double means 2 chocolates.
 5. **The logo is different on almost every menu:** a stacked oval, a script with pink HUB, a script with red Berry, and a dark round badge.
 
@@ -267,9 +267,11 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 ### Phase 5: Menu and dessert pages
 1. **What:** filterable menu, 8 dessert pages, sizes and extras.
 2. **Why:** customers need to find and compare quickly.
-3. **Files:** `src/app/menu`, `src/components/product`.
+3. **Files:** `src/app/(site)/menu`, `src/components/menu`, `src/components/product`.
 4. **Result:** all 35 products browsable.
 5. **Testing:** all 40 prices and every extra checked on screen.
+   **Owner's answers, 27 December 2026:** the White Strawberry Cone is ₹100 as printed; Double is always milk and dark; extras only where printed; say nothing about egg or veg for now.
+   **Written by us, for the owner to check:** the one-line descriptions of every dessert except the Brownie Bowl, whose descriptions are printed.
 6. **You approve:** accuracy and presentation.
 
 ### Phase 6: Cart and WhatsApp ordering
@@ -297,10 +299,7 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 | Which logo is the official one, and do you have the original file? | Phase 3 |
 | Real photos of the 8 desserts, to replace the drawings | Whenever ready |
 | Are there nights you close, such as festivals? The open-now sign assumes none. | Before launch |
-| Are the prices current, including the White Strawberry Cone at ₹100? | Phase 5 |
-| Does Double always mean two chocolates? Which two? | Phase 5 |
-| Which extras can be added to which desserts? | Phase 5 |
-| Are the desserts eggless / pure veg? Any allergens to state besides nuts? | Phase 5 |
+| Are the desserts eggless / pure veg? Any allergens to state besides nuts? The site is silent until answered. | Before launch |
 | Which number should receive WhatsApp orders? | Phase 6 |
 | Pickup only, or delivery too? | Phase 6 |
 | Do you have an FSSAI number to display, and a domain name? | Phase 7 |

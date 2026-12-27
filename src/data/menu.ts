@@ -24,11 +24,16 @@ export type Variant = {
   price: Price;
 };
 
+export type Kind = "brownie" | "strawberry" | "fruit";
+
 export type Extra = { name: string; price: number };
 
 export type ProductLine = {
   slug: string;
   name: string;
+  kind: Kind;
+  /** What it is, from the names and pictures on the printed menus. */
+  about: string;
   sizes?: Size[];
   variants: Variant[];
   extras: Extra[];
@@ -42,6 +47,17 @@ export const chocolateNames: Record<Chocolate, string> = {
   triple: "Triple Chocolate",
 };
 
+export const chocolates = Object.keys(chocolateNames) as Chocolate[];
+
+/** Double is always milk and dark: confirmed by the owner, 27 December 2026. */
+const inWords: Record<Chocolate, string> = {
+  milk: "milk chocolate",
+  dark: "dark chocolate",
+  white: "white chocolate",
+  double: "milk & dark chocolate",
+  triple: "milk, dark & white chocolate",
+};
+
 const strawberryMenuExtras: Extra[] = [
   { name: "Strawberries", price: 10 },
   { name: "Choco chips", price: 10 },
@@ -51,6 +67,8 @@ export const menu: ProductLine[] = [
   {
     slug: "brownie-bowl",
     name: "Brownie Bowl",
+    kind: "brownie",
+    about: "Fudgy brownie pieces topped with {chocolate} & choco chips.",
     sizes: [
       { id: "regular", label: "Regular", servings: "1 serving" },
       { id: "large", label: "Large", servings: "2-3 servings" },
@@ -96,6 +114,8 @@ export const menu: ProductLine[] = [
   {
     slug: "brownie-waffle-cone",
     name: "Brownie Waffle Cone",
+    kind: "brownie",
+    about: "Brownie in a waffle cone, covered in {chocolate}.",
     variants: [
       { chocolate: "milk", price: 100 },
       { chocolate: "dark", price: 100 },
@@ -108,6 +128,8 @@ export const menu: ProductLine[] = [
   {
     slug: "brownie-waffle-bowl",
     name: "Brownie Waffle Bowl",
+    kind: "brownie",
+    about: "Brownie in a waffle bowl, covered in {chocolate}.",
     variants: [
       { chocolate: "milk", price: 170 },
       { chocolate: "dark", price: 170 },
@@ -120,12 +142,15 @@ export const menu: ProductLine[] = [
   {
     slug: "strawberry-cone",
     name: "Strawberry Cone",
+    kind: "strawberry",
+    about: "Fresh strawberries in a waffle cone, covered in {chocolate}.",
     variants: [
       // Listed as "Chocolate Strawberry Cone", pictured as "Milk Chocolate".
       // Owner to confirm.
       { chocolate: "milk", price: 100 },
       { chocolate: "dark", price: 100 },
-      // White is 10 more on the other cones and bowls. Owner to confirm.
+      // White is 10 more on the other cones and bowls, but this is right:
+      // confirmed by the owner, 27 December 2026.
       { chocolate: "white", price: 100 },
       { chocolate: "double", price: 120 },
       { chocolate: "triple", price: 130 },
@@ -135,6 +160,8 @@ export const menu: ProductLine[] = [
   {
     slug: "strawberry-bowl",
     name: "Strawberry Bowl",
+    kind: "strawberry",
+    about: "Fresh strawberries in a waffle bowl, covered in {chocolate}.",
     variants: [
       { chocolate: "milk", price: 170 },
       { chocolate: "dark", price: 170 },
@@ -147,6 +174,8 @@ export const menu: ProductLine[] = [
   {
     slug: "strawberry-in-glass",
     name: "Strawberry in Glass",
+    kind: "strawberry",
+    about: "Layers of fresh strawberries and {chocolate}, with a whole strawberry on top.",
     variants: [
       { chocolate: "milk", price: 170 },
       { chocolate: "dark", printedName: "Dark Fantasy", price: 170 },
@@ -157,6 +186,8 @@ export const menu: ProductLine[] = [
   {
     slug: "strawberry-in-plate",
     name: "Strawberry in Plate",
+    kind: "strawberry",
+    about: "Fresh strawberries on a plate, covered in {chocolate}.",
     variants: [
       { chocolate: "double", price: 200 },
       { chocolate: "triple", price: 220 },
@@ -166,6 +197,8 @@ export const menu: ProductLine[] = [
   {
     slug: "fruit-dish-platter",
     name: "Fruit Dish Platter",
+    kind: "fruit",
+    about: "Fresh banana, kiwi, strawberry and pineapple, covered in {chocolate}.",
     variants: [
       { chocolate: "milk", price: 300 },
       { chocolate: "dark", price: 300 },
@@ -186,4 +219,24 @@ export function findLine(slug: string): ProductLine {
 /** One price, given a size. Lines without sizes ignore the size. */
 export function priceOf(variant: Variant, size: SizeId = "regular"): number {
   return typeof variant.price === "number" ? variant.price : variant.price[size];
+}
+
+/** The printed description where there is one, otherwise what it is. */
+export function describe(line: ProductLine, variant: Variant): string {
+  return variant.description ?? line.about.replace("{chocolate}", inWords[variant.chocolate]);
+}
+
+export const nameOf = (variant: Variant) => variant.printedName ?? chocolateNames[variant.chocolate];
+
+/** The lowest price in a line, and whether anything costs more. */
+export function startingPrice(line: ProductLine) {
+  const prices = line.variants.flatMap(({ price }) =>
+    typeof price === "number" ? [price] : Object.values(price),
+  );
+  const from = Math.min(...prices);
+  return { from, varies: Math.max(...prices) > from };
+}
+
+export function totalOf(variant: Variant, size: SizeId, extras: Extra[]): number {
+  return priceOf(variant, size) + extras.reduce((sum, extra) => sum + extra.price, 0);
 }

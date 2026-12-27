@@ -6,6 +6,7 @@ import {
   Chips,
   Chunk,
   coatLayers,
+  Extras,
   fill,
   Half,
   moundPath,
@@ -20,7 +21,12 @@ import {
  * They stand in for photographs. All stand on the bottom edge of their box.
  */
 
-type Art = { chocolate: Chocolate; over?: Chocolate };
+type Art = {
+  chocolate: Chocolate;
+  over?: Chocolate;
+  /** Names of the extras on top, as on the menu. Only for cones and bowls. */
+  extras?: readonly string[];
+};
 
 function Fruit({ spots, size }: { spots: Spot[]; size: number }) {
   return spots.map((spot, i) =>
@@ -47,7 +53,7 @@ const coneMound: Mound = { x: 160, half: 104, base: 196, height: 180, peak: 0.72
 const coneBrownies = fill(coneMound, 40, 3);
 const coneFruit = fill(coneMound, 42, 8);
 
-function Cone({ chocolate, over, filling }: Art & { filling: "brownie" | "fruit" }) {
+function Cone({ chocolate, over, extras = [], filling }: Art & { filling: "brownie" | "fruit" }) {
   const id = useId();
   const cone = "M50 176C84 158 122 206 160 206S236 158 270 176L212 420H108Z";
   return (
@@ -65,6 +71,7 @@ function Cone({ chocolate, over, filling }: Art & { filling: "brownie" | "fruit"
       {filling === "fruit" ? <Fruit spots={coneFruit} size={0.62} /> : <Brownies spots={coneBrownies} size={0.74} />}
       <Pour mound={coneMound} chocolate={chocolate} over={over} seed={filling === "fruit" ? 21 : 4} />
       {filling === "brownie" && <Chips mound={coneMound} count={7} seed={6} on={chocolate} />}
+      <Extras mound={coneMound} names={extras} />
       </g>
       <path d={cone} fill="var(--color-wafer)" />
       <g clipPath={`url(#${id})`}>
@@ -92,7 +99,7 @@ const bowlFruit = fill(bowlMound, 62, 12);
 const bowlBrownies = fill(bowlMound, 56, 5);
 
 /** A wafer bowl with a fluted rim. */
-function WaffleBowl({ chocolate, over, filling }: Art & { filling: "brownie" | "fruit" }) {
+function WaffleBowl({ chocolate, over, extras = [], filling }: Art & { filling: "brownie" | "fruit" }) {
   const id = useId();
   const flutes = 11;
   const wide = 456 / flutes;
@@ -109,6 +116,7 @@ function WaffleBowl({ chocolate, over, filling }: Art & { filling: "brownie" | "
       {filling === "fruit" ? <Fruit spots={bowlFruit} size={0.95} /> : <Brownies spots={bowlBrownies} size={1.02} />}
       <Pour mound={bowlMound} chocolate={chocolate} over={over} seed={filling === "fruit" ? 14 : 31} />
       {filling === "brownie" && <Chips mound={bowlMound} count={11} seed={2} on={chocolate} />}
+      <Extras mound={bowlMound} names={extras} />
       <path d={bowl} fill="var(--color-wafer)" />
       <g clipPath={`url(#${id})`}>
         <Lattice gap={41.5} slope={0.7} box={[-20, 160, 520, 180]} />
@@ -119,7 +127,7 @@ function WaffleBowl({ chocolate, over, filling }: Art & { filling: "brownie" | "
   );
 }
 
-function BrownieBowl({ chocolate, over }: Art) {
+function BrownieBowl({ chocolate, over, extras = [] }: Art) {
   return (
     <>
       <ellipse cx="240" cy="172" rx="226" ry="44" fill="var(--color-coat-dark)" />
@@ -127,6 +135,7 @@ function BrownieBowl({ chocolate, over }: Art) {
       <Brownies spots={bowlBrownies} size={1.06} />
       <Pour mound={bowlMound} chocolate={chocolate} over={over} seed={9} />
       <Chips mound={bowlMound} count={13} seed={19} on={chocolate} />
+      <Extras mound={bowlMound} names={extras} />
       <path d="M8 166C90 214 390 214 472 166C470 262 396 330 300 330H180C84 330 10 262 8 166Z" fill="var(--color-chocolate)" />
       <path d="M8 166C90 214 390 214 472 166" fill="none" stroke="var(--color-coat-milk)" strokeWidth="13" strokeLinecap="round" />
       <path d="M48 226C62 266 92 292 128 306" fill="none" stroke="var(--color-shine-dark)" strokeWidth="12" strokeLinecap="round" />
@@ -245,13 +254,13 @@ type Props = SVGProps<SVGSVGElement> &
     dessert: string;
   };
 
-export function Dessert({ dessert, chocolate, over, ...svg }: Props) {
+export function Dessert({ dessert, chocolate, over, extras, ...svg }: Props) {
   const drawing = drawings[dessert];
   if (!drawing) throw new Error(`No drawing for "${dessert}"`);
   const { box, art: Drawn } = drawing;
   return (
     <svg viewBox={`0 0 ${box[0]} ${box[1]}`} aria-hidden="true" overflow="visible" {...svg}>
-      <Drawn chocolate={chocolate} over={over} />
+      <Drawn chocolate={chocolate} over={over} extras={extras} />
     </svg>
   );
 }
@@ -260,3 +269,15 @@ export function Dessert({ dessert, chocolate, over, ...svg }: Props) {
 export const dessertShapes: Record<string, readonly [width: number, height: number]> = Object.fromEntries(
   Object.entries(drawings).map(([slug, { box }]) => [slug, box]),
 );
+
+/** What each dessert wears until someone chooses, so neighbours differ. */
+export const wears: Record<string, Chocolate> = {
+  "brownie-bowl": "white",
+  "brownie-waffle-cone": "milk",
+  "brownie-waffle-bowl": "dark",
+  "strawberry-cone": "white",
+  "strawberry-bowl": "milk",
+  "strawberry-in-glass": "dark",
+  "strawberry-in-plate": "triple",
+  "fruit-dish-platter": "dark",
+};

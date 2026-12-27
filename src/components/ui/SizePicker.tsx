@@ -17,7 +17,7 @@ export function SizePicker({ line, value, onChange }: Props) {
       {line.sizes.map((size) => (
         <label
           key={size.id}
-          className="flex min-h-16 flex-1 cursor-pointer flex-col justify-center rounded-full px-6 pt-0.5 sm:px-8 leading-tight shadow-[inset_0_0_0_2px_var(--color-chocolate)] transition-colors duration-300 has-checked:bg-chocolate has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-chocolate sm:flex-none"
+          className="flex min-h-16 flex-1 cursor-pointer flex-col justify-center rounded-full px-6 pt-0.5 sm:px-8 leading-tight shadow-[inset_0_0_0_2px_var(--btn-line)] transition-colors duration-300 has-checked:bg-(--dip) has-checked:text-(--dip-text) has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus) sm:flex-none"
         >
           <input
             type="radio"

@@ -22,16 +22,24 @@ const ROWS = [
 
 /** Chocolate pieces heaped on top. */
 const next = random(11);
-const CHUNKS = Array.from({ length: 84 }, (_, i) => {
+/** Tilted squares, as a few plain paths: many small rectangles are slow to draw first. */
+const HEAP: { d: string; plain: boolean }[] = [];
+for (let i = 0; i < 84; i++) {
   const across = ((i * 0.618) % 1) * 2 - 1;
   const heap = 1 - across * across;
-  return {
-    x: 200 + across * 142,
-    y: 206 - heap * 74 * next() ** 0.8,
-    turn: (i * 47) % 90,
-    size: 17 + ((i * 7) % 5) * 2,
-  };
-});
+  const x = 200 + across * 142;
+  const y = 206 - heap * 74 * next() ** 0.8;
+  const reach = (17 + ((i * 7) % 5) * 2) / Math.SQRT2;
+  const corners = [0, 1, 2, 3].map((corner) => {
+    const angle = ((((i * 47) % 90) + 45 + corner * 90) * Math.PI) / 180;
+    return `${(x + Math.cos(angle) * reach).toFixed(1)} ${(y + Math.sin(angle) * reach).toFixed(1)}`;
+  });
+  const d = `M${corners.join("L")}Z`;
+  const plain = i % 3 !== 0;
+  const last = HEAP.at(-1);
+  if (last?.plain === plain) last.d += d;
+  else HEAP.push({ d, plain });
+}
 
 /** A band with a softly uneven lower edge. */
 function band(top: number, bottom: number) {
@@ -69,16 +77,12 @@ export function LayeredGlass({ chocolate, ...svg }: Props) {
       </g>
       {/* Before the pieces, so it nestles into them. */}
       <DippedStrawberry chocolate={null} x={138} y={16} width={124} height={149} />
-      {CHUNKS.map(({ x, y, turn, size }, i) => (
-        <rect
+      {HEAP.map(({ d, plain }, i) => (
+        <path
           key={i}
-          x={-size / 2}
-          y={-size / 2}
-          width={size}
-          height={size}
-          transform={`translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${turn})`}
+          d={d}
           className="transition-[fill] duration-500"
-          style={{ fill: i % 3 ? cream : piece }}
+          style={{ fill: plain ? cream : piece }}
         />
       ))}
       <path d={CUP} fill="none" stroke="var(--color-cream)" strokeWidth="9" strokeLinejoin="round" />

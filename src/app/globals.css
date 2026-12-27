@@ -40,6 +40,7 @@
  * section and the buttons inside follow.
  */
 [data-ground] {
+  --ground: var(--color-pink);
   --btn: var(--color-berry);
   --btn-text: var(--color-cream);
   --btn-line: var(--color-chocolate);
@@ -48,12 +49,14 @@
   --focus: var(--color-chocolate);
 }
 [data-ground="berry"] {
+  --ground: var(--color-berry);
   --btn: var(--color-cream);
   --btn-text: var(--color-berry);
   --btn-line: var(--color-cream);
   --focus: var(--color-cream);
 }
 [data-ground="chocolate"] {
+  --ground: var(--color-chocolate);
   --btn: var(--color-pink);
   --btn-text: var(--color-chocolate);
   --btn-line: var(--color-pink);
@@ -161,6 +164,16 @@
     opacity: 1;
   }
 }
+/* An extra landing on the dessert. */
+.land {
+  animation: land 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+}
 .arrive {
   animation: arrive 0.5s var(--ease-pour) backwards;
 }
@@ -168,6 +181,22 @@
   from {
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+/* A dessert travelling from one page to the next. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.travel) {
+  animation-duration: 0.6s;
+  animation-timing-function: var(--ease-pour);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 

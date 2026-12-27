@@ -3,7 +3,7 @@ import { anek, shrikhand } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ChocoBerry Hub",
+  title: { default: "ChocoBerry Hub", template: "%s | ChocoBerry Hub" },
   robots: { index: false, follow: false },
 };
 

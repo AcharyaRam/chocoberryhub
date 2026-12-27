@@ -217,6 +217,50 @@ export function Chips({ mound, count, seed, on }: { mound: Mound; count: number;
   });
 }
 
+const GEMS = ["berry", "leaf", "cream", "pink", "wafer"];
+
+/** Extras scattered over the front of a mound. They land when added. */
+export function Extras({ mound, names }: { mound: Mound; names: readonly string[] }) {
+  // Strawberries underneath, so the small things stay in view.
+  const order = [...names].sort((a, b) => Number(b.startsWith("Straw")) - Number(a.startsWith("Straw")));
+  return order.map((name, kind) => {
+    const berries = name.startsWith("Strawberr");
+    const count = berries ? 6 : 13;
+    const next = random(name.length * 13);
+    return (
+      <g key={name}>
+        {Array.from({ length: count }, (_, i) => {
+          const across = (((i * 0.618 + 0.3) % 1) * 2 - 1) * 0.74;
+          const depth = berries ? 0.1 + ((i * 0.38) % 1) * 0.5 : 0.08 + next() * 0.6;
+          const x = mound.x + across * mound.half;
+          const y = moundTop(mound, across) + mound.height * depth * (1 - across * across * 0.6);
+          const size = mound.half / 196;
+          return (
+            <g key={i} className="land" style={{ animationDelay: `${i * 32}ms` }}>
+              {berries ? (
+                <Half spot={{ x, y, turn: across * 50 + (next() - 0.5) * 70, pick: 1 }} size={(0.44 + size * 0.34) * (0.85 + next() * 0.3)} />
+              ) : name === "Gems" ? (
+                <g transform={`translate(${n(x)} ${n(y)}) rotate(${n(next() * 60 - 30)})`}>
+                  <ellipse rx="12.5" ry="10" fill={`var(--color-${GEMS[(i + kind) % GEMS.length]})`} stroke="var(--color-coat-dark)" strokeWidth="2" />
+                  <path d="M-6 -4Q-2 -7 3 -6" fill="none" stroke="var(--color-shine-white)" strokeWidth="2.5" strokeLinecap="round" />
+                </g>
+              ) : (
+                <path
+                  transform={`translate(${n(x)} ${n(y)}) rotate(${n(across * 40)})`}
+                  d="M0 -13C4 -6 12 -1 12 5C12 11 6 12 0 12S-12 11 -12 5C-12 -1 -4 -6 0 -13Z"
+                  fill="var(--color-coat-dark)"
+                  stroke="var(--color-shine-milk)"
+                  strokeWidth="2.5"
+                />
+              )}
+            </g>
+          );
+        })}
+      </g>
+    );
+  });
+}
+
 /** Wavy strings of chocolate, for the platter. */
 export function strings(count: number, seed: number, box: { x: number; y: number; w: number; h: number }) {
   const next = random(seed);

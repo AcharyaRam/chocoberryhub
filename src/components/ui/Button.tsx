@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from "react";
 
 /** One "main" per screen. "quiet" for everything beside it. */
@@ -18,13 +19,16 @@ export function Button({ kind = "main", className = "", ...rest }: Props) {
   return <button type="button" className={`${look(kind)} ${className}`} {...rest} />;
 }
 
-/** Looks like a button, goes somewhere. */
+/** Looks like a button, goes somewhere. Paths starting with / stay on the site. */
 export function ButtonLink({
   kind = "main",
   className = "",
+  href,
   ...rest
-}: AnchorHTMLAttributes<HTMLAnchorElement> & { kind?: Kind }) {
-  return <a className={`${look(kind)} ${className}`} {...rest} />;
+}: AnchorHTMLAttributes<HTMLAnchorElement> & { kind?: Kind; href: string }) {
+  const classes = `${look(kind)} ${className}`;
+  if (href.startsWith("/")) return <Link href={href} className={classes} {...rest} />;
+  return <a href={href} className={classes} {...rest} />;
 }
 
 /** Round add button, for product rows and cards. */

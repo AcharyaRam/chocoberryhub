@@ -3,23 +3,11 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, type FocusEvent } from "react";
-import { Dessert, dessertShapes } from "@/components/desserts/Dessert";
+import { Dessert, dessertShapes, wears } from "@/components/desserts/Dessert";
 import { swatches } from "@/components/ui/ChocolatePicker";
 import { MeltEdge } from "@/components/ui/MeltEdge";
 import { Price } from "@/components/ui/Price";
-import { menu, priceOf, type Chocolate } from "@/data/menu";
-
-/** What each dessert wears on the counter, chosen so neighbours differ. */
-const wears: Record<string, Chocolate> = {
-  "brownie-bowl": "white",
-  "brownie-waffle-cone": "milk",
-  "brownie-waffle-bowl": "dark",
-  "strawberry-cone": "white",
-  "strawberry-bowl": "milk",
-  "strawberry-in-glass": "dark",
-  "strawberry-in-plate": "triple",
-  "fruit-dish-platter": "dark",
-};
+import { menu, startingPrice, type Chocolate } from "@/data/menu";
 
 const WIDE = "(min-aspect-ratio: 5/4) and (min-height: 561px) and (prefers-reduced-motion: no-preference)";
 
@@ -108,7 +96,7 @@ export function Range({ onPick }: Props) {
               <ul ref={railRef} className="gutter relative flex w-max items-end">
                 {menu.map((line) => {
                   const [width, height] = dessertShapes[line.slug];
-                  const from = Math.min(...line.variants.map((variant) => priceOf(variant)));
+                  const { from, varies } = startingPrice(line);
                   return (
                     <li key={line.slug} className="w-(--slot) shrink-0 snap-start">
                       <button
@@ -136,7 +124,7 @@ export function Range({ onPick }: Props) {
                           </span>
                           <span className="flex items-end justify-between gap-3">
                             <span className="flex items-baseline gap-2 text-lg leading-none font-medium">
-                              {line.variants.some((variant) => priceOf(variant) !== from) || line.sizes ? "From" : ""}
+                              {varies && "From"}
                               <Price amount={from} className="text-3xl" />
                             </span>
                             <span aria-hidden="true" className="flex gap-1 sm:gap-1.5 shallow:gap-1">
