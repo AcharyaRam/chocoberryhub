@@ -15,6 +15,12 @@ import whiteSmall from "./pictures/top-white-small.webp";
 
 export type Pair = { large: StaticImageData; small: StaticImageData };
 
+/**
+ * PROTOTYPE. Computer-made, and not quite the cone the stall serves. The owner
+ * likes this section and wants it kept; their photographs replace the pictures:
+ * the same cone in all five chocolates, from one spot, or the pour will jump.
+ */
+
 /** The whole cone, with milk chocolate. */
 export const cone: Pair = { large: coneLarge, small: coneSmall };
 

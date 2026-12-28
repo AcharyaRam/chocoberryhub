@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ButtonLink } from "@/components/ui/Button";
 import { chocolateNames, describe, findLine, nameOf, priceOf, type Chocolate } from "@/data/menu";
@@ -43,8 +43,8 @@ function Coat({ of }: { of: Chocolate }) {
   );
 }
 
-/** One dessert, photographed in the studio. Changing chocolate pours it on. */
-export function ConeShow({ style }: { style: HeadlineStyle }) {
+/** One dessert, photographed in the studio. Changing chocolate pours it on. `note` goes under the description. */
+export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNode }) {
   const [chocolate, setChocolate] = useState<Chocolate>("milk");
   /** What is under the chocolate now running down. */
   const [under, setUnder] = useState<Chocolate>("milk");
@@ -94,7 +94,8 @@ export function ConeShow({ style }: { style: HeadlineStyle }) {
   return (
     <section ref={section} className={css.cone} data-ground="cream" data-headline={style} data-chocolate={chocolate}>
       <picture className={css.band}>
-        <img src={band.src} width={band.width} height={band.height} alt="" />
+        {/* Lazy before src here and below: a copied picture would otherwise be fetched at once. */}
+        <img loading="lazy" src={band.src} width={band.width} height={band.height} alt="" />
       </picture>
       <div className={css.table}>
         <div className={css.intro}>
@@ -104,19 +105,20 @@ export function ConeShow({ style }: { style: HeadlineStyle }) {
             <span>Cone</span>
           </h2>
           <p className={css.about}>{describe(line, variant)}</p>
+          {note}
         </div>
 
         <div className={css.stand}>
           <div className={css.lean} data-dessert={line.slug}>
             <picture>
               <img
+                loading="lazy"
                 src={cone.large.src}
                 srcSet={srcSet(cone)}
                 sizes={SIZES}
                 width={cone.large.width}
                 height={cone.large.height}
                 alt={`Strawberry Cone with ${nameOf(variant).toLowerCase()}, in a ChocoBerry Hub sleeve`}
-                loading="lazy"
               />
             </picture>
             {(["under", "over"] as const).map((layer) => {

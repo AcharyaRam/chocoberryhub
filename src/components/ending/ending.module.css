@@ -1,0 +1,569 @@
+/* Everything after the eight desserts. The cone's own styles are in look-test. */
+.makers,
+.tonight,
+.ending,
+.cone {
+  --display: var(--font-shrikhand);
+  --hand: var(--font-hand);
+  --gut: clamp(1.25rem, 3.2vw, 4rem);
+  position: relative;
+}
+
+/* The cone, set under the desserts. Its river of chocolate now flows out of
+   theirs, so the top of the river is tucked away behind the section above. */
+.cone {
+  z-index: 0;
+  background: var(--color-chocolate);
+}
+.tape {
+  align-self: flex-start;
+  order: 2;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 1.1rem;
+  padding: 0.28em 0.7em 0.2em;
+  background: var(--color-wafer);
+  font-size: clamp(0.875rem, 0.95vw, 1.2rem);
+  line-height: 1.25;
+  rotate: -1.5deg;
+}
+.cone:has([data-chocolate="double"]) .tape {
+  background: var(--color-pink);
+}
+.cone:has([data-chocolate="dark"], [data-chocolate="white"], [data-chocolate="triple"]) .tape {
+  background: var(--color-cream);
+}
+/* On a sideways phone the five names would run into each other. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .cone fieldset label {
+    font-size: 0.8125rem;
+  }
+}
+.makers {
+  --above: var(--color-cream);
+}
+.cone:has([data-chocolate="dark"], [data-chocolate="white"], [data-chocolate="triple"]) + .makers {
+  --above: var(--color-pink);
+}
+.cone:has([data-chocolate="double"]) + .makers {
+  --above: var(--color-wafer);
+}
+.coneMelt path,
+.coneMelt rect {
+  transition: fill 0.7s;
+}
+
+/* The makers */
+.makers {
+  z-index: 2;
+  padding: clamp(10rem, 17vw, 17rem) var(--gut) clamp(3.5rem, 6vw, 6.5rem);
+  background: var(--color-berry);
+  color: var(--color-cream);
+}
+.meet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  font-family: var(--hand);
+  font-size: clamp(1.9rem, 3.4vw, 4rem);
+  font-weight: 700;
+  line-height: 1.1;
+  rotate: -2deg;
+}
+.meet svg {
+  position: static;
+  width: 0.95em;
+  color: var(--color-pink);
+}
+.names {
+  margin-top: clamp(1.6rem, 2.6vw, 3rem);
+}
+.names a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+}
+.names li + li a {
+  flex-direction: row-reverse;
+}
+.names li + li {
+  margin-top: clamp(0.6rem, 1.4vw, 1.8rem);
+}
+.maker {
+  font-family: var(--display);
+  font-size: min(7.8vw, 19svh);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition: transform 0.5s var(--ease-pour);
+}
+.phone {
+  flex: none;
+  font-size: clamp(1.25rem, 2.2vw, 3.4rem);
+  font-variant-numeric: tabular-nums;
+  rotate: -3deg;
+  transition: transform 0.5s var(--ease-pour);
+}
+.names li + li .phone {
+  rotate: 3deg;
+}
+.phone svg:not([preserveAspectRatio]) {
+  display: inline-block;
+  width: 0.85em;
+  margin-right: 0.4em;
+  vertical-align: -0.08em;
+}
+.phone svg[preserveAspectRatio] {
+  color: var(--color-cream);
+}
+@media (hover: hover) {
+  .names a:hover .maker {
+    transform: rotate(-1.2deg) translateX(0.8vw);
+  }
+  .names li + li a:hover .maker {
+    transform: rotate(1.2deg) translateX(-0.8vw);
+  }
+  .names a:hover .phone {
+    transform: scale(1.1) rotate(4deg);
+  }
+}
+
+/* An invitation, cut from the same paper as the desserts. */
+.party {
+  position: relative;
+  display: grid;
+  width: min(100%, 84rem, 74vw);
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 3vw;
+  margin: clamp(2.6rem, 4vw, 4.5rem) auto 0;
+  padding: clamp(1.4rem, 2.2vw, 2.6rem) clamp(1.4rem, 3vw, 3.4rem);
+  color: var(--color-chocolate);
+  isolation: isolate;
+}
+.partyPaper {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-cream);
+  clip-path: polygon(0.4% 5%, 34% 1%, 68% 4%, 99.7% 0, 100% 47%, 99.3% 97%, 57% 100%, 26% 96%, 0 100%, 0.5% 52%);
+  rotate: -0.8deg;
+}
+.party h3 {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(2.3rem, 4.1vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.partyNote {
+  position: relative;
+  grid-row: 2;
+  justify-self: start;
+  font-family: var(--hand);
+  font-size: clamp(1.25rem, 1.75vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.partyArrow {
+  top: 10%;
+  left: calc(100% + 1vw);
+  width: 5em;
+}
+.party > button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+}
+
+/* The panel it opens. */
+.partyPanel {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding-bottom: 3rem;
+}
+.partyTop {
+  display: flex;
+  height: 4.75rem;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  padding-inline: clamp(1.25rem, 3.2vw, 4rem);
+}
+.partyPanel > :last-child {
+  margin-block: auto;
+}
+
+/* Open tonight */
+.tonight {
+  z-index: 1;
+  padding: clamp(11rem, 17vw, 17rem) var(--gut) clamp(3.5rem, 6vw, 6.5rem);
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.tonight h2 {
+  position: relative;
+  color: var(--color-pink);
+  font-family: var(--display);
+  font-size: clamp(2.7rem, 8.6vw, 12rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.detail {
+  position: relative;
+  margin-top: 0.7rem;
+  font-size: clamp(1.4rem, 2.1vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.where {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 5vw;
+  margin-top: clamp(1.8rem, 3vw, 3.4rem);
+}
+.bar {
+  position: relative;
+  rotate: -1.6deg;
+}
+.barNote {
+  position: relative;
+  width: max-content;
+  margin: 0.7rem 0 0 17%;
+  color: var(--color-pink);
+  font-family: var(--hand);
+  font-size: clamp(1.2rem, 1.7vw, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.barNote .barArrow {
+  bottom: 40%;
+  left: calc(100% + 0.6em);
+  width: 4.4em;
+  color: var(--color-pink);
+  rotate: -38deg;
+}
+.address address {
+  margin-bottom: 1.5rem;
+  font-size: clamp(1.7rem, 3.1vw, 3.8rem);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.address address span {
+  display: block;
+}
+
+/* The end */
+.ending {
+  --ground: var(--color-pink);
+  background: var(--color-pink);
+  color: var(--color-chocolate);
+  padding-top: clamp(11rem, 16vw, 16rem);
+  overflow: clip;
+}
+.last {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1.15fr);
+  align-items: end;
+  gap: 4vw;
+  padding-inline: var(--gut);
+}
+.play {
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+}
+.play > img {
+  width: clamp(7rem, 11.5vw, 13rem);
+  height: auto;
+  flex: none;
+  rotate: -14deg;
+}
+.play button {
+  margin-top: 0.8rem;
+}
+.catch {
+  position: relative;
+  font-family: var(--hand);
+  font-size: clamp(1.6rem, 2.1vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  rotate: -4deg;
+}
+.catchArrow {
+  bottom: 88%;
+  left: -8%;
+  width: 3.6em;
+}
+.links ul {
+  columns: 2;
+  column-gap: 2vw;
+}
+.links li {
+  break-inside: avoid;
+}
+.links a,
+.contact li a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: clamp(1.0625rem, 1.3vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+@media (hover: hover) {
+  .links a:hover,
+  .contact li a:hover {
+    text-decoration-thickness: 4px;
+  }
+}
+.contact {
+  font-size: clamp(1.0625rem, 1.3vw, 1.5rem);
+  line-height: 1.4;
+}
+.contact > p {
+  margin-top: 0.5rem;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.3rem;
+}
+.giant {
+  position: relative;
+  margin-top: clamp(2.5rem, 4vw, 5rem);
+  padding: 0 2.4vw 2.4vw;
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: 10.6vw;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.dipped {
+  position: absolute;
+  inset: 0 2.4vw auto;
+  color: var(--color-chocolate);
+}
+
+/* The game. It covers the last screen of the page while it is played. */
+.ending:has(.game) {
+  z-index: 3;
+  overflow: clip visible;
+}
+.game {
+  position: absolute;
+  z-index: 5;
+  inset: auto 0 0;
+  height: 100svh;
+  background: var(--color-pink);
+  overflow: hidden;
+  outline-offset: -6px;
+  user-select: none;
+  -webkit-user-select: none;
+  /* Up and down still scroll the page. */
+  touch-action: pan-y;
+  cursor: ew-resize;
+  animation: uncover 0.5s var(--ease-pour);
+}
+@keyframes uncover {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.game canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.score {
+  position: absolute;
+  top: clamp(5.5rem, 8vw, 8rem);
+  left: var(--gut);
+  pointer-events: none;
+}
+.score > p:first-child {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 8vw, 9rem);
+  line-height: 0.9;
+}
+.time {
+  display: block;
+  width: clamp(8rem, 14vw, 14rem);
+  height: 0.6rem;
+  margin-top: 0.6rem;
+  border-radius: 1rem;
+  background: var(--color-cream);
+  overflow: hidden;
+}
+.time > span {
+  display: block;
+  height: 100%;
+  background: var(--color-chocolate);
+  transform-origin: 0 50%;
+}
+.how {
+  margin-top: 0.5rem;
+  font-family: var(--hand);
+  font-size: clamp(1.1rem, 1.5vw, 1.7rem);
+  font-weight: 700;
+}
+.game .leave {
+  position: absolute;
+  top: clamp(5.5rem, 8vw, 8rem);
+  right: var(--gut);
+  margin: 0;
+}
+.game[data-over="true"] {
+  cursor: auto;
+}
+.game[data-over="true"] canvas,
+.game[data-over="true"] .score {
+  visibility: hidden;
+}
+.result {
+  position: absolute;
+  inset: auto 0 46%;
+  text-align: center;
+  pointer-events: none;
+}
+.total {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(7rem, min(20vw, 34svh), 22rem);
+  line-height: 0.85;
+  animation: stick 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes stick {
+  from {
+    transform: scale(1.25) rotate(4deg);
+  }
+}
+.cheer {
+  margin-top: 1rem;
+  font-family: var(--hand);
+  font-size: clamp(1.6rem, 2.6vw, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.again {
+  position: absolute;
+  inset: 60% 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.game .again button {
+  margin: 0;
+}
+
+/* Tablets and phones */
+@media (max-aspect-ratio: 5/4), (max-width: 999px) {
+  .where {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+  .last {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 2.4rem 5vw;
+  }
+  .play {
+    grid-column: 1 / -1;
+    justify-content: center;
+    gap: 1.6rem;
+  }
+}
+@media (max-width: 640px) {
+  .names {
+    margin-top: 1.8rem;
+  }
+  .names a,
+  .names li + li a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .names li + li {
+    margin-top: 1.8rem;
+  }
+  .names li + li a {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .maker {
+    font-size: 14.4vw;
+    line-height: 0.95;
+  }
+  .names li + li .maker > span:not(:global(.sr-only)) {
+    display: block;
+  }
+  .phone {
+    font-size: 1.75rem;
+  }
+  .party {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    margin-top: 3rem;
+    padding: 1.8rem 1.4rem;
+  }
+  .partyArrow {
+    display: none;
+  }
+  .party > button {
+    grid-row: auto;
+    grid-column: auto;
+    margin-top: 0.6rem;
+  }
+  .barNote {
+    margin-left: 0;
+  }
+  .barNote .barArrow,
+  .catchArrow {
+    display: none;
+  }
+  .last {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.8rem;
+  }
+  .giant {
+    padding-bottom: 5vw;
+    font-size: 27vw;
+    line-height: 0.86;
+  }
+  .giant span {
+    display: block;
+  }
+}
+
+/* No game without movement or scripting, only the strawberry. */
+@media (prefers-reduced-motion: reduce) {
+  .play > div {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .play > div,
+  .party > button {
+    display: none;
+  }
+}

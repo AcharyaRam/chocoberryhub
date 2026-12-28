@@ -221,8 +221,11 @@ export function DessertGrid() {
       const section = root.current;
       if (amount < 1 || begun || !section || document.documentElement.dataset.light) return;
       begun = true;
-      const near = [section.previousElementSibling, section, section.nextElementSibling] as (HTMLElement | null)[];
-      void warmSections(near, () => wanted);
+      const below: Element[] = [];
+      for (let next = section.previousElementSibling; next; next = next.nextElementSibling) below.push(next);
+      const footer = document.querySelector("footer");
+      if (footer) below.push(footer);
+      void warmSections(below as HTMLElement[], () => wanted);
     });
     return () => {
       wanted = false;

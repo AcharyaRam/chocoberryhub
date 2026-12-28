@@ -1,13 +1,13 @@
-import { Makers } from "@/components/home/Makers";
-import { Visit } from "@/components/home/Visit";
+import { Cone } from "@/components/ending/Cone";
+import { Makers } from "@/components/ending/Makers";
+import { Tonight } from "@/components/ending/Tonight";
 import { OpeningLoader } from "@/components/layout/OpeningLoader";
 import { OPENING_SCRIPT } from "@/components/opening/intro";
 import { Opening } from "@/components/opening/Opening";
 import { DessertGrid } from "@/components/range/DessertGrid";
-import { MakeYours } from "@/components/range/MakeYours";
 import { PureLine } from "@/components/range/PureLine";
 
-/** New as far as the eight desserts. Everything below them is the current home page. */
+/** The redesigned home page, complete. The current one is untouched until the owner approves the swap. */
 export default function PreviewHome() {
   return (
     <>
@@ -17,9 +17,9 @@ export default function PreviewHome() {
         <Opening />
         <PureLine />
         <DessertGrid />
-        <MakeYours />
+        <Cone />
         <Makers />
-        <Visit />
+        <Tonight />
       </main>
     </>
   );

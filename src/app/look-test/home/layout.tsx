@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Kalam } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartPanel } from "@/components/cart/CartPanel";
-import { Footer } from "@/components/layout/Footer";
+import { Ending } from "@/components/ending/Ending";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { TopBar } from "@/components/layout/TopBar";
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * The redesigned home page as far as Phase C, for the owner to judge. The finished website answers "nothing here", unless LOOK_TEST=1 is set
- * to measure a production build.
+ * The redesigned home page, for the owner to judge. The finished website answers
+ * "nothing here", unless LOOK_TEST=1 is set to measure a production build.
  */
 export default function PreviewLayout({ children }: LayoutProps<"/look-test/home">) {
   if (process.env.NODE_ENV === "production" && process.env.LOOK_TEST !== "1") notFound();
@@ -25,7 +25,7 @@ export default function PreviewLayout({ children }: LayoutProps<"/look-test/home
       <SmoothScroll />
       <TopBar />
       {children}
-      <Footer />
+      <Ending />
       <MenuPanel />
       <CartPanel />
     </div>

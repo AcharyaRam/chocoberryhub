@@ -56,7 +56,7 @@ test("adding every choice from the tiles comes to the printed prices", () => {
 
 test("the tiles hold no prices and no ordering of their own", () => {
   const prices = menu.flatMap((line) => line.variants.flatMap(({ price }) => Object.values(typeof price === "number" ? { price } : price)));
-  for (const file of ["DessertGrid.tsx", "QuickAdd.tsx", "MakeYours.tsx"]) {
+  for (const file of ["DessertGrid.tsx", "QuickAdd.tsx"]) {
     const code = read(file);
     assert.doesNotMatch(code, /₹\s?\d/, `${file} has a price written in it`);
     for (const price of prices) assert.doesNotMatch(code, new RegExp(`\\b${price}\\b`), `${file} has the price ${price} written in it`);
