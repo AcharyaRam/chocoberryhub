@@ -1,14 +1,16 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { AddToCart } from "@/components/cart/AddToCart";
-import { Dessert, dessertShapes, wears } from "@/components/desserts/Dessert";
+import { Blot, Heart } from "@/components/brand/Doodles";
+import { wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
-import { ChocolatePicker } from "@/components/ui/ChocolatePicker";
+import { placeholder } from "@/components/range/pictures";
 import { Price } from "@/components/ui/Price";
 import { SizePicker } from "@/components/ui/SizePicker";
 import {
+  chocolateNames,
   describe,
   nameOf,
   totalOf,
@@ -17,7 +19,13 @@ import {
   type SizeId,
 } from "@/data/menu";
 import { dessertHref, rememberInAddress } from "@/lib/address";
+import { CoatRow } from "./CoatRow";
 import { ExtrasPicker } from "./ExtrasPicker";
+import { Notes } from "./Notes";
+import { extraPictures, pictureOf } from "./pictures";
+import { Poured } from "./Poured";
+import { grounds, scenes } from "./scenes";
+import css from "./product.module.css";
 
 type Props = {
   line: ProductLine;
@@ -48,6 +56,14 @@ function Builder({ line, chocolate: start, startSize = "regular", arrived, still
     }
   }
 
+  // The other chocolates arrive once the page has settled.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (still) return;
+    const timer = window.setTimeout(() => setNear(true), 1200);
+    return () => window.clearTimeout(timer);
+  }, [still]);
+
   const variant = line.variants.find((item) => item.chocolate === chocolate) ?? line.variants[0];
   const extras = line.extras.filter(({ name }) => added.includes(name));
   const total = totalOf(variant, size, extras);
@@ -57,51 +73,73 @@ function Builder({ line, chocolate: start, startSize = "regular", arrived, still
     ...extras.map(({ name }) => name),
   ].filter(Boolean);
 
-  const [width, height] = dessertShapes[line.slug];
-  const drawing = (
-    <div>
-      <Dessert
-        dessert={line.slug}
-        chocolate={chocolate}
-        over={over}
-        extras={added}
-        className="block"
-        style={{ width: `calc(${width} * var(--unit))`, height: `calc(${height} * var(--unit))` }}
-      />
+  const { name, line: words, notes } = scenes[line.slug];
+  const picture = pictureOf(line.slug, chocolate);
+  const tall = picture.image.height / picture.image.width;
+  const figure = (
+    <div className={css.dessert} data-dessert={line.slug} data-size={size}>
+      <Poured slug={line.slug} chocolate={chocolate} before={over} />
+      {line.extras.map(({ name: extra }, i) =>
+        added.includes(extra) ? (
+          <span key={extra} className={`land ${css.extra}`} data-place={i}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}
+            <img src={extraPictures[extra].src} width={extraPictures[extra].width} height={extraPictures[extra].height} alt="" />
+          </span>
+        ) : null,
+      )}
     </div>
   );
 
   return (
-    <section
-      data-ground="pink"
-      className="relative bg-pink [--bar:6.5rem] [--unit:min(80vw/540,34svh/544)] beside:[--unit:min(46vw/540,(100svh-14rem)/560)]"
-    >
-      <div className="gutter grid gap-x-[5vw] pt-24 beside:min-h-[calc(100svh-var(--bar))] beside:grid-cols-[1.1fr_1fr] beside:grid-rows-[auto_1fr] beside:pt-26">
-        <div className="beside:col-start-2">
-          <h1 className="headline text-berry [--size:clamp(2.7rem,12.4vw,6rem)] beside:[--size:min(5vw,11.5svh)]">
-            {line.name}
+    <section className={css.scene} data-ground={grounds[chocolate]} data-dessert-page={line.slug}>
+      {/* The colour of the page runs down with the chocolate. */}
+      {over && over !== chocolate && <div className={css.under} data-ground={grounds[over]} />}
+      <div key={chocolate} className={css.ground} data-pours={over !== undefined && over !== chocolate} />
+
+      <div className={css.stage}>
+        <div className={css.show}>
+          <h1 className={css.name}>
+            {name.map((word, i) => (
+              <span key={word}>
+                {word}
+                {i < name.length - 1 && " "}
+              </span>
+            ))}
           </h1>
-          <p className="mt-3 max-w-[34rem] text-xl leading-snug text-pretty sm:text-2xl sm:leading-snug">
-            {describe(line, variant)}
-          </p>
+          <div className={css.figure}>
+            {still ? figure : <Travelling slug={line.slug}>{figure}</Travelling>}
+            <Notes notes={notes} tall={tall} />
+            {placeholder && (
+              <p className={css.tape}>
+                <b>Placeholder</b>{" "}
+                {picture.chocolate && picture.chocolate !== chocolate ? `${chocolateNames[picture.chocolate]} shown` : "picture"}
+              </p>
+            )}
+          </div>
         </div>
-        <div className="flex justify-center pt-8 beside:sticky beside:top-0 beside:col-start-1 beside:row-span-2 beside:row-start-1 beside:-mt-26 beside:h-[calc(100svh-var(--bar))] beside:items-end">
-          {still ? drawing : <Travelling slug={line.slug}>{drawing}</Travelling>}
-        </div>
-        {/* On a phone the dessert stands on this line. Beside it, on the bar. */}
-        <div className="-mx-[clamp(1.25rem,3.2vw,4rem)] border-t-2 border-chocolate px-[clamp(1.25rem,3.2vw,4rem)] pt-2 pb-10 beside:col-start-2 beside:mx-0 beside:border-0 beside:px-0 beside:pt-4">
-          <ChocolatePicker
+
+        <div className={css.order}>
+          <p className={css.about}>{describe(line, variant)}</p>
+          {words && (
+            <p className={css.line}>
+              {words.map((part, i) => (
+                <span key={part}>
+                  {part} {i === words.length - 1 && <Heart className={css.heart} order={3} />}
+                </span>
+              ))}
+            </p>
+          )}
+          <CoatRow
             line={line}
             value={chocolate}
             size={size}
-            compact
             onChange={(next) => {
               setChocolate({ chocolate: next, over: chocolate });
               rememberInAddress({ chocolate: next });
             }}
           />
           {line.sizes && (
-            <div className="mt-6">
+            <div className={css.sizes}>
               <SizePicker
                 line={line}
                 value={size}
@@ -115,25 +153,29 @@ function Builder({ line, chocolate: start, startSize = "regular", arrived, still
           <ExtrasPicker line={line} value={added} onChange={setAdded} />
         </div>
       </div>
-      <div
-        data-ground="chocolate"
-        className="sticky bottom-0 z-10 border-t-10 border-coat-milk bg-chocolate text-cream"
-      >
-        <div className="gutter flex min-h-[calc(var(--bar)-0.625rem)] items-center justify-between gap-5">
-          <p role="status" className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-1.5">
-            <span key={total} className="arrive">
-              <Price amount={total} className="text-[2.6rem] text-pink sm:text-6xl" />
-            </span>
-            <span className="line-clamp-2 text-base leading-tight font-medium sm:text-xl">
-              {chosen.join(", ")}
-            </span>
-          </p>
-          <AddToCart
-            choice={{ slug: line.slug, chocolate, size: line.sizes && size, extras: [...added] }}
-            className="shrink-0"
-          />
-        </div>
+
+      <div data-ground="chocolate" className={css.bar}>
+        <p role="status">
+          <span key={total} className={css.total}>
+            <Blot>
+              <Price amount={total} />
+            </Blot>
+          </span>
+          <span className={css.chosen}>{chosen.join(", ")}</span>
+        </p>
+        <AddToCart
+          choice={{ slug: line.slug, chocolate, size: line.sizes && size, extras: [...added] }}
+          className="shrink-0"
+        />
       </div>
+      {near && (
+        <div hidden>
+          {line.variants.map(({ chocolate: each }) => (
+            // eslint-disable-next-line @next/next/no-img-element -- fetched early, so a change of chocolate never waits
+            <img key={each} src={pictureOf(line.slug, each).image.src} alt="" />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

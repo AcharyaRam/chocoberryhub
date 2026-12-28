@@ -79,7 +79,7 @@ test("the website cannot be launched with prototype pictures or the traced logo"
   // The search must work, or it would protect nothing.
   const found = (folder: string) => prototypesIn(folder).map((file) => file.replaceAll("\\", "/"));
   const site = found("src/app/(site)");
-  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts"]) {
+  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts", "product/pictures.ts"]) {
     assert.ok(site.some((file) => file.endsWith(name)), `${name} is not marked, or not found`);
   }
   assert.ok(found("src/app/look-test/home").some((file) => file.endsWith("look-test/cone-pictures.ts")));

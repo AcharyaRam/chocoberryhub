@@ -1,0 +1,37 @@
+.hand {
+  position: relative;
+  width: fit-content;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -3deg;
+}
+.heart {
+  right: -1.5em;
+  bottom: 0.1em;
+  width: 1.1em;
+  rotate: 8deg;
+}
+.total {
+  display: block;
+  margin-top: -1.9rem;
+  font-size: 3rem;
+  rotate: -3deg;
+  animation: stick 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.total span {
+  color: var(--color-chocolate);
+}
+@keyframes stick {
+  from {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+/* No height to spare on a phone held sideways. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .total {
+    margin-top: 0;
+    font-size: 2.4rem;
+  }
+}

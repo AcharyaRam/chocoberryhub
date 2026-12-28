@@ -82,3 +82,7 @@
     order: 2;
   }
 }
+/* A dessert page can be the red of this button. */
+.bar[data-over="dessert"] .menu {
+  border-color: var(--color-cream);
+}

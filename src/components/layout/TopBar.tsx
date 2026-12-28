@@ -33,7 +33,7 @@ export function TopBar() {
   }, [largeLogo]);
 
   return (
-    <header ref={ref} className={css.bar} data-ground="pink" data-past={!largeLogo}>
+    <header ref={ref} className={css.bar} data-ground="pink" data-past={!largeLogo} data-over={path.startsWith("/menu/") ? "dessert" : undefined}>
       <Link href="/" className={`${css.pill} ${css.home}`}>
         <Logo />
       </Link>

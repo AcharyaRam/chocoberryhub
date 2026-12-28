@@ -1,0 +1,608 @@
+/*
+ * A dessert's own page. On wide screens it is drawn on a grid 100 across, and
+ * --u is one square of it, so words and pictures keep their places on every
+ * laptop. On phones --u is a hundredth of the width.
+ */
+.scene {
+  --display: var(--font-shrikhand);
+  --hand: var(--font-hand);
+  --u: min(1vw, 1.6svh);
+  --bar: 6.5rem;
+  --ink: var(--color-chocolate);
+  --title: var(--color-berry);
+  --mark: var(--color-berry);
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  overflow-x: clip;
+  transition: color 0.4s 0.15s;
+}
+.scene[data-ground="chocolate"] {
+  --ink: var(--color-cream);
+  --title: var(--color-pink);
+  --mark: var(--color-pink);
+}
+.scene[data-ground="berry"] {
+  --ink: var(--color-cream);
+  --title: var(--color-cream);
+  --mark: var(--color-pink);
+}
+
+.ground,
+.under {
+  position: absolute;
+  z-index: -2;
+  /* It stops behind the bar, or a hair of it shows below on some screens. */
+  inset: 0 0 1rem;
+  background: var(--ground);
+}
+.under {
+  z-index: -3;
+}
+.ground[data-pours="true"] {
+  animation: run-down 1.05s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+}
+/* Eight drips: for each, a shoulder, a straight run and a round end. */
+@keyframes run-down {
+  from {
+    clip-path: polygon(0 -40vw, 100% -40vw, 100% -7.3vw, 99.5% -7.3vw, 98.2% -6.7vw, 97.6% -5.3vw, 97.6% -5.7vw, 97.3% -4.4vw, 96.3% -3.5vw, 95% -3.1vw, 93.7% -3.5vw, 92.7% -4.4vw, 92.4% -5.7vw, 92.4% -5.3vw, 91.8% -6.7vw, 90.5% -7.3vw, 87.9% -7.3vw, 86.7% -6.8vw, 86.2% -5.6vw, 86.2% -3.6vw, 85.9% -2.5vw, 85.1% -1.6vw, 84% -1.4vw, 82.9% -1.6vw, 82.1% -2.5vw, 81.8% -3.6vw, 81.8% -5.6vw, 81.3% -6.8vw, 80.1% -7.3vw, 76.6% -7.3vw, 74.7% -6.4vw, 73.8% -4.5vw, 73.8% -5vw, 73.3% -3.1vw, 71.9% -1.7vw, 70% -1.2vw, 68.1% -1.7vw, 66.7% -3.1vw, 66.2% -5vw, 66.2% -4.5vw, 65.3% -6.4vw, 63.4% -7.3vw, 61.6% -7.3vw, 60.2% -6.7vw, 59.6% -5.3vw, 59.6% -5.7vw, 59.3% -4.4vw, 58.3% -3.5vw, 57% -3.1vw, 55.7% -3.5vw, 54.7% -4.4vw, 54.4% -5.7vw, 54.4% -5.3vw, 53.8% -6.7vw, 52.4% -7.3vw, 48.2% -7.3vw, 46.7% -6.6vw, 46% -5vw, 46% -4vw, 45.6% -2.5vw, 44.5% -1.4vw, 43% -1vw, 41.5% -1.4vw, 40.4% -2.5vw, 40% -4vw, 40% -5vw, 39.3% -6.6vw, 37.8% -7.3vw, 34.9% -7.3vw, 33.7% -6.8vw, 33.2% -5.6vw, 33.2% -6vw, 32.9% -4.9vw, 32.1% -4.1vw, 31% -3.8vw, 29.9% -4.1vw, 29.1% -4.9vw, 28.8% -6vw, 28.8% -5.6vw, 28.3% -6.8vw, 27.2% -7.3vw, 22.9% -7.3vw, 21.2% -6.5vw, 20.4% -4.8vw, 20.4% -5.3vw, 19.9% -3.6vw, 18.7% -2.3vw, 17% -1.9vw, 15.3% -2.3vw, 14.1% -3.6vw, 13.6% -5.3vw, 13.6% -4.8vw, 12.8% -6.5vw, 11.1% -7.3vw, 9.2% -7.3vw, 7.9% -6.8vw, 7.4% -5.5vw, 7.4% -5.9vw, 7.1% -4.7vw, 6.2% -3.8vw, 5% -3.5vw, 3.8% -3.8vw, 2.9% -4.7vw, 2.6% -5.9vw, 2.6% -5.5vw, 2.1% -6.8vw, 0.8% -7.3vw, 0 -7.3vw);
+  }
+  to {
+    clip-path: polygon(0 -40vw, 100% -40vw, 100% 101%, 99.5% 101%, 98.2% calc(101% + 0.6vw), 97.6% calc(101% + 2vw), 97.6% calc(101% + 4.4vw), 97.3% calc(101% + 5.7vw), 96.3% calc(101% + 6.7vw), 95% calc(101% + 7vw), 93.7% calc(101% + 6.7vw), 92.7% calc(101% + 5.7vw), 92.4% calc(101% + 4.4vw), 92.4% calc(101% + 2vw), 91.8% calc(101% + 0.6vw), 90.5% 101%, 87.9% 101%, 86.7% calc(101% + 0.5vw), 86.2% calc(101% + 1.7vw), 86.2% calc(101% + 14.8vw), 85.9% calc(101% + 15.9vw), 85.1% calc(101% + 16.7vw), 84% calc(101% + 17vw), 82.9% calc(101% + 16.7vw), 82.1% calc(101% + 15.9vw), 81.8% calc(101% + 14.8vw), 81.8% calc(101% + 1.7vw), 81.3% calc(101% + 0.5vw), 80.1% 101%, 76.6% 101%, 74.7% calc(101% + 0.9vw), 73.8% calc(101% + 2.8vw), 73.8% calc(101% + 9.2vw), 73.3% calc(101% + 11.1vw), 71.9% calc(101% + 12.5vw), 70% calc(101% + 13vw), 68.1% calc(101% + 12.5vw), 66.7% calc(101% + 11.1vw), 66.2% calc(101% + 9.2vw), 66.2% calc(101% + 2.8vw), 65.3% calc(101% + 0.9vw), 63.4% 101%, 61.6% 101%, 60.2% calc(101% + 0.6vw), 59.6% calc(101% + 2vw), 59.6% calc(101% + 5.4vw), 59.3% calc(101% + 6.7vw), 58.3% calc(101% + 7.7vw), 57% calc(101% + 8vw), 55.7% calc(101% + 7.7vw), 54.7% calc(101% + 6.7vw), 54.4% calc(101% + 5.4vw), 54.4% calc(101% + 2vw), 53.8% calc(101% + 0.6vw), 52.4% 101%, 48.2% 101%, 46.7% calc(101% + 0.7vw), 46% calc(101% + 2.2vw), 46% calc(101% + 15vw), 45.6% calc(101% + 16.5vw), 44.5% calc(101% + 17.6vw), 43% calc(101% + 18vw), 41.5% calc(101% + 17.6vw), 40.4% calc(101% + 16.5vw), 40% calc(101% + 15vw), 40% calc(101% + 2.2vw), 39.3% calc(101% + 0.7vw), 37.8% 101%, 34.9% 101%, 33.7% calc(101% + 0.5vw), 33.2% calc(101% + 1.7vw), 33.2% calc(101% + 3.8vw), 32.9% calc(101% + 4.9vw), 32.1% calc(101% + 5.7vw), 31% calc(101% + 6vw), 29.9% calc(101% + 5.7vw), 29.1% calc(101% + 4.9vw), 28.8% calc(101% + 3.8vw), 28.8% calc(101% + 1.7vw), 28.3% calc(101% + 0.5vw), 27.2% 101%, 22.9% 101%, 21.2% calc(101% + 0.8vw), 20.4% calc(101% + 2.5vw), 20.4% calc(101% + 11.6vw), 19.9% calc(101% + 13.3vw), 18.7% calc(101% + 14.5vw), 17% calc(101% + 15vw), 15.3% calc(101% + 14.5vw), 14.1% calc(101% + 13.3vw), 13.6% calc(101% + 11.6vw), 13.6% calc(101% + 2.5vw), 12.8% calc(101% + 0.8vw), 11.1% 101%, 9.2% 101%, 7.9% calc(101% + 0.5vw), 7.4% calc(101% + 1.8vw), 7.4% calc(101% + 6.6vw), 7.1% calc(101% + 7.8vw), 6.2% calc(101% + 8.7vw), 5% calc(101% + 9vw), 3.8% calc(101% + 8.7vw), 2.9% calc(101% + 7.8vw), 2.6% calc(101% + 6.6vw), 2.6% calc(101% + 1.8vw), 2.1% calc(101% + 0.5vw), 0.8% 101%, 0 101%);
+  }
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60fr 33.6fr;
+  max-width: calc(100 * var(--u));
+  min-height: calc(100svh - var(--bar));
+  margin-inline: auto;
+  padding-inline: calc(3.2 * var(--u));
+}
+.show {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - var(--bar));
+  min-height: calc(50 * var(--u));
+}
+
+/* The name runs behind the dessert. */
+.name {
+  position: absolute;
+  z-index: -1;
+  top: calc(6.6 * var(--u));
+  left: calc(-0.4 * var(--u));
+  color: var(--title);
+  font-family: var(--display);
+  font-size: calc(var(--letters, 9.6) * var(--u));
+  font-weight: 400;
+  line-height: 0.93;
+  letter-spacing: -0.015em;
+  transition: color 0.4s 0.1s;
+}
+.name span {
+  display: block;
+  white-space: nowrap;
+  animation: up 0.7s var(--ease-pour) backwards;
+}
+.name span + span {
+  animation-delay: 0.07s;
+}
+@keyframes up {
+  from {
+    transform: translateY(28%);
+  }
+}
+
+.figure {
+  --wide: 45;
+  position: absolute;
+  bottom: calc(1.6 * var(--u));
+  left: calc(var(--from, 8) * var(--u));
+  width: calc(var(--wide) * var(--u));
+}
+.dessert {
+  position: relative;
+  transform-origin: 50% 100%;
+  transition: transform 0.55s var(--ease-pour);
+}
+.dessert[data-size="large"] {
+  transform: scale(1.1);
+}
+
+.scene[data-dessert-page="brownie-bowl"] {
+  --letters: 12;
+}
+.scene[data-dessert-page="brownie-waffle-cone"] {
+  --letters: 9.7;
+}
+.scene[data-dessert-page="brownie-waffle-bowl"] {
+  --letters: 8.8;
+}
+.scene[data-dessert-page="brownie-waffle-cone"] .figure,
+.scene[data-dessert-page="strawberry-cone"] .figure {
+  --wide: 23;
+  --from: 28;
+  --aside: -6;
+}
+.scene[data-dessert-page="brownie-waffle-cone"] .figure {
+  --from: 29;
+}
+.scene[data-dessert-page="strawberry-in-glass"] .figure {
+  --wide: 26;
+  --from: 24;
+  --aside: -6;
+}
+.scene[data-dessert-page="strawberry-in-plate"] .figure {
+  --wide: 56;
+  --from: 1;
+}
+.scene[data-dessert-page="fruit-dish-platter"] .figure {
+  --wide: 50;
+  --from: 5;
+}
+
+/* Handwriting, and arrows from it. */
+.uprightNotes {
+  display: none;
+}
+.arrows {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.arrows path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: calc(40 / var(--wide));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: draw 0.6s 0.55s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+.arrows path + path {
+  animation-delay: 0.95s;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+.word {
+  position: absolute;
+  z-index: 1;
+  width: 0;
+  font-family: var(--hand);
+  font-size: max(1.05rem, calc(1.75 * var(--u)));
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: pre;
+}
+.word span {
+  position: absolute;
+  top: 0;
+  translate: 0.4em -55%;
+  rotate: -4deg;
+}
+.word[data-side="left"] span {
+  right: 0;
+  translate: -0.4em -45%;
+}
+.word[data-side="above"] span {
+  top: auto;
+  bottom: 0;
+  left: 0;
+  translate: -50% -15%;
+}
+.tape {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  bottom: 0;
+  padding: 0.28em 0.7em 0.2em;
+  background: var(--color-wafer);
+  color: var(--color-chocolate);
+  font-size: clamp(0.875rem, 0.95vw, 1.1rem);
+  line-height: 1.25;
+  white-space: nowrap;
+  rotate: -1.5deg;
+}
+.scene[data-ground="wafer"] .tape {
+  background: var(--color-cream);
+}
+
+/* Extras land beside it. */
+.extra {
+  position: absolute;
+  z-index: 1;
+  width: max(4.4rem, calc(9 * var(--u)));
+}
+.extra img {
+  width: 100%;
+  height: auto;
+}
+.extra[data-place="0"] {
+  bottom: 1%;
+  left: calc(var(--aside, 3) * var(--u));
+}
+.extra[data-place="1"] {
+  right: calc(var(--aside, 3) * var(--u));
+  bottom: 9%;
+}
+.extra[data-place="2"] {
+  right: calc((var(--aside, 3) - 7) * var(--u));
+  bottom: 20%;
+}
+
+/* What it is, and the choices. */
+.order {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: max(calc(6.4 * var(--u)), calc(var(--bar-room) + 0.4rem)) calc(2.4 * var(--u));
+}
+.about {
+  font-size: max(1.125rem, calc(1.55 * var(--u)));
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.line {
+  position: relative;
+  width: fit-content;
+  margin: calc(1.5 * var(--u)) 0 0 calc(0.8 * var(--u));
+  font-family: var(--hand);
+  font-size: max(1.2rem, calc(1.9 * var(--u)));
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -3deg;
+}
+.line span {
+  display: block;
+}
+.line .heart {
+  position: relative;
+  display: inline-block;
+  width: 1.05em;
+  margin-left: 0.35em;
+  color: var(--mark);
+  vertical-align: -0.12em;
+  rotate: 8deg;
+}
+.pick {
+  margin-top: calc(2.4 * var(--u));
+}
+.pick legend {
+  margin-bottom: 0.7rem;
+  font-size: max(1.2rem, calc(1.5 * var(--u)));
+  font-weight: 700;
+  line-height: 1.2;
+}
+.coats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(0.5 * var(--u));
+}
+.coats label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  font-size: max(1rem, calc(1.15 * var(--u)));
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.coats input {
+  position: absolute;
+  opacity: 0;
+}
+.dot {
+  position: relative;
+  width: min(100%, max(3.5rem, calc(4.9 * var(--u))));
+  aspect-ratio: 1;
+  margin-bottom: 0.45rem;
+  transition: scale 0.3s var(--ease-pour);
+}
+.ring,
+.gap,
+.coat {
+  position: absolute;
+  border-radius: 50%;
+}
+.ring {
+  inset: 0;
+  background: var(--title);
+}
+.gap {
+  inset: 5.5%;
+  background: var(--ground);
+}
+.ring,
+.gap {
+  scale: 0.6;
+  transition: scale 0.3s var(--ease-pour);
+}
+.coats label:has(:checked) .ring,
+.coats label:has(:checked) .gap {
+  scale: 1;
+}
+.coat {
+  inset: 13%;
+  width: 74%;
+  height: 74%;
+}
+/* The chocolate that is the colour of the page needs an outline. */
+.scene[data-ground="chocolate"] .coat,
+.scene[data-ground="cream"] .coat,
+.scene[data-ground="wafer"] .coat {
+  overflow: visible;
+  stroke: var(--ink);
+  stroke-width: 0.045;
+}
+.coats label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  .coats label:hover .dot {
+    scale: 1.08;
+  }
+}
+.short {
+  min-height: 1.15em;
+}
+.coats label .each {
+  margin-top: 0.4rem;
+  font-size: 1.25em;
+}
+.sizes {
+  margin-top: calc(1.8 * var(--u));
+}
+
+/* The price, always in view. */
+.bar {
+  position: sticky;
+  z-index: 10;
+  bottom: 0;
+  display: flex;
+  min-height: var(--bar);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding-inline: clamp(1.25rem, 3.2vw, 4rem);
+  border-top: 0.625rem solid var(--color-coat-milk);
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.bar > p {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+}
+.total {
+  flex: none;
+  margin: -1.9rem 0 -0.4rem -0.4rem;
+  font-size: clamp(2.7rem, 4.2vw, 4rem);
+  rotate: -4deg;
+  animation: stick 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.total span {
+  color: var(--color-chocolate);
+}
+.total svg {
+  color: var(--color-pink);
+}
+@keyframes stick {
+  from {
+    transform: scale(1.18) rotate(4deg);
+  }
+}
+.chosen {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Upright screens: one column, the dessert under its name. */
+@media (max-aspect-ratio: 5/4) {
+  .scene {
+    --u: 1vw;
+  }
+  .stage {
+    display: block;
+    min-height: 0;
+    padding: calc(var(--bar-room) + 0.9rem) 1.25rem 2.5rem;
+  }
+  .show {
+    position: relative;
+    height: auto;
+    min-height: 0;
+  }
+  .scene[data-dessert-page] {
+    --letters: 14.6;
+  }
+  .scene[data-dessert-page^="brownie"] {
+    --letters: 18.5;
+  }
+  .scene[data-dessert-page="brownie-waffle-bowl"] {
+    --letters: 14;
+  }
+  .scene[data-dessert-page="fruit-dish-platter"] {
+    --letters: 16.4;
+  }
+  .name {
+    position: relative;
+    top: 0;
+    left: -0.03em;
+  }
+  .figure,
+  .scene[data-dessert-page="fruit-dish-platter"] .figure {
+    --wide: 78;
+    position: relative;
+    bottom: 0;
+    left: 0;
+    margin: calc(var(--lift, 1) * var(--u)) auto 0;
+  }
+  .scene[data-dessert-page="fruit-dish-platter"] .figure {
+    --wide: 84;
+    --lift: -2;
+  }
+  .scene[data-dessert-page="strawberry-in-plate"] .figure {
+    --wide: 88;
+    --lift: 9;
+  }
+  .scene[data-dessert-page="brownie-bowl"] .figure {
+    --lift: -3;
+  }
+  .scene[data-dessert-page="brownie-waffle-bowl"] .figure {
+    --lift: 7;
+  }
+  /* Tall ones stand at the right, with their words in the room beside them. */
+  .scene[data-dessert-page$="cone"] .figure,
+  .scene[data-dessert-page="strawberry-in-glass"] .figure {
+    --wide: 41;
+    --lift: -16;
+    --aside: -7;
+    margin-right: calc(5 * var(--u));
+  }
+  .scene[data-dessert-page="brownie-waffle-cone"] .figure {
+    --lift: -33;
+  }
+  .scene[data-dessert-page="strawberry-in-glass"] .figure {
+    --wide: 50;
+    --lift: -4;
+  }
+  .wideNotes {
+    display: none;
+  }
+  .uprightNotes {
+    display: block;
+  }
+  .word {
+    font-size: calc(4.5 * var(--u));
+  }
+  .extra {
+    width: calc(19 * var(--u));
+  }
+  .tape {
+    bottom: -0.9rem;
+  }
+  .order {
+    padding-block: 1.8rem 0;
+  }
+  .about {
+    font-size: clamp(1.125rem, 4.8vw, 1.7rem);
+  }
+  .pick {
+    margin-top: 1.4rem;
+  }
+  .coats {
+    gap: 0.3rem;
+  }
+  .sizes {
+    margin-top: 1.3rem;
+  }
+  .line {
+    order: 1;
+    margin: 2rem 0 0.4rem 0.6rem;
+    font-size: clamp(1.4rem, 6vw, 2.4rem);
+  }
+  .bar > p {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 0.5rem;
+  }
+  .total {
+    margin-block: -2.3rem 0;
+    font-size: clamp(2.3rem, 10vw, 3.4rem);
+  }
+  .chosen {
+    line-height: 1.15;
+  }
+}
+
+/* Phones held sideways: the dessert stays on the left while the choices go by. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .scene {
+    --u: min(1vw, 2.1svh);
+    --bar: 4.4rem;
+  }
+  .scene[data-dessert-page] {
+    --letters: 7;
+  }
+  .scene[data-dessert-page="brownie-bowl"] {
+    --letters: 7.6;
+  }
+  .scene[data-dessert-page^="brownie-waffle"] {
+    --letters: 6.2;
+  }
+  .stage {
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    max-width: none;
+  }
+  .show {
+    min-height: 0;
+  }
+  .name {
+    top: calc(var(--bar-room) - 0.2rem);
+    left: 0;
+  }
+  .figure,
+  .scene[data-dessert-page="strawberry-in-plate"] .figure,
+  .scene[data-dessert-page="fruit-dish-platter"] .figure {
+    --wide: 32;
+    --from: 6;
+    bottom: 0.9rem;
+  }
+  .scene[data-dessert-page$="bowl"] .figure {
+    --wide: 27;
+    --from: 15;
+  }
+  .scene[data-dessert-page$="cone"] .figure {
+    --wide: 15;
+    --from: 26;
+  }
+  .scene[data-dessert-page="strawberry-in-glass"] .figure {
+    --wide: 18;
+    --from: 24;
+  }
+  /* No room for the handwriting. The words beside it say the same. */
+  .wideNotes {
+    display: none;
+  }
+  .dessert[data-size="large"] {
+    transform: none;
+  }
+  .extra {
+    width: 3.6rem;
+  }
+  .order {
+    justify-content: flex-start;
+    padding-block: calc(var(--bar-room) + 0.3rem) 1.5rem;
+  }
+  .pick,
+  .sizes {
+    margin-top: 1.1rem;
+  }
+  .total {
+    margin-top: -1.2rem;
+    font-size: 2.4rem;
+  }
+}

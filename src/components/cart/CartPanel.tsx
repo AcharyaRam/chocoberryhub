@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Blot, Heart } from "@/components/brand/Doodles";
+import strawberry from "@/components/opening/pictures/berry-small.webp";
+import { placeholder } from "@/components/range/pictures";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { DippedStrawberry } from "@/components/ui/DippedStrawberry";
 import { Field } from "@/components/ui/Field";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import { Price } from "@/components/ui/Price";
@@ -13,6 +15,7 @@ import { keyOf, MOST, orderMessage, totalOfCart } from "@/lib/order";
 import { registerPanel } from "@/lib/panels";
 import { useNight } from "@/lib/useNight";
 import { CartRow } from "./CartRow";
+import css from "./cart.module.css";
 
 /**
  * The cart, and the order it becomes. The site cannot take payment or know
@@ -36,22 +39,23 @@ export function CartPanel() {
   useEffect(() => registerPanel("cart", () => panelRef.current?.open()), []);
 
   const message = items.length > 0 ? orderMessage(items, { name, note }) : "";
+  const total = totalOfCart(items);
   const waiting = opened !== "" && opened === message;
 
   return (
     <PouringPanel
       ref={panelRef}
       label="Your cart"
-      ground="chocolate"
-      color="var(--color-chocolate)"
-      gloss="var(--color-coat-milk)"
+      ground="cream"
+      color="var(--color-cream)"
+      gloss="var(--color-shine-white)"
       seed={23}
       side
       onClosed={forget}
     >
       <div className="flex min-h-full flex-col px-5 sm:px-8">
         <div className="flex h-19 shrink-0 items-center justify-between">
-          <h2 ref={headingRef} tabIndex={-1} className="headline text-pink whitespace-nowrap outline-none [--size:clamp(1.9rem,9vw,2.4rem)]">
+          <h2 ref={headingRef} tabIndex={-1} className="headline text-berry whitespace-nowrap outline-none [--size:clamp(2.1rem,9.6vw,2.9rem)]">
             Your cart
           </h2>
           <Button kind="quiet" className="min-h-12! px-6!" onClick={close}>
@@ -62,10 +66,16 @@ export function CartPanel() {
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-start justify-center gap-6 pb-19">
             <div data-rise>
-              <DippedStrawberry chocolate={null} width={150} height={180} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}
+              <img src={strawberry.src} width={strawberry.width} height={strawberry.height} alt="" loading="lazy" className="h-auto w-44 -rotate-6" />
             </div>
             <p data-rise className="text-2xl leading-snug font-medium">
               Nothing in here yet.
+            </p>
+            <p data-rise className={css.hand}>
+              Because every bite is
+              <br />a little piece of happiness
+              <Heart className={css.heart} order={2} />
             </p>
             <div data-rise>
               <ButtonLink href="/menu" onClick={close}>
@@ -80,6 +90,7 @@ export function CartPanel() {
                 <CartRow key={keyOf(item)} item={item} onLeave={close} onRemove={toHeading} />
               ))}
             </ul>
+            {placeholder && <p className="mt-3 text-base">Placeholder pictures, until our photographs arrive.</p>}
             {items.some(({ quantity }) => quantity >= MOST) && (
               <p className="mt-4 text-lg leading-snug">
                 {MOST} of one dessert is the most here. For more,{" "}
@@ -122,14 +133,19 @@ export function CartPanel() {
               )}
             </p>
             <div
-              className={`sticky bottom-0 -mx-5 mt-auto border-t-2 border-cream bg-chocolate px-5 pt-4 pb-5 sm:-mx-8 sm:px-8 ${
+              data-ground="chocolate"
+              className={`sticky bottom-0 -mx-5 mt-auto border-t-10 border-coat-milk bg-chocolate px-5 pt-3 pb-5 text-cream sm:-mx-8 sm:px-8 ${
                 waiting ? "" : "shallow:flex shallow:items-center shallow:gap-6 shallow:py-3"
               }`}
             >
               <div className="flex items-center justify-between gap-4 pb-4 shallow:pb-0">
                 <span className="text-2xl leading-none font-extrabold">Total</span>
                 <span role="status">
-                  <Price amount={totalOfCart(items)} className="text-5xl text-pink" />
+                  <span key={total} className={css.total}>
+                    <Blot>
+                      <Price amount={total} />
+                    </Blot>
+                  </span>
                 </span>
               </div>
               {waiting ? (

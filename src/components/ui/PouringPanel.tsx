@@ -10,7 +10,7 @@ export type Panel = { open: () => void; close: () => void };
 type Props = {
   ref: Ref<Panel>;
   label: string;
-  ground: "berry" | "chocolate";
+  ground: "berry" | "chocolate" | "cream";
   color: string;
   gloss: string;
   seed: number;
@@ -132,7 +132,7 @@ export function PouringPanel({
         curtainRef.current?.draw(0);
         finish();
       }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-cream backdrop:bg-transparent"
+      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-cream data-[ground=cream]:text-chocolate backdrop:bg-transparent"
     >
       {side && (
         <div
@@ -147,7 +147,7 @@ export function PouringPanel({
         <DripCurtain ref={curtainRef} color={color} gloss={gloss} seed={seed} />
         <div
           ref={contentRef}
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain opacity-0 [scrollbar-color:var(--color-pink)_transparent]"
+          className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain opacity-0 [scrollbar-color:var(--btn-line)_transparent]"
         >
           {children}
         </div>

@@ -1,0 +1,490 @@
+/* The whole menu: every dessert on a cream sheet, with every price it has. */
+.board {
+  --display: var(--font-shrikhand);
+  --hand: var(--font-hand);
+  --gut: clamp(1.25rem, 3.2vw, 4rem);
+  padding: clamp(6.4rem, 9.4vw, 10rem) 0 clamp(2rem, 5vw, 5rem);
+  background: var(--color-pink);
+}
+.head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-inline: var(--gut);
+}
+.head h1 {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 8vw, 9.4rem);
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+}
+.head h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.head h1 span + span {
+  margin-left: 0.5em;
+}
+.note {
+  position: relative;
+  flex: none;
+  margin: 0 5vw 0.7em 0;
+  font-family: var(--hand);
+  font-size: clamp(1.3rem, 2.1vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -5deg;
+}
+.noteLine {
+  top: 98%;
+  left: 0;
+  width: 88%;
+}
+.noteHeart {
+  bottom: -0.1em;
+  left: 102%;
+  width: 1.3em;
+  rotate: 8deg;
+}
+
+/* The filters. */
+.kinds {
+  position: relative;
+  z-index: 21;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: clamp(1.4rem, 2.6vw, 2.6rem);
+  padding-inline: calc(var(--gut) - 0.3rem);
+}
+.kinds label {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  padding: 0.1em 1.2rem 0;
+  border-radius: 99rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
+}
+.kinds label:has(:checked) {
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.kinds input,
+.filter input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.kinds label:has(:focus-visible),
+.filter label:has(:focus-visible) {
+  outline: 3px solid var(--color-chocolate);
+  outline-offset: 2px;
+}
+/* It stays while the desserts go by, below the buttons at the top. */
+.filter {
+  position: sticky;
+  z-index: 20;
+  top: var(--bar-room);
+  min-width: 0;
+  margin-top: 0.4rem;
+  background: var(--color-pink);
+}
+.filter::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--bar-room);
+  background: var(--color-pink);
+}
+.filter > div {
+  position: relative;
+  display: flex;
+  gap: clamp(0.5rem, 1.6vw, 2rem);
+  padding: 0.6rem calc(var(--gut) - 0.2rem);
+}
+.filter label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 99rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.dot {
+  position: relative;
+  display: block;
+  width: var(--dot);
+  flex: none;
+  aspect-ratio: 1;
+  transition: scale 0.3s var(--ease-pour);
+}
+.filter .dot {
+  --dot: 3.1rem;
+}
+.ring,
+.gap,
+.coat {
+  position: absolute;
+  border-radius: 50%;
+}
+.ring {
+  inset: 0;
+  background: var(--color-berry);
+}
+.gap {
+  inset: 6%;
+  background: var(--under, var(--color-pink));
+}
+.ring,
+.gap {
+  scale: 0.6;
+  transition: scale 0.3s var(--ease-pour);
+}
+.filter label:has(:checked) .ring,
+.filter label:has(:checked) .gap,
+[data-chosen="true"] .ring,
+[data-chosen="true"] .gap {
+  scale: 1;
+}
+.coat {
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+}
+
+/* The sheets: wide ones for the bowl in two sizes and the platter for sharing. */
+.sheets {
+  --tall: min(19vw, 40svh);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(4.4rem, 6.6vw, 8rem) clamp(1.2rem, 2.4vw, 3rem);
+  padding: clamp(4rem, 5.6vw, 7rem) var(--gut) clamp(2rem, 4vw, 4rem);
+}
+.sheet {
+  --paper: var(--color-cream);
+  --lit: var(--color-wafer);
+  --lean: -4deg;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  column-gap: 1.6vw;
+  grid-template-rows: 1fr auto;
+  padding: 0 clamp(1rem, 1.8vw, 2.4rem) clamp(1rem, 1.6vw, 2rem);
+}
+.sheet:nth-child(even) {
+  --lean: 3deg;
+}
+.sheet[data-line="brownie-bowl"],
+.sheet[data-line="fruit-dish-platter"] {
+  --tall: min(27vw, 58svh);
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  column-gap: 2.6vw;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  clip-path: polygon(0.6% 1.4%, 31% 0.2%, 66% 1%, 99.5% 0, 100% 46%, 99.3% 98.9%, 58% 100%, 27% 99.1%, 0 100%, 0.5% 52%);
+  transition: background 0.35s;
+}
+.picture {
+  position: relative;
+  display: flex;
+  height: calc(var(--tall) * 0.94);
+  /* It stands taller than its paper. */
+  margin-top: calc(var(--tall) * -0.16);
+  align-items: flex-end;
+  justify-content: center;
+}
+.lean {
+  display: block;
+  width: 108%;
+  flex: none;
+  transform-origin: 50% 90%;
+  transition: transform 0.6s var(--ease-pour);
+}
+.sheet[data-line$="cone"] .lean {
+  width: calc(var(--tall) * 0.52);
+}
+.sheet[data-line="strawberry-in-glass"] .lean {
+  width: calc(var(--tall) * 0.72);
+}
+.sheet[data-line="strawberry-in-plate"] .lean {
+  width: 116%;
+  margin-bottom: 4%;
+}
+.words {
+  position: relative;
+  padding-top: clamp(1.2rem, 2vw, 2.4rem);
+}
+.words h2 {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(1.7rem, 3vw, 3.9rem);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sheet[data-line="brownie-bowl"] h2,
+.sheet[data-line="fruit-dish-platter"] h2 {
+  font-size: clamp(2.3rem, 5.4vw, 7rem);
+}
+.words h2 a {
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
+}
+.extras {
+  margin-top: 0.8rem;
+  font-size: clamp(1rem, 1.15vw, 1.35rem);
+  line-height: 1.4;
+}
+.extras b,
+.size b {
+  font-weight: 800;
+}
+.tape {
+  width: fit-content;
+  margin-top: 0.9rem;
+  padding: 0.28em 0.7em 0.2em;
+  background: var(--color-wafer);
+  font-size: clamp(0.875rem, 0.95vw, 1.2rem);
+  line-height: 1.25;
+  text-wrap: balance;
+  rotate: -1.5deg;
+  transition: background 0.35s;
+}
+.table {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 1rem;
+  padding-top: 0.9rem;
+}
+.sheet[data-line="brownie-bowl"] .table,
+.sheet[data-line="fruit-dish-platter"] .table {
+  grid-column: 2;
+}
+.sheet[data-line="brownie-bowl"] .picture,
+.sheet[data-line="fruit-dish-platter"] .picture {
+  height: auto;
+  grid-row: 1 / 3;
+  align-items: center;
+  margin-bottom: -1vw;
+}
+.sheet[data-line="fruit-dish-platter"] .lean {
+  width: 100%;
+}
+.size {
+  padding-bottom: 0.4rem;
+  font-size: clamp(1rem, 1.15vw, 1.35rem);
+  line-height: 1.3;
+}
+.prices {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.prices a {
+  display: grid;
+  height: 100%;
+  justify-items: center;
+  align-content: start;
+  padding: 0.3rem 0;
+  font-size: clamp(0.95rem, 1.15vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+}
+.prices .dot {
+  --dot: clamp(2.6rem, 3.4vw, 4rem);
+  --under: var(--paper);
+  margin-bottom: 0.35rem;
+}
+.sheet .coat {
+  overflow: visible;
+  stroke: var(--color-chocolate);
+  stroke-width: 0.05;
+}
+[data-chosen="true"] .kind {
+  font-weight: 800;
+}
+.amount {
+  margin-top: 0.4rem;
+  font-size: clamp(1.25rem, 1.7vw, 2.1rem);
+}
+/* Stuck on the corner. */
+.plus {
+  position: absolute;
+  top: clamp(-1.9rem, -1.6vw, -1.3rem);
+  right: clamp(-0.5rem, -0.6vw, -0.3rem);
+  display: grid;
+  width: clamp(3.4rem, 4.4vw, 5.2rem);
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-berry);
+  color: var(--color-cream);
+  cursor: pointer;
+}
+.plus svg {
+  width: 45%;
+  transition: rotate 0.45s var(--ease-pour);
+}
+@media (hover: hover) {
+  .filter label:hover .dot,
+  .prices a:hover .dot {
+    scale: 1.1;
+  }
+  .words h2 a:hover {
+    text-decoration-line: underline;
+  }
+  .plus:hover svg {
+    rotate: 90deg;
+  }
+  .sheet:hover {
+    --paper: var(--lit);
+  }
+  .sheet:hover .tape {
+    background: var(--color-cream);
+  }
+  .sheet:hover .lean {
+    transform: rotate(var(--lean)) scale(1.05);
+  }
+}
+
+/* Phones held sideways have no height to spare for it. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .board {
+    padding-top: calc(var(--bar-room) + 0.8rem);
+  }
+  .head h1 {
+    font-size: 6.6vw;
+  }
+  .filter {
+    position: static;
+  }
+  .filter::before {
+    display: none;
+  }
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .head {
+    display: block;
+  }
+  .head h1 {
+    font-size: clamp(1.9rem, 9.9vw, 6.5rem);
+  }
+  .head h1 span + span {
+    margin-left: 0;
+  }
+  .note {
+    width: max-content;
+    margin: 1rem 0 0 1rem;
+  }
+  .filter > div {
+    justify-content: space-between;
+  }
+}
+/* Room for the button above a name that reaches the corner. */
+@media (max-width: 63.99rem) {
+  .sheet:not([data-line="brownie-bowl"], [data-line="fruit-dish-platter"]) .words {
+    padding-top: 2.4rem;
+  }
+  /* The words stand taller here, so the pictures do too. */
+  .sheet[data-line$="cone"] {
+    --tall: 27vw;
+  }
+  .sheet[data-line="strawberry-in-glass"] {
+    --tall: 24vw;
+  }
+  .sheet[data-line$="bowl"] .picture,
+  .sheet[data-line="strawberry-in-plate"] .picture {
+    height: auto;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+/* One dessert to a row, and the chocolates over their names, all six in view. */
+@media (max-width: 47.99rem) {
+  .kinds {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .kinds label {
+    padding-inline: clamp(0.4rem, 2.2vw, 0.65rem);
+    font-size: clamp(1rem, 4.3vw, 1.05rem);
+  }
+  .filter > div {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.2rem;
+    padding: 0.35rem calc(var(--gut) - 0.5rem) 0.6rem;
+  }
+  .filter label {
+    flex-direction: column;
+    gap: 0.3rem;
+    border-radius: 0.5rem;
+    font-size: 1rem;
+  }
+  .filter .dot {
+    --dot: 2.75rem;
+  }
+  .sheets {
+    --tall: 46vw;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4.4rem;
+    padding-top: 3.6rem;
+  }
+  .sheet {
+    column-gap: 0.9rem;
+    padding-inline: 0.85rem;
+  }
+  .sheet[data-line$="cone"] {
+    --tall: 60vw;
+  }
+  .sheet[data-line="strawberry-in-glass"] {
+    --tall: 50vw;
+  }
+  .sheet[data-line="brownie-bowl"],
+  .sheet[data-line="fruit-dish-platter"] {
+    --tall: 52vw;
+    display: block;
+  }
+  .sheet[data-line="brownie-bowl"] .picture,
+  .sheet[data-line="fruit-dish-platter"] .picture {
+    height: auto;
+    margin: -3.4rem 0 0;
+  }
+  .sheet[data-line="brownie-bowl"] .lean,
+  .sheet[data-line="fruit-dish-platter"] .lean {
+    width: 90%;
+  }
+  .sheet[data-line="brownie-bowl"] .words,
+  .sheet[data-line="fruit-dish-platter"] .words {
+    padding-top: 1.2rem;
+  }
+  .words h2 {
+    font-size: clamp(1.4rem, 6.9vw, 3rem);
+  }
+  .sheet[data-line="brownie-bowl"] h2,
+  .sheet[data-line="fruit-dish-platter"] h2 {
+    font-size: clamp(2.3rem, 11vw, 4.4rem);
+  }
+  .extras {
+    margin-top: 0.6rem;
+  }
+}

@@ -1,43 +1,51 @@
 import Link from "next/link";
-import { Dessert, dessertShapes, wears } from "@/components/desserts/Dessert";
+import { Arrow, Blot } from "@/components/brand/Doodles";
+import { wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
 import { ButtonLink } from "@/components/ui/Button";
-import type { ProductLine } from "@/data/menu";
+import { startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
+import { Poured } from "./Poured";
+import { scenes } from "./scenes";
+import css from "./next.module.css";
 
-/** The way on. The whole band is the link, and the dessert grows into its page. */
+/** The way on. The whole sheet is the link, and the dessert grows into its page. */
 export function NextDessert({ line }: { line: ProductLine }) {
-  const [width, height] = dessertShapes[line.slug];
+  const { from, varies } = startingPrice(line);
   return (
-    <section data-ground="chocolate" className="relative bg-chocolate pt-16 pb-20 text-cream sm:pt-24 sm:pb-28">
-      <Link
-        href={dessertHref(line.slug)}
-        className="group gutter grid items-end gap-x-[5vw] gap-y-8 border-b-10 border-coat-milk -outline-offset-6! [--unit:min(72vw/540,32svh/544)] beside:grid-cols-[1fr_auto] beside:[--unit:min(36vw/540,56svh/544)]"
-      >
-        <span className="beside:pb-12">
-          <span className="block text-xl leading-none font-medium sm:text-2xl">Next</span>
-          <span className="headline mt-3 block text-pink decoration-[0.06em] underline-offset-[0.12em] [--size:clamp(2.7rem,12.4vw,6rem)] group-hover:underline beside:[--size:min(7.6vw,17svh)]">
-            {line.name}
-          </span>
-        </span>
-        <span className="flex justify-center">
+    <section data-ground="chocolate" className={css.next}>
+      <Link href={dessertHref(line.slug)} className={css.sheet} data-line={line.slug}>
+        <span className={css.paper} />
+        <span className={css.picture}>
           <Travelling slug={line.slug}>
-            <span className="block origin-bottom transition-transform duration-500 ease-pour group-hover:scale-104">
-              <Dessert
-                dessert={line.slug}
-                chocolate={wears[line.slug]}
-                className="block"
-                style={{ width: `calc(${width} * var(--unit))`, height: `calc(${height} * var(--unit))` }}
-              />
+            <span className={css.lean}>
+              <Poured slug={line.slug} chocolate={wears[line.slug]} lazy silent />
             </span>
           </Travelling>
         </span>
+        <span className={css.words}>
+          <span className={css.after}>
+            Next
+            <Arrow className={css.arrow} order={0} />
+          </span>
+          <span className={css.name}>
+            {scenes[line.slug].name.map((part, i, all) => (
+              <span key={part}>
+                {part}
+                {i < all.length - 1 && " "}
+              </span>
+            ))}
+          </span>
+          <span className={css.price}>
+            <Blot>
+              {varies && <small>from</small>} ₹{from}
+            </Blot>
+          </span>
+        </span>
       </Link>
-      <div className="gutter mt-10">
-        <ButtonLink kind="quiet" href="/menu">
-          See the whole menu
-        </ButtonLink>
-      </div>
+      <ButtonLink kind="quiet" href="/menu">
+        See the whole menu
+      </ButtonLink>
     </section>
   );
 }

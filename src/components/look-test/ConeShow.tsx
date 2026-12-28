@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ButtonLink } from "@/components/ui/Button";
+import { Coat } from "@/components/ui/Coat";
 import { chocolateNames, describe, findLine, nameOf, priceOf, type Chocolate } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow } from "./Doodles";
@@ -15,33 +16,6 @@ const line = findLine("strawberry-cone");
 const SIZES = "(max-aspect-ratio: 2/3) min(35vw, 90svh), min(24vw, 38svh)";
 const srcSet = ({ large, small }: Pair) => `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
 const short = (chocolate: Chocolate) => chocolateNames[chocolate].replace(" Chocolate", "");
-
-const layers: Record<Chocolate, string[]> = {
-  milk: ["milk"],
-  dark: ["dark"],
-  white: ["white"],
-  double: ["milk", "dark"],
-  triple: ["white", "milk", "dark"],
-};
-
-/** A round cut-through of the chocolate, one band for each kind in it. */
-function Coat({ of }: { of: Chocolate }) {
-  const kinds = layers[of];
-  return (
-    <svg viewBox="-1 -1 2 2" className={css.coat}>
-      {kinds.map((kind, i) => {
-        const y = (2 * i) / kinds.length - 1;
-        const x = Math.sqrt(1 - y * y).toFixed(4);
-        const fill = `var(--color-coat-${kind})`;
-        return i === 0 ? (
-          <circle key={kind} r="1" fill={fill} />
-        ) : (
-          <path key={kind} fill={fill} d={`M-${x} ${y.toFixed(4)}A1 1 0 ${y < 0 ? 1 : 0} 0 ${x} ${y.toFixed(4)}Z`} />
-        );
-      })}
-    </svg>
-  );
-}
 
 /** One dessert, photographed in the studio. Changing chocolate pours it on. `note` goes under the description. */
 export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNode }) {
@@ -172,11 +146,10 @@ export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNo
                   checked={chocolate === item.chocolate}
                   onChange={() => pour(item.chocolate)}
                 />
-                {/* Plain shapes only: a two-tone gradient stalls the first frame it is drawn. */}
                 <span aria-hidden="true" className={css.dot}>
                   <span className={css.ring} />
                   <span className={css.gap} />
-                  <Coat of={item.chocolate} />
+                  <Coat of={item.chocolate} className={css.coat} />
                 </span>
                 <span>{short(item.chocolate)}</span>
                 <span className={css.each}>₹{priceOf(item)}</span>

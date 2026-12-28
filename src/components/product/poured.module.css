@@ -1,0 +1,37 @@
+/* Two pictures of the same size. One dripping edge runs down between them. */
+.poured {
+  position: relative;
+  display: block;
+  width: 100%;
+  container-type: inline-size;
+}
+.poured img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.poured img[data-pour="over"] {
+  animation: pour-over 0.95s cubic-bezier(0.45, 0.05, 0.4, 1) backwards;
+}
+.poured img[data-pour="under"] {
+  animation: pour-under 0.95s cubic-bezier(0.45, 0.05, 0.4, 1) forwards;
+}
+/* Five drips, drawn like those of the page behind. Both pictures share the edge. */
+@keyframes pour-over {
+  from {
+    clip-path: polygon(0 -40cqw, 100% -40cqw, 100% -12.9cqw, 99.6% -12.9cqw, 96.7% -11.7cqw, 95.5% -8.8cqw, 95.5% -9.6cqw, 94.8% -6.8cqw, 92.8% -4.8cqw, 90% -4.1cqw, 87.2% -4.8cqw, 85.2% -6.8cqw, 84.5% -9.6cqw, 84.5% -8.8cqw, 83.3% -11.7cqw, 80.4% -12.9cqw, 82.1% -12.9cqw, 78.2% -11.2cqw, 76.5% -7.3cqw, 76.5% -8.4cqw, 75.5% -4.6cqw, 72.8% -1.9cqw, 69% -0.9cqw, 65.2% -1.9cqw, 62.5% -4.6cqw, 61.5% -8.4cqw, 61.5% -7.3cqw, 59.8% -11.2cqw, 55.9% -12.9cqw, 59.6% -12.9cqw, 56.7% -11.7cqw, 55.5% -8.8cqw, 55.5% -9.6cqw, 54.8% -6.8cqw, 52.8% -4.8cqw, 50% -4.1cqw, 47.2% -4.8cqw, 45.2% -6.8cqw, 44.5% -9.6cqw, 44.5% -8.8cqw, 43.3% -11.7cqw, 40.4% -12.9cqw, 41.2% -12.9cqw, 37.6% -11.3cqw, 36% -7.6cqw, 36% -8.7cqw, 35.1% -5.2cqw, 32.5% -2.6cqw, 29% -1.7cqw, 25.5% -2.6cqw, 22.9% -5.2cqw, 22% -8.7cqw, 22% -7.6cqw, 20.4% -11.3cqw, 16.8% -12.9cqw, 17.8% -12.9cqw, 15.1% -11.8cqw, 14% -9.1cqw, 14% -9.9cqw, 13.3% -7.4cqw, 11.5% -5.6cqw, 9% -4.9cqw, 6.5% -5.6cqw, 4.7% -7.4cqw, 4% -9.9cqw, 4% -9.1cqw, 2.9% -11.8cqw, 0.2% -12.9cqw, 0 -12.9cqw);
+  }
+  to {
+    clip-path: polygon(0 -40cqw, 100% -40cqw, 100% 101%, 99.6% 101%, 96.7% calc(101% + 1.2cqw), 95.5% calc(101% + 4.1cqw), 95.5% calc(101% + 12.5cqw), 94.8% calc(101% + 15.2cqw), 92.8% calc(101% + 17.3cqw), 90% calc(101% + 18cqw), 87.2% calc(101% + 17.3cqw), 85.2% calc(101% + 15.2cqw), 84.5% calc(101% + 12.5cqw), 84.5% calc(101% + 4.1cqw), 83.3% calc(101% + 1.2cqw), 80.4% 101%, 82.1% 101%, 78.2% calc(101% + 1.7cqw), 76.5% calc(101% + 5.6cqw), 76.5% calc(101% + 26.5cqw), 75.5% calc(101% + 30.2cqw), 72.8% calc(101% + 33cqw), 69% calc(101% + 34cqw), 65.2% calc(101% + 33cqw), 62.5% calc(101% + 30.2cqw), 61.5% calc(101% + 26.5cqw), 61.5% calc(101% + 5.6cqw), 59.8% calc(101% + 1.7cqw), 55.9% 101%, 59.6% 101%, 56.7% calc(101% + 1.2cqw), 55.5% calc(101% + 4.1cqw), 55.5% calc(101% + 8.5cqw), 54.8% calc(101% + 11.2cqw), 52.8% calc(101% + 13.3cqw), 50% calc(101% + 14cqw), 47.2% calc(101% + 13.3cqw), 45.2% calc(101% + 11.2cqw), 44.5% calc(101% + 8.5cqw), 44.5% calc(101% + 4.1cqw), 43.3% calc(101% + 1.2cqw), 40.4% 101%, 41.2% 101%, 37.6% calc(101% + 1.6cqw), 36% calc(101% + 5.2cqw), 36% calc(101% + 23cqw), 35.1% calc(101% + 26.5cqw), 32.5% calc(101% + 29.1cqw), 29% calc(101% + 30cqw), 25.5% calc(101% + 29.1cqw), 22.9% calc(101% + 26.5cqw), 22% calc(101% + 23cqw), 22% calc(101% + 5.2cqw), 20.4% calc(101% + 1.6cqw), 16.8% 101%, 17.8% 101%, 15.1% calc(101% + 1.1cqw), 14% calc(101% + 3.8cqw), 14% calc(101% + 11cqw), 13.3% calc(101% + 13.5cqw), 11.5% calc(101% + 15.3cqw), 9% calc(101% + 16cqw), 6.5% calc(101% + 15.3cqw), 4.7% calc(101% + 13.5cqw), 4% calc(101% + 11cqw), 4% calc(101% + 3.8cqw), 2.9% calc(101% + 1.1cqw), 0.2% 101%, 0 101%);
+  }
+}
+@keyframes pour-under {
+  from {
+    clip-path: polygon(0 calc(101% + 80cqw), 100% calc(101% + 80cqw), 100% -12.9cqw, 99.6% -12.9cqw, 96.7% -11.7cqw, 95.5% -8.8cqw, 95.5% -9.6cqw, 94.8% -6.8cqw, 92.8% -4.8cqw, 90% -4.1cqw, 87.2% -4.8cqw, 85.2% -6.8cqw, 84.5% -9.6cqw, 84.5% -8.8cqw, 83.3% -11.7cqw, 80.4% -12.9cqw, 82.1% -12.9cqw, 78.2% -11.2cqw, 76.5% -7.3cqw, 76.5% -8.4cqw, 75.5% -4.6cqw, 72.8% -1.9cqw, 69% -0.9cqw, 65.2% -1.9cqw, 62.5% -4.6cqw, 61.5% -8.4cqw, 61.5% -7.3cqw, 59.8% -11.2cqw, 55.9% -12.9cqw, 59.6% -12.9cqw, 56.7% -11.7cqw, 55.5% -8.8cqw, 55.5% -9.6cqw, 54.8% -6.8cqw, 52.8% -4.8cqw, 50% -4.1cqw, 47.2% -4.8cqw, 45.2% -6.8cqw, 44.5% -9.6cqw, 44.5% -8.8cqw, 43.3% -11.7cqw, 40.4% -12.9cqw, 41.2% -12.9cqw, 37.6% -11.3cqw, 36% -7.6cqw, 36% -8.7cqw, 35.1% -5.2cqw, 32.5% -2.6cqw, 29% -1.7cqw, 25.5% -2.6cqw, 22.9% -5.2cqw, 22% -8.7cqw, 22% -7.6cqw, 20.4% -11.3cqw, 16.8% -12.9cqw, 17.8% -12.9cqw, 15.1% -11.8cqw, 14% -9.1cqw, 14% -9.9cqw, 13.3% -7.4cqw, 11.5% -5.6cqw, 9% -4.9cqw, 6.5% -5.6cqw, 4.7% -7.4cqw, 4% -9.9cqw, 4% -9.1cqw, 2.9% -11.8cqw, 0.2% -12.9cqw, 0 -12.9cqw);
+  }
+  to {
+    clip-path: polygon(0 calc(101% + 80cqw), 100% calc(101% + 80cqw), 100% 101%, 99.6% 101%, 96.7% calc(101% + 1.2cqw), 95.5% calc(101% + 4.1cqw), 95.5% calc(101% + 12.5cqw), 94.8% calc(101% + 15.2cqw), 92.8% calc(101% + 17.3cqw), 90% calc(101% + 18cqw), 87.2% calc(101% + 17.3cqw), 85.2% calc(101% + 15.2cqw), 84.5% calc(101% + 12.5cqw), 84.5% calc(101% + 4.1cqw), 83.3% calc(101% + 1.2cqw), 80.4% 101%, 82.1% 101%, 78.2% calc(101% + 1.7cqw), 76.5% calc(101% + 5.6cqw), 76.5% calc(101% + 26.5cqw), 75.5% calc(101% + 30.2cqw), 72.8% calc(101% + 33cqw), 69% calc(101% + 34cqw), 65.2% calc(101% + 33cqw), 62.5% calc(101% + 30.2cqw), 61.5% calc(101% + 26.5cqw), 61.5% calc(101% + 5.6cqw), 59.8% calc(101% + 1.7cqw), 55.9% 101%, 59.6% 101%, 56.7% calc(101% + 1.2cqw), 55.5% calc(101% + 4.1cqw), 55.5% calc(101% + 8.5cqw), 54.8% calc(101% + 11.2cqw), 52.8% calc(101% + 13.3cqw), 50% calc(101% + 14cqw), 47.2% calc(101% + 13.3cqw), 45.2% calc(101% + 11.2cqw), 44.5% calc(101% + 8.5cqw), 44.5% calc(101% + 4.1cqw), 43.3% calc(101% + 1.2cqw), 40.4% 101%, 41.2% 101%, 37.6% calc(101% + 1.6cqw), 36% calc(101% + 5.2cqw), 36% calc(101% + 23cqw), 35.1% calc(101% + 26.5cqw), 32.5% calc(101% + 29.1cqw), 29% calc(101% + 30cqw), 25.5% calc(101% + 29.1cqw), 22.9% calc(101% + 26.5cqw), 22% calc(101% + 23cqw), 22% calc(101% + 5.2cqw), 20.4% calc(101% + 1.6cqw), 16.8% 101%, 17.8% 101%, 15.1% calc(101% + 1.1cqw), 14% calc(101% + 3.8cqw), 14% calc(101% + 11cqw), 13.3% calc(101% + 13.5cqw), 11.5% calc(101% + 15.3cqw), 9% calc(101% + 16cqw), 6.5% calc(101% + 15.3cqw), 4.7% calc(101% + 13.5cqw), 4% calc(101% + 11cqw), 4% calc(101% + 3.8cqw), 2.9% calc(101% + 1.1cqw), 0.2% 101%, 0 101%);
+  }
+}

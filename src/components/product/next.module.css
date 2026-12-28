@@ -1,0 +1,126 @@
+/* The next dessert, on a sheet of the menu like those on the home page. */
+.next {
+  --display: var(--font-shrikhand);
+  --hand: var(--font-hand);
+  padding: clamp(6.5rem, 10.5vw, 11rem) clamp(1.25rem, 3.2vw, 4rem) clamp(3.5rem, 7vw, 6rem);
+  margin-top: -2px;
+  background: var(--color-chocolate);
+  overflow-x: clip;
+}
+.sheet {
+  --wide: 44vw;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 3vw;
+  margin-bottom: clamp(2rem, 3.4vw, 3.5rem);
+  color: var(--color-chocolate);
+  outline-offset: 0.5rem;
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  background: var(--color-cream);
+  clip-path: polygon(0.4% 1.6%, 31% 0.2%, 66% 1.1%, 99.7% 0, 100% 46%, 99.5% 98.8%, 58% 100%, 27% 99%, 0 100%, 0.4% 52%);
+  transition: background 0.35s;
+}
+.picture {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  /* It stands taller than its paper. */
+  margin-block: -5vw 1.6vw;
+}
+.lean {
+  display: block;
+  width: min(var(--wide), 100svh);
+  transition: transform 0.6s var(--ease-pour);
+}
+.sheet[data-line$="cone"] {
+  --wide: min(17vw, 40svh);
+}
+.sheet[data-line="strawberry-in-glass"] {
+  --wide: min(23vw, 54svh);
+}
+.words {
+  position: relative;
+  padding-block: 2.5rem;
+}
+.words > span {
+  display: block;
+}
+.after {
+  position: relative;
+  width: fit-content;
+  font-family: var(--hand);
+  font-size: clamp(1.4rem, 2.3vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -4deg;
+}
+.arrow {
+  top: 18%;
+  left: 118%;
+  width: 2.6em;
+}
+.name {
+  margin-top: 0.12em;
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(2.5rem, 5.7vw, 7.4rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.name span {
+  display: block;
+  white-space: nowrap;
+}
+.price {
+  margin: 1.2rem 0 0 -0.3rem;
+  font-size: clamp(1.9rem, 3vw, 3.8rem);
+  rotate: -3deg;
+  transform-origin: 0 50%;
+}
+.price small {
+  font-family: var(--hand);
+  font-size: 0.58em;
+  font-weight: 700;
+}
+.price svg {
+  transition: color 0.35s;
+}
+@media (hover: hover) {
+  .sheet:hover .paper {
+    background: var(--color-pink);
+  }
+  .sheet:hover .price svg {
+    color: var(--color-cream);
+  }
+  .sheet:hover .lean {
+    transform: rotate(-3deg) scale(1.04);
+  }
+}
+@media (max-aspect-ratio: 5/4) {
+  .sheet {
+    --wide: 78vw;
+    display: block;
+    padding: 0 1.1rem;
+  }
+  .sheet[data-line$="cone"] {
+    --wide: min(38vw, 34svh);
+  }
+  .sheet[data-line="strawberry-in-glass"] {
+    --wide: min(50vw, 44svh);
+  }
+  .picture {
+    margin-block: -14vw -3vw;
+    translate: 0 -8vw;
+  }
+  .words {
+    padding-block: 0 1.8rem;
+  }
+  .name {
+    font-size: clamp(2.5rem, 12.4vw, 6rem);
+  }
+}

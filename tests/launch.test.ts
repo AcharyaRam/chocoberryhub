@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { menu } from "../src/data/menu.ts";
 import { baseUrl, launched, siteUrl } from "../src/data/site.ts";
@@ -41,4 +41,10 @@ test("every page has a sharing picture and words for it", () => {
       assert.ok(existsSync(`src/app/${folder}${file}`), folder + file);
     }
   }
+});
+
+test("the home page names its sharing picture, which lies a folder above it", () => {
+  const page = readFileSync("src/app/(site)/page.tsx", "utf8");
+  assert.match(page, /url: "\/opengraph-image\.jpg"/);
+  assert.ok(page.includes(readFileSync("src/app/opengraph-image.alt.txt", "utf8").trim()));
 });

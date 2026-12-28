@@ -53,6 +53,12 @@
   --dip-text: var(--color-cream);
   --focus: var(--color-chocolate);
 }
+[data-ground="cream"] {
+  --ground: var(--color-cream);
+}
+[data-ground="wafer"] {
+  --ground: var(--color-wafer);
+}
 [data-ground="berry"] {
   --ground: var(--color-berry);
   --btn: var(--color-cream);

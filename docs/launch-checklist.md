@@ -15,7 +15,8 @@ Nothing here has been done yet. Publishing is a separate decision for the owner.
 | Eggless or not, and allergens | Customers will ask. The site says nothing until you confirm | Strongly advised |
 | Nights you close | The open sign assumes you open every night | Yes |
 | Logo file | The one shown is traced from a printed menu. A test stops the launch until it is replaced | Yes |
-| Photos of the desserts | The tiles use placeholders cut from the menus, and the glass is computer-made. The same test stops the launch | Yes |
+| Photos of the desserts, in each chocolate | The home page, menu, dessert pages and cart use placeholders cut from the menus; the Strawberry Cone and the glass in the opening are computer-made. The same test stops the launch | Yes |
+| Say whether Gems come on the Double and Triple brownie desserts | The menus picture them but never mention them, so those choices show another chocolate's picture for now | Yes |
 
 ## On launch day
 

@@ -13,11 +13,11 @@ export function ExtrasPicker({ line, value, onChange }: Props) {
   return (
     <fieldset className="mt-6">
       <legend className="pb-2.5 text-xl leading-none font-extrabold">Add extras</legend>
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex flex-wrap gap-2 sm:gap-2.5">
         {line.extras.map(({ name, price }) => (
           <label
             key={name}
-            className="group flex min-h-13 cursor-pointer items-center gap-2.5 rounded-full px-5 pt-0.5 text-lg leading-none font-bold shadow-[inset_0_0_0_2px_var(--btn-line)] transition-colors duration-300 has-checked:bg-(--dip) has-checked:text-(--dip-text) has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus)"
+            className="group flex min-h-13 cursor-pointer items-center gap-2.5 rounded-full px-4 pt-0.5 sm:px-5 text-lg leading-none font-bold shadow-[inset_0_0_0_2px_var(--btn-line)] transition-colors duration-300 has-checked:bg-(--dip) has-checked:text-(--dip-text) has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-(--focus)"
           >
             <input
               type="checkbox"

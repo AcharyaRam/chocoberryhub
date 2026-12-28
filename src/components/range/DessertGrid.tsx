@@ -8,8 +8,8 @@ import { Blot, Burst, Heart, Underline } from "@/components/brand/Doodles";
 import { swatches } from "@/components/ui/ChocolatePicker";
 import { chocolateNames, menu, startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
-import { holdScroll } from "@/lib/scroll";
 import { onOpening } from "@/components/opening/intro";
+import { ChoicesSheet } from "./ChoicesSheet";
 import { pictures, placeholder } from "./pictures";
 import { QuickAdd } from "./QuickAdd";
 import css from "./range.module.css";
@@ -125,50 +125,6 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
   );
 }
 
-/** The same choices for phones and tablets, up from the bottom of the screen. */
-function Sheet({ line, closing, onClose, onClosed }: { line: ProductLine; closing: boolean; onClose: () => void; onClosed: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) return;
-    dialog.showModal();
-    const release = holdScroll();
-    window.addEventListener("popstate", onClose);
-    return () => {
-      window.removeEventListener("popstate", onClose);
-      release();
-      dialog.close();
-    };
-  }, [onClose]);
-
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby={titleId}
-      data-ground="pink"
-      data-lenis-prevent=""
-      data-closing={closing}
-      className={css.sheet}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      onAnimationEnd={(event) => {
-        if (event.target === event.currentTarget.firstElementChild && closing) onClosed();
-      }}
-    >
-      <div>
-        <QuickAdd line={line} titleId={titleId} onClose={onClose} />
-      </div>
-    </dialog>
-  );
-}
-
 /** All eight desserts, laid out on the chocolate like pages from the menu. */
 export function DessertGrid() {
   const root = useRef<HTMLElement>(null);
@@ -271,7 +227,7 @@ export function DessertGrid() {
         <Heart className={css.everyHeart} order={1} />
         <span>Because every bite is</span> <span>a little piece of happiness.</span>
       </p>
-      {sheet && <Sheet key={sheet.slug} line={sheet} closing={open?.closing ?? false} onClose={close} onClosed={closed} />}
+      {sheet && <ChoicesSheet key={sheet.slug} line={sheet} closing={open?.closing ?? false} onClose={close} onClosed={closed} />}
     </section>
   );
 }

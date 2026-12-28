@@ -19,6 +19,10 @@ export const metadata: Metadata = {
     title,
     "Fresh strawberries and rich chocolate at Trident Complex, Racecourse, Vadodara. Open 10 PM to 3 AM. See the menu and order on WhatsApp for pickup.",
     "/",
+    {
+      url: "/opengraph-image.jpg",
+      alt: "A strawberry dipped in milk chocolate. Real Strawberries. Real Happiness. ChocoBerry Hub.",
+    },
   ),
 };
 

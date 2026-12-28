@@ -23,7 +23,7 @@ export function Field({ id, label, optional, problem, className = "", ...rest }:
         aria-invalid={problem ? true : undefined}
         aria-describedby={problem ? `${id}-problem` : undefined}
         // Room for the label above, and for the cart's total bar below.
-        className="mt-1 block scroll-mt-12 scroll-mb-64 h-13 w-full min-w-0 appearance-none rounded-none border-b-2 border-current bg-transparent text-xl font-medium outline-offset-3 [color-scheme:dark]"
+        className="mt-1 block scroll-mt-12 scroll-mb-64 h-13 w-full min-w-0 appearance-none rounded-none border-b-2 border-current bg-transparent text-xl font-medium outline-offset-3 [color-scheme:dark] in-data-[ground=cream]:[color-scheme:light]"
         {...rest}
       />
       {problem && (

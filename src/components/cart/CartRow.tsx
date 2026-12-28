@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Dessert, dessertShapes } from "@/components/desserts/Dessert";
+import { pictureOf } from "@/components/product/pictures";
+import { Poured } from "@/components/product/Poured";
 import { Price } from "@/components/ui/Price";
 import { dessertHref } from "@/lib/address";
 import { changeQuantity } from "@/lib/cart";
@@ -18,23 +19,17 @@ type Props = {
 export function CartRow({ item, onLeave, onRemove }: Props) {
   const { name, chocolate, size, extras, total } = detailsOf(item);
   const key = keyOf(item);
-  const [width, height] = dessertShapes[item.slug];
-  const unit = Math.min(74 / width, 84 / height);
+  const { image } = pictureOf(item.slug, item.chocolate);
   const choices = [chocolate, size, ...extras].filter(Boolean).join(", ");
   return (
-    <li data-rise className="grid grid-cols-[5rem_minmax(0,1fr)] items-end gap-x-3.5 sm:grid-cols-[5.75rem_minmax(0,1fr)] sm:gap-x-4 border-b-2 border-cream pt-6">
-      {/* On pink, because a dark cone would vanish against the cart. */}
-      <div aria-hidden="true" className="flex h-24 items-end justify-center self-end bg-pink">
-        <Dessert
-          dessert={item.slug}
-          chocolate={item.chocolate}
-          extras={item.extras}
-          className="block [&_.land]:animate-none"
-          style={{ width: width * unit, height: height * unit }}
-        />
+    <li data-rise className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-end gap-x-3.5 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-4 border-b-2 border-chocolate pt-6">
+      <div aria-hidden="true" className="flex h-32 items-center justify-center self-center pb-4 sm:h-36">
+        <div style={{ width: `min(100%, ${((7 * image.width) / image.height).toFixed(2)}rem)` }}>
+          <Poured slug={item.slug} chocolate={item.chocolate} silent />
+        </div>
       </div>
       <div className="pb-4">
-        <h3 className="headline text-pink [--size:1.6rem] sm:[--size:1.75rem]">
+        <h3 className="headline text-berry [--size:1.6rem] sm:[--size:1.9rem]">
           <Link
             href={dessertHref(item.slug, item.chocolate, item.size)}
             onClick={onLeave}
