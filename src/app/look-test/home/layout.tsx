@@ -10,13 +10,12 @@ import { TopBar } from "@/components/layout/TopBar";
 const kalam = Kalam({ weight: "700", subsets: ["latin"], variable: "--font-hand" });
 
 export const metadata: Metadata = {
-  title: { absolute: "New opening, preview | ChocoBerry Hub" },
+  title: { absolute: "New home page, preview | ChocoBerry Hub" },
   robots: { index: false, follow: false },
 };
 
 /**
- * Phase B of the redesign: the home page with its new opening, for the owner to
- * judge. The finished website answers "nothing here", unless LOOK_TEST=1 is set
+ * The redesigned home page as far as Phase C, for the owner to judge. The finished website answers "nothing here", unless LOOK_TEST=1 is set
  * to measure a production build.
  */
 export default function PreviewLayout({ children }: LayoutProps<"/look-test/home">) {

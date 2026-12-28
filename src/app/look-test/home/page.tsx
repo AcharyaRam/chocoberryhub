@@ -1,12 +1,14 @@
-import { Counter } from "@/components/home/Counter";
+import { Suspense } from "react";
 import { Makers } from "@/components/home/Makers";
-import { Statement } from "@/components/home/Statement";
 import { Visit } from "@/components/home/Visit";
 import { OpeningLoader } from "@/components/layout/OpeningLoader";
 import { OPENING_SCRIPT } from "@/components/opening/intro";
 import { Opening } from "@/components/opening/Opening";
+import { DessertGrid } from "@/components/range/DessertGrid";
+import { MakeYours } from "@/components/range/MakeYours";
+import { PureLine } from "@/components/range/PureLine";
 
-/** Only the opening is new. Everything below it is the current home page. */
+/** New as far as the eight desserts. Everything below them is the current home page. */
 export default function PreviewHome() {
   return (
     <>
@@ -14,10 +16,20 @@ export default function PreviewHome() {
       <OpeningLoader />
       <main>
         <Opening />
-        <Statement />
-        <Counter />
-        <Makers />
-        <Visit />
+        <PureLine />
+        {/* Each comes to life on its own, so no one long task holds up a slow phone. */}
+        <Suspense>
+          <DessertGrid />
+        </Suspense>
+        <Suspense>
+          <MakeYours />
+        </Suspense>
+        <Suspense>
+          <Makers />
+        </Suspense>
+        <Suspense>
+          <Visit />
+        </Suspense>
       </main>
     </>
   );
