@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { Makers } from "@/components/home/Makers";
 import { Visit } from "@/components/home/Visit";
 import { OpeningLoader } from "@/components/layout/OpeningLoader";
@@ -17,19 +16,10 @@ export default function PreviewHome() {
       <main>
         <Opening />
         <PureLine />
-        {/* Each comes to life on its own, so no one long task holds up a slow phone. */}
-        <Suspense>
-          <DessertGrid />
-        </Suspense>
-        <Suspense>
-          <MakeYours />
-        </Suspense>
-        <Suspense>
-          <Makers />
-        </Suspense>
-        <Suspense>
-          <Visit />
-        </Suspense>
+        <DessertGrid />
+        <MakeYours />
+        <Makers />
+        <Visit />
       </main>
     </>
   );
