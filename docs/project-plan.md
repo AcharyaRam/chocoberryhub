@@ -1,6 +1,6 @@
 # ChocoBerry Hub website: analysis, direction and roadmap
 
-Status: Phases 1 to 7 (the first site) are approved. The redesign that followed, Phases A to F, is now the main website: A to C are approved and at `/`, D (the ending) is built and waiting for the owner's review at `/look-test/home`, E (menu, dessert pages and cart in the new look) is built and waiting for the owner's review, and F (full testing and launch) is still to do. The site is not published. What is left is in `launch-checklist.md`. The plan below is the original one, for the first site.
+Status: Phases 1 to 7 (the first site) are approved. The redesign that followed, Phases A to F, is now the main website: A to E are approved. F has three parts: the ending on the home page, clearing out, speed and full testing (built, waiting for the owner's review), then the owner's photographs, logo and facts, then the address, hosting and launch. The site is not published. What is left is in `launch-checklist.md`. The plan below is the original one, for the first site.
 Prepared 27 December 2026.
 
 ---

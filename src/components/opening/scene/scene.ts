@@ -1,7 +1,6 @@
 import {
   Color,
   CustomToneMapping,
-  ImageBitmapLoader,
   LinearFilter,
   LinearMipmapLinearFilter,
   MathUtils,
@@ -20,7 +19,7 @@ import { createGlass, fall, TOPPING, within } from "@/components/three/glass";
 import { GLASS_STEPS } from "@/components/three/steps";
 import { Thread } from "@/components/three/thread";
 import { createFruit, POSE } from "../fruit/fruit";
-import type { Shape } from "../fruit/shape";
+import type { Parts } from "../early";
 import { DOWN, GLASS, part, TURN, UP } from "../timeline";
 import { createUniforms, deepen, dripMaterial, poolMaterial } from "./chocolate";
 import { createLabel } from "./label";
@@ -78,8 +77,8 @@ export type OpeningScene = {
 type Options = {
   coat: Coat;
   story: number;
-  /** Address of the skin's picture. */
-  wrap: string;
+  /** Asked for before this code arrived. */
+  parts: Parts;
   /** Where things are on the page right now, measured from the canvas. */
   spots: () => Spots;
   onLost: () => void;
@@ -89,34 +88,13 @@ type Options = {
 /** Lets the page answer a tap or draw a frame between two heavy steps. */
 const pause = () => new Promise<void>((done) => setTimeout(done, 0));
 
-function grow(small: boolean) {
-  return new Promise<Shape[]>((done, failed) => {
-    const worker = new Worker(new URL("../fruit/shape.worker.ts", import.meta.url), { type: "module" });
-    worker.onmessage = ({ data }: MessageEvent<Shape[]>) => {
-      worker.terminate();
-      done(data);
-    };
-    worker.onerror = () => {
-      worker.terminate();
-      failed(new Error("The strawberry could not be built"));
-    };
-    worker.postMessage(small);
-  });
-}
-
-function unwrap(url: string) {
-  const loader = new ImageBitmapLoader();
-  loader.setOptions({ premultiplyAlpha: "none", colorSpaceConversion: "none" });
-  return loader.loadAsync(url);
-}
-
 /** Resolves once the first picture is ready to show. Rejects without 3D. */
 export async function createScene(canvas: HTMLCanvasElement, options: Options): Promise<OpeningScene> {
   const small = Math.min(window.innerWidth, window.innerHeight) < 600;
   const context = canvas.getContext("webgl2", { antialias: true, alpha: true, powerPreference: "high-performance" });
   if (!context) throw new Error("No 3D here");
   const progress = options.onProgress ?? (() => {});
-  const [shapes, picture] = await Promise.all([grow(small), unwrap(options.wrap)]);
+  const [shapes, picture] = await Promise.all([options.parts.shapes, options.parts.skin]);
   progress(0.4);
   const renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   loadFilm();
@@ -161,8 +139,7 @@ export async function createScene(canvas: HTMLCanvasElement, options: Options): 
   for (const mesh of [strand, hanging, falling]) mesh.frustumCulled = false;
   await pause();
   const glass = createGlass(small);
-  // The glass was made for the first site's lights. Its parts are tuned here
-  // from outside, because that site still uses it as it is.
+  // The glass was made for the first site's lights, so its parts are tuned here.
   glass.group.traverse((object) => {
     if (!(object instanceof Mesh) || !(object.material instanceof MeshPhysicalMaterial)) return;
     if (object.material.transparent) object.material.envMapIntensity = 0.62;

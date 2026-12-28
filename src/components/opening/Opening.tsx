@@ -2,6 +2,7 @@
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import type { StaticImageData } from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow, Underline } from "@/components/brand/Doodles";
@@ -16,16 +17,17 @@ import { dessertHref } from "@/lib/address";
 import { glideTo } from "@/lib/scroll";
 import { tooWeakFor3D } from "@/lib/weak";
 import { CoatPicker, isCoat } from "./CoatPicker";
+import { takeParts } from "./early";
 import { facts } from "./facts";
 import { reportOpening } from "./intro";
 import { OpenSign } from "./OpenSign";
 import css from "./opening.module.css";
 import cornerLeft from "./pictures/corner-left.webp";
+import cornerLeftSmall from "./pictures/corner-left-small.webp";
 import cornerRight from "./pictures/corner-right.webp";
+import cornerRightSmall from "./pictures/corner-right-small.webp";
 import still from "./pictures/berry.webp";
 import stillSmall from "./pictures/berry-small.webp";
-import wrap from "./pictures/wrap.webp";
-import wrapSmall from "./pictures/wrap-small.webp";
 import type { Coat, OpeningScene, SpotName, Spots } from "./scene/scene";
 import { dippedPictures, glassPictures } from "./stills";
 import { actAt, FACT_TIMES, GLASS, LENGTH, MELT, part, STOPS, TURN, WORD_TIMES, type Act } from "./timeline";
@@ -33,6 +35,12 @@ import { actAt, FACT_TIMES, GLASS, LENGTH, MELT, part, STOPS, TURN, WORD_TIMES, 
 /** On phones, twice the screen's own size is as sharp as the eye can see. */
 const SIZES = "(max-aspect-ratio: 2/3) min(55vw, 25svh), min(47vw, 75svh)";
 const SOURCES = `${stillSmall.src} ${stillSmall.width}w, ${still.src} ${still.width}w`;
+
+const corner = (large: StaticImageData, small: StaticImageData) => ({
+  sizes: "(max-aspect-ratio: 2/3) 44vw, min(33vw, 53svh)",
+  srcSet: `${small.src} ${small.width}w, ${large.src} ${large.width}w`,
+  src: large.src,
+});
 
 const glass = findLine("strawberry-in-glass");
 
@@ -152,14 +160,14 @@ export function Opening() {
     const start = async () => {
       if (gone) return;
       try {
-        const { createScene } = await import("./scene/scene");
+        const parts = takeParts();
+        const { createScene } = await parts.code;
         if (gone) return;
         reportOpening(0.2);
-        const small = Math.min(window.innerWidth, window.innerHeight) < 600;
         const made = await createScene(surface, {
           coat: "milk",
           story,
-          wrap: (small ? wrapSmall : wrap).src,
+          parts,
           spots,
           onLost: simplify,
           onProgress: (amount) => reportOpening(0.2 + amount * 0.8),
@@ -269,10 +277,10 @@ export function Opening() {
         </div>
         <div className={css.top}>
           <picture className={css.cornerLeft}>
-            <img src={cornerLeft.src} width={cornerLeft.width} height={cornerLeft.height} alt="" />
+            <img {...corner(cornerLeft, cornerLeftSmall)} width={cornerLeft.width} height={cornerLeft.height} alt="" />
           </picture>
           <picture className={css.cornerRight}>
-            <img src={cornerRight.src} width={cornerRight.width} height={cornerRight.height} alt="" />
+            <img {...corner(cornerRight, cornerRightSmall)} width={cornerRight.width} height={cornerRight.height} alt="" />
           </picture>
           <Logo className={css.logo} />
           <OpenSign />

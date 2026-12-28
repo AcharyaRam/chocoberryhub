@@ -21,10 +21,10 @@ const KEY = "chocoberry-opening";
 
 /**
  * Runs before the page is first painted. The loading screen shows once per
- * visit, and never to a weak phone or without movement: those are marked
- * `data-light` and start with the pictures.
+ * visit, on the home page, and never to a weak phone or without movement: those
+ * are marked `data-light` and start with the pictures.
  */
-export const OPENING_SCRIPT = `(function(){var d=document.documentElement;if(${WEAK_TEST}||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.light="true";return}try{if(sessionStorage.getItem("${KEY}"))return}catch(e){return}d.dataset.opening="pending"})()`;
+export const OPENING_SCRIPT = `(function(){if(location.pathname!=="/")return;var d=document.documentElement;if(${WEAK_TEST}||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.light="true";return}try{if(sessionStorage.getItem("${KEY}"))return}catch(e){return}d.dataset.opening="pending"})()`;
 
 export function finishOpening() {
   document.documentElement.dataset.opening = "done";

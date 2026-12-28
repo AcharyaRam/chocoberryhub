@@ -1,23 +1,25 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { openParty, registerPanel } from "@/lib/panels";
 
 /** Nothing of the panel or its form is fetched until someone asks for it. */
 const PartyPanel = dynamic(() => import("./PartyPanel"), { ssr: false });
 
 export function PlanParty() {
-  /** Counts the presses, so the same panel opens again. */
-  const [asked, setAsked] = useState(0);
   return (
-    <>
-      <Button aria-haspopup="dialog" onClick={() => setAsked((times) => times + 1)}>
-        Plan a party
-      </Button>
-      {/* Outside the paper it was opened from, whose styles it should not take. */}
-      {asked > 0 && createPortal(<PartyPanel asked={asked} />, document.body)}
-    </>
+    <Button aria-haspopup="dialog" onClick={openParty}>
+      Plan a party
+    </Button>
   );
+}
+
+/** Waits on every page, because the cart asks for the panel too. */
+export function PartyOnCall() {
+  /** Counts the requests, so the same panel opens again. */
+  const [asked, setAsked] = useState(0);
+  useEffect(() => registerPanel("party", () => setAsked((times) => times + 1)), []);
+  return asked > 0 && <PartyPanel asked={asked} />;
 }

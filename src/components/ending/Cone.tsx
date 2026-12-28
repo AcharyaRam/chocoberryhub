@@ -1,6 +1,5 @@
 import { MeltEdge } from "@/components/ui/MeltEdge";
-import { ConeShow } from "@/components/look-test/ConeShow";
-import look from "@/components/look-test/look.module.css";
+import { ConeShow } from "./ConeShow";
 import css from "./ending.module.css";
 
 /**
@@ -10,9 +9,8 @@ import css from "./ending.module.css";
  */
 export function Cone() {
   return (
-    <div id="pick" className={`${look.page} ${css.cone}`}>
+    <div id="pick" className={css.cone}>
       <ConeShow
-        style="one"
         note={
           <p className={css.tape}>
             <b>Placeholder</b> Computer-made picture

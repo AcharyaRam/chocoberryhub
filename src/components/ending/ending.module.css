@@ -1,4 +1,4 @@
-/* Everything after the eight desserts. The cone's own styles are in look-test. */
+/* Everything after the eight desserts. The cone's own styles are in cone.module.css. */
 .makers,
 .tonight,
 .ending,
@@ -13,6 +13,7 @@
    theirs, so the top of the river is tucked away behind the section above. */
 .cone {
   z-index: 0;
+  overflow-x: clip;
   background: var(--color-chocolate);
 }
 .tape {
@@ -134,6 +135,7 @@
 /* An invitation, cut from the same paper as the desserts. */
 .party {
   position: relative;
+  scroll-margin-top: 30svh;
   display: grid;
   width: min(100%, 84rem, 74vw);
   grid-template-columns: 1fr auto;
@@ -234,7 +236,7 @@
 .barNote {
   position: relative;
   width: max-content;
-  margin: 0.7rem 0 0 17%;
+  margin: 0.7rem 0 0 22%;
   color: var(--color-pink);
   font-family: var(--hand);
   font-size: clamp(1.2rem, 1.7vw, 2rem);
@@ -247,6 +249,11 @@
   width: 4.4em;
   color: var(--color-pink);
   rotate: -38deg;
+}
+@media (max-width: 62rem) {
+  .barNote {
+    margin-left: 31%;
+  }
 }
 .address address {
   margin-bottom: 1.5rem;

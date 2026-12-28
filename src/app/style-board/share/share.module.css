@@ -1,0 +1,217 @@
+/* Pictures for shared links. Fixed at 1200 by 630, so everything is in pixels. */
+.card {
+  --hand: var(--font-hand);
+  --ink: var(--color-berry);
+  position: relative;
+  isolation: isolate;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  background: var(--ground);
+  color: var(--color-chocolate);
+}
+.card[data-ground="chocolate"],
+.card[data-ground="berry"] {
+  --ink: var(--color-pink);
+  color: var(--color-cream);
+}
+.card[data-ground="berry"] {
+  --ink: var(--color-cream);
+}
+.card img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+.left,
+.right {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: 330px;
+}
+.left {
+  left: -36px;
+}
+.right {
+  right: -36px;
+}
+.card[data-ground="chocolate"] .left,
+.card[data-ground="chocolate"] .right {
+  display: none;
+}
+.logo {
+  position: absolute;
+  z-index: 5;
+  top: 24px;
+  left: 50%;
+  width: 236px;
+  translate: -50%;
+}
+.open {
+  position: absolute;
+  z-index: 5;
+  bottom: 40px;
+  left: 60px;
+  font-size: 29px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.open b {
+  font-weight: 800;
+}
+.tape {
+  position: absolute;
+  z-index: 5;
+  right: 24px;
+  bottom: 20px;
+  padding: 0.25em 0.7em 0.15em;
+  background: var(--color-wafer);
+  color: var(--color-chocolate);
+  font-size: 17px;
+  rotate: -1.5deg;
+}
+.card[data-ground="wafer"] .tape {
+  background: var(--color-pink);
+}
+
+/* The home page's, as its opening looks */
+.real,
+.whole,
+.eight,
+.name {
+  position: absolute;
+  color: var(--ink);
+  font-family: var(--font-shrikhand);
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.real {
+  top: 138px;
+  left: 66px;
+  font-size: 205px;
+  rotate: -3deg;
+}
+.berry {
+  position: absolute;
+  z-index: 2;
+  top: 74px;
+  left: 372px;
+  width: 470px;
+}
+.whole {
+  z-index: 3;
+  top: 338px;
+  left: 50%;
+  font-size: 157px;
+  rotate: -3deg;
+  translate: -50%;
+}
+.whole > span + span {
+  position: absolute;
+  inset: 0;
+}
+.edge {
+  color: var(--color-cream);
+  -webkit-text-stroke: 20px var(--color-cream);
+  stroke-linejoin: round;
+}
+.happy {
+  position: absolute;
+  z-index: 4;
+  top: 232px;
+  right: 92px;
+  font-family: var(--hand);
+  font-size: 43px;
+  font-weight: 700;
+  rotate: -4deg;
+}
+.line {
+  top: 88%;
+  left: 0;
+  width: 100%;
+}
+.heart {
+  top: 0.1em;
+  left: 104%;
+  width: 40px;
+}
+
+/* The menu's */
+.eight {
+  top: 142px;
+  right: 0;
+  left: 0;
+  font-size: 100px;
+  text-align: center;
+  rotate: -1.5deg;
+}
+.row {
+  position: absolute;
+  right: 34px;
+  bottom: 58px;
+  left: 34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.row img {
+  width: 160px;
+  margin-inline: -4px;
+}
+.row [data-line$="-cone"] {
+  width: 106px;
+}
+.row [data-line="strawberry-in-glass"] {
+  width: 130px;
+}
+.row [data-line="strawberry-in-plate"],
+.row [data-line="fruit-dish-platter"] {
+  width: 184px;
+}
+
+/* A dessert's */
+.name {
+  z-index: 4;
+  top: 142px;
+  left: 56px;
+  font-size: 124px;
+}
+.name[data-long="true"] {
+  top: 136px;
+  font-size: 93px;
+}
+.name span {
+  display: block;
+}
+.price {
+  position: absolute;
+  z-index: 4;
+  bottom: 146px;
+  left: 56px;
+  font-size: 66px;
+  line-height: 1;
+  rotate: -3deg;
+}
+.price small {
+  font-family: var(--hand);
+  font-size: 0.6em;
+}
+.card[data-ground="pink"] .price svg {
+  color: var(--color-cream);
+}
+.picture {
+  position: absolute;
+  z-index: 3;
+  top: 96px;
+  right: 40px;
+  bottom: 34px;
+  width: 560px;
+}
+.picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 90% 100%;
+}

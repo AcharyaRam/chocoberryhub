@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import { Makers } from "@/components/home/Makers";
-import { MakeYours } from "@/components/home/MakeYours";
-import { Visit } from "@/components/home/Visit";
+import { Cone } from "@/components/ending/Cone";
+import { Makers } from "@/components/ending/Makers";
+import { Tonight } from "@/components/ending/Tonight";
 import { Listing } from "@/components/layout/Listing";
-import { OpeningLoader } from "@/components/layout/OpeningLoader";
-import { OPENING_SCRIPT } from "@/components/opening/intro";
 import { Opening } from "@/components/opening/Opening";
 import { DessertGrid } from "@/components/range/DessertGrid";
 import { PureLine } from "@/components/range/PureLine";
@@ -21,28 +19,23 @@ export const metadata: Metadata = {
     "/",
     {
       url: "/opengraph-image.jpg",
-      alt: "A strawberry dipped in milk chocolate. Real Strawberries. Real Happiness. ChocoBerry Hub.",
+      alt: "A large strawberry behind the words Real Strawberries. Real happiness. ChocoBerry Hub.",
     },
   ),
 };
 
-/**
- * New as far as the eight desserts. The sections after them are waiting for the
- * owner's decision on Phase D, which is at /look-test/home.
- */
+/** The opening, the eight desserts, then the cone, the makers and tonight. The layout ends it. */
 export default function Home() {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} />
-      <OpeningLoader />
       <Listing data={stallListing()} />
       <main>
         <Opening />
         <PureLine />
         <DessertGrid />
-        <MakeYours />
+        <Cone />
         <Makers />
-        <Visit />
+        <Tonight />
       </main>
     </>
   );

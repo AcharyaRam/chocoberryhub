@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ButtonLink } from "@/components/ui/Button";
+import { Arrow, Blot, Brush, Burst, Heart, LoopArrow } from "@/components/brand/Doodles";
 import { Coat } from "@/components/ui/Coat";
 import { chocolateNames, describe, findLine, nameOf, priceOf, type Chocolate } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
-import { Arrow, Blot, Brush, Burst, Heart, LoopArrow } from "./Doodles";
-import type { HeadlineStyle } from "./Hero";
-import css from "./look.module.css";
-import band from "./pictures/band.webp";
 import { cone, tops, type Pair } from "./cone-pictures";
+import css from "./cone.module.css";
+import band from "./pictures/band.webp";
 
 const line = findLine("strawberry-cone");
 const SIZES = "(max-aspect-ratio: 2/3) min(35vw, 90svh), min(24vw, 38svh)";
@@ -18,7 +17,7 @@ const srcSet = ({ large, small }: Pair) => `${small.src} ${small.width}w, ${larg
 const short = (chocolate: Chocolate) => chocolateNames[chocolate].replace(" Chocolate", "");
 
 /** One dessert, photographed in the studio. Changing chocolate pours it on. `note` goes under the description. */
-export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNode }) {
+export function ConeShow({ note }: { note?: ReactNode }) {
   const [chocolate, setChocolate] = useState<Chocolate>("milk");
   /** What is under the chocolate now running down. */
   const [under, setUnder] = useState<Chocolate>("milk");
@@ -66,7 +65,7 @@ export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNo
   };
 
   return (
-    <section ref={section} className={css.cone} data-ground="cream" data-headline={style} data-chocolate={chocolate}>
+    <section ref={section} className={css.cone} data-ground="cream" data-chocolate={chocolate}>
       <picture className={css.band}>
         {/* Lazy before src here and below: a copied picture would otherwise be fetched at once. */}
         <img loading="lazy" src={band.src} width={band.width} height={band.height} alt="" />
@@ -141,7 +140,7 @@ export function ConeShow({ style, note }: { style: HeadlineStyle; note?: ReactNo
               <label key={item.chocolate}>
                 <input
                   type="radio"
-                  name="look-chocolate"
+                  name="cone-chocolate"
                   value={item.chocolate}
                   checked={chocolate === item.chocolate}
                   onChange={() => pour(item.chocolate)}

@@ -2,7 +2,6 @@
  * A browser pauses, up to a fifth of a second, the first time it draws each new
  * kind of large shape. This draws the sections after the opening once, all but
  * invisibly, while the page stands still, so scrolling into them never waits.
- * `lib/warm.ts` does the same for the current home page.
  */
 export async function warmSections(sections: (HTMLElement | null)[], stillWanted: () => boolean) {
   await document.fonts.ready;

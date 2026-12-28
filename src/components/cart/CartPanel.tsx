@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Blot, Heart } from "@/components/brand/Doodles";
 import strawberry from "@/components/opening/pictures/berry-small.webp";
@@ -12,7 +11,7 @@ import { Price } from "@/components/ui/Price";
 import { orders, whatsappUrl } from "@/data/stall";
 import { emptyCart, useCart } from "@/lib/cart";
 import { keyOf, MOST, orderMessage, totalOfCart } from "@/lib/order";
-import { registerPanel } from "@/lib/panels";
+import { openParty, registerPanel } from "@/lib/panels";
 import { useNight } from "@/lib/useNight";
 import { CartRow } from "./CartRow";
 import css from "./cart.module.css";
@@ -94,9 +93,17 @@ export function CartPanel() {
             {items.some(({ quantity }) => quantity >= MOST) && (
               <p className="mt-4 text-lg leading-snug">
                 {MOST} of one dessert is the most here. For more,{" "}
-                <Link href="/#party" onClick={close} className="font-extrabold underline underline-offset-4">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  className="cursor-pointer font-extrabold underline underline-offset-4"
+                  onClick={() => {
+                    close();
+                    openParty();
+                  }}
+                >
                   ask for a party order
-                </Link>
+                </button>
                 .
               </p>
             )}

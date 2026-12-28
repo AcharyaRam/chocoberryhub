@@ -10,7 +10,11 @@
 }
 :global([data-opening="pending"]) .loader {
   display: block;
-  animation: gone 0.4s 1.6s forwards;
+  /* Unless the page's code has taken charge of it by then, see OpeningLoader. */
+  animation: gone 0.35s 0.75s forwards;
+}
+:global([data-opening="pending"]) .loader[data-held="true"] {
+  animation: none;
 }
 @keyframes gone {
   to {
@@ -37,6 +41,34 @@
 .loader[data-leaving="true"] .fruit {
   scale: 1.35;
   transition: scale 0.45s cubic-bezier(0.5, 0, 0.8, 0.5);
+}
+/* Until the page's code takes charge, it fills and counts at a steady pace. */
+.loader:not([data-held="true"]) .level {
+  animation: fill 0.75s linear forwards;
+}
+@keyframes fill {
+  from {
+    transform: translateY(233px);
+  }
+  to {
+    transform: translateY(18px);
+  }
+}
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+.number span:empty::before {
+  counter-reset: filled var(--count);
+  content: counter(filled);
+  /* In steps: every change of width counts against the page as something that moved. */
+  animation: count 0.75s steps(12) forwards;
+}
+@keyframes count {
+  to {
+    --count: 100;
+  }
 }
 .wave {
   animation: wave 1.6s linear infinite;

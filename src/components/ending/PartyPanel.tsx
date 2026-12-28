@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PartyEnquiry } from "@/components/home/PartyEnquiry";
 import { Button } from "@/components/ui/Button";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import css from "./ending.module.css";
+import { PartyEnquiry } from "./PartyEnquiry";
 
 /** The existing party form, with its own questions and message, in a panel. */
 export default function PartyPanel({ asked }: { asked: number }) {

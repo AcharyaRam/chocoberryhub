@@ -30,9 +30,8 @@ export function PartyEnquiry() {
 
   return (
     <div
-      id="party"
       ref={formRef}
-      className="gutter grid scroll-mt-24 gap-x-[7vw] gap-y-10 pt-20 sm:pt-28 beside:grid-cols-[1fr_1.1fr]"
+      className="gutter grid gap-x-[7vw] gap-y-10 pt-20 sm:pt-28 beside:grid-cols-[1fr_1.1fr]"
     >
       <div>
         <h3 className="headline [--size:clamp(2.4rem,10.4vw,5rem)] beside:[--size:clamp(2.6rem,5vw,6.5rem)]">

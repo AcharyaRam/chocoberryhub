@@ -66,10 +66,9 @@ function filesOf(start: string, found = new Set<string>()) {
   return found;
 }
 
-const prototypesIn = (folder: string, skip?: string) => {
+const prototypesIn = (folder: string) => {
   const files = new Set<string>();
   for (const name of readdirSync(folder, { recursive: true, encoding: "utf8" })) {
-    if (skip && name.startsWith(skip)) continue;
     if (/\.tsx?$/.test(name)) filesOf(resolve(folder, name), files);
   }
   return [...files].filter((file) => /\.tsx?$/.test(file) && readFileSync(file, "utf8").includes("PROTOTYPE"));
@@ -79,10 +78,9 @@ test("the website cannot be launched with prototype pictures or the traced logo"
   // The search must work, or it would protect nothing.
   const found = (folder: string) => prototypesIn(folder).map((file) => file.replaceAll("\\", "/"));
   const site = found("src/app/(site)");
-  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts", "product/pictures.ts"]) {
+  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts", "product/pictures.ts", "ending/cone-pictures.ts"]) {
     assert.ok(site.some((file) => file.endsWith(name)), `${name} is not marked, or not found`);
   }
-  assert.ok(found("src/app/look-test/home").some((file) => file.endsWith("look-test/cone-pictures.ts")));
   if (!launched) return;
-  assert.deepEqual(prototypesIn("src/app", "look-test"), [], "Replace these with the owner's own before launching");
+  assert.deepEqual(prototypesIn("src/app"), [], "Replace these with the owner's own before launching");
 });

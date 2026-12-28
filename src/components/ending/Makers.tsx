@@ -36,7 +36,7 @@ export function Makers() {
           </li>
         ))}
       </ul>
-      <div className={css.party} data-ground="pink">
+      <div id="party" className={css.party} data-ground="pink">
         <div className={css.partyPaper} />
         <h3>Planning a party?</h3>
         <p className={css.partyNote}>

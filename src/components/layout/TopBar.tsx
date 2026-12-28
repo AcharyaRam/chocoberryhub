@@ -18,7 +18,7 @@ export function TopBar() {
   const ref = useRef<HTMLElement>(null);
   const count = countOf(useCart());
   const path = usePathname();
-  const largeLogo = path === "/" || path === "/look-test/home";
+  const largeLogo = path === "/";
 
   useEffect(() => {
     const bar = ref.current;

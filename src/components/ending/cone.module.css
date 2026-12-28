@@ -1,0 +1,409 @@
+/*
+ * The Strawberry Cone, as the owner liked it in the first look test. It is drawn
+ * on a grid 100 across on wide screens, and --u is one square of it.
+ */
+.cone {
+  --u: min(1vw, 1.6svh);
+  --ground: var(--color-cream);
+  position: relative;
+  z-index: 2;
+  background: var(--ground);
+  transition: background-color 0.7s;
+}
+.cone img {
+  display: block;
+  max-width: none;
+}
+.hand {
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--color-chocolate);
+}
+@keyframes stick {
+  from {
+    transform: scale(1.14) rotate(3deg);
+  }
+}
+.cone[data-chocolate="dark"],
+.cone[data-chocolate="triple"] {
+  --ground: var(--color-pink);
+}
+.cone[data-chocolate="white"] {
+  --ground: var(--color-pink);
+}
+.cone[data-chocolate="double"] {
+  --ground: var(--color-wafer);
+}
+/* A river of chocolate between the two grounds. The strawberry sinks into it. */
+.band {
+  --tile: max(100vw, 62rem);
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--tile) * -0.0405);
+  left: 50%;
+  width: var(--tile);
+  translate: -50%;
+  pointer-events: none;
+}
+.band img {
+  width: 100%;
+  height: auto;
+}
+.table {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(27 * var(--u)) minmax(0, 1fr);
+  gap: calc(2.4 * var(--u));
+  align-items: center;
+  max-width: calc(100 * var(--u));
+  margin-inline: auto;
+  padding: calc(10.5 * var(--u)) calc(3.6 * var(--u)) calc(4 * var(--u));
+}
+.intro {
+  align-self: start;
+  padding-top: calc(13.4 * var(--u));
+}
+.kind {
+  margin-left: calc(-1 * var(--u));
+  font-size: calc(2.2 * var(--u));
+  rotate: -3deg;
+}
+.name {
+  margin-top: calc(1.4 * var(--u));
+  color: var(--color-berry);
+}
+.name span {
+  display: block;
+  white-space: nowrap;
+}
+.name {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: calc(6.2 * var(--u));
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.name span + span {
+  font-size: 1.75em;
+  line-height: 0.88;
+}
+.about {
+  max-width: 24ch;
+  margin-top: calc(2.2 * var(--u));
+  font-size: max(1.125rem, calc(1.5 * var(--u)));
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.stand {
+  position: relative;
+  align-self: start;
+}
+.lean {
+  position: relative;
+  width: calc(23.6 * var(--u));
+  margin-inline: auto;
+  rotate: 7deg;
+  transform: translateY(calc(var(--rise, 0) * 16%)) rotate(calc(var(--rise, 0) * -16deg));
+}
+.lean img {
+  width: 100%;
+  height: auto;
+}
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+}
+.top[data-layer="over"] {
+  animation: pour 1.05s cubic-bezier(0.35, 0.1, 0.3, 1) backwards;
+}
+@keyframes pour {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.noteFruit,
+.notePour,
+.noteWaffle {
+  position: absolute;
+  z-index: 2;
+  font-size: calc(2 * var(--u));
+  white-space: nowrap;
+}
+.noteFruit {
+  top: calc(4.6 * var(--u));
+  left: calc(22.6 * var(--u));
+  rotate: -5deg;
+}
+.phoneOnly {
+  display: none;
+}
+.noteFruitArrow {
+  top: 88%;
+  right: 80%;
+  width: calc(6 * var(--u));
+}
+.notePour {
+  top: calc(5.4 * var(--u));
+  right: calc(22.4 * var(--u));
+  rotate: -6deg;
+  animation: say 0.45s 0.35s backwards;
+}
+@keyframes say {
+  from {
+    opacity: 0;
+  }
+}
+.notePourArrow {
+  top: 78%;
+  left: 82%;
+  width: calc(5.6 * var(--u));
+  rotate: 14deg;
+}
+.noteWaffle {
+  top: calc(34.4 * var(--u));
+  right: calc(24.6 * var(--u));
+  rotate: -4deg;
+}
+.noteWaffleArrow {
+  bottom: 118%;
+  left: 78%;
+  width: calc(6.4 * var(--u));
+  rotate: -50deg;
+}
+
+.order {
+  align-self: start;
+  padding-top: calc(23.6 * var(--u));
+}
+.price {
+  position: absolute;
+  z-index: 2;
+  top: calc(12 * var(--u));
+  left: calc(32 * var(--u));
+  font-size: calc(6 * var(--u));
+  rotate: -4deg;
+}
+.pop {
+  display: inline-block;
+  animation: stick 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.price svg[preserveAspectRatio] {
+  color: var(--color-pink);
+  transition: color 0.7s;
+}
+.cone[data-chocolate="dark"] .price svg[preserveAspectRatio],
+.cone[data-chocolate="triple"] .price svg[preserveAspectRatio],
+.cone[data-chocolate="white"] .price svg[preserveAspectRatio] {
+  color: var(--color-cream);
+}
+.priceBurst {
+  top: 18%;
+  right: 102%;
+  width: 0.6em;
+}
+.priceHeart {
+  top: -8%;
+  left: 101%;
+  width: 0.5em;
+  rotate: 10deg;
+}
+.pick {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: calc(0.6 * var(--u));
+}
+.pick legend {
+  margin-bottom: calc(1.2 * var(--u));
+  font-size: max(1.2rem, calc(1.7 * var(--u)));
+  font-weight: 700;
+}
+.pick label {
+  position: relative;
+  display: grid;
+  grid-template-columns: 100%;
+  justify-items: center;
+  font-size: max(1rem, calc(1.2 * var(--u)));
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.pick input {
+  position: absolute;
+  opacity: 0;
+}
+.dot {
+  position: relative;
+  width: min(100%, max(3.5rem, calc(4.4 * var(--u))));
+  aspect-ratio: 1;
+  margin-bottom: 0.55rem;
+  transition: scale 0.3s var(--ease-pour);
+}
+.ring,
+.gap,
+.coat {
+  position: absolute;
+  border-radius: 50%;
+}
+.ring {
+  inset: 0;
+  background: var(--color-berry);
+}
+.gap {
+  inset: 5%;
+  background: var(--ground);
+}
+.coat {
+  inset: 12%;
+  width: 76%;
+  height: 76%;
+}
+.ring,
+.gap {
+  scale: 0.6;
+  transition: scale 0.3s var(--ease-pour);
+}
+.pick label:has(:checked) .ring,
+.pick label:has(:checked) .gap {
+  scale: 1;
+}
+.pick label:has(:focus-visible) {
+  outline: 3px solid var(--color-chocolate);
+  outline-offset: 5px;
+}
+@media (hover: hover) {
+  .pick label:hover .dot {
+    scale: 1.08;
+  }
+}
+.each {
+  font-weight: 800;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: calc(2.8 * var(--u));
+}
+
+/* A phone held sideways: the drips stay as long, so the words start lower. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .table {
+    padding-top: calc(17 * var(--u));
+  }
+}
+
+/* Phones: one column, with the words in the room beside the cone. */
+@media (max-aspect-ratio: 2/3), (max-width: 40rem) and (orientation: portrait) {
+  .cone {
+    --u: 1vw;
+  }
+  .table {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: calc(33 * var(--u)) calc(4.5 * var(--u)) calc(22 * var(--u));
+  }
+  .intro {
+    display: contents;
+  }
+  .kind {
+    align-self: flex-start;
+    margin-left: calc(-1.5 * var(--u));
+    font-size: calc(5.6 * var(--u));
+  }
+  .name {
+    margin-top: calc(3 * var(--u));
+  }
+  .name {
+    font-size: calc(14.6 * var(--u));
+  }
+  .name span + span {
+    font-size: 1.7em;
+  }
+  .stand {
+    order: 1;
+    align-self: stretch;
+    margin-top: calc(-14 * var(--u));
+  }
+  .lean {
+    width: calc(56 * var(--u));
+    margin-inline: auto calc(6 * var(--u));
+  }
+  .noteFruit,
+  .notePour,
+  .noteWaffle {
+    right: auto;
+    left: 0;
+    width: min-content;
+    font-size: calc(5.4 * var(--u));
+    white-space: normal;
+  }
+  .notePour {
+    top: calc(17 * var(--u));
+  }
+  .noteFruit {
+    top: calc(35 * var(--u));
+    rotate: -4deg;
+  }
+  .noteWaffle {
+    top: calc(58 * var(--u));
+  }
+  .notePourArrow,
+  .noteFruitArrow,
+  .noteWaffleArrow {
+    top: 40%;
+    right: auto;
+    bottom: auto;
+    left: 100%;
+    width: calc(13 * var(--u));
+    margin-left: calc(1.5 * var(--u));
+    rotate: -6deg;
+  }
+  .wideOnly {
+    display: none;
+  }
+  .noteWaffleArrow {
+    width: calc(17 * var(--u));
+  }
+  .phoneOnly {
+    display: block;
+    top: 0;
+    rotate: -34deg;
+  }
+  .price {
+    top: calc(86 * var(--u));
+    left: calc(3 * var(--u));
+    font-size: calc(11.5 * var(--u));
+  }
+  .priceBurst,
+  .priceHeart {
+    display: none;
+  }
+  .intro,
+  .order {
+    padding-top: 0;
+  }
+  .about {
+    order: 2;
+    max-width: 30ch;
+    margin-top: calc(7 * var(--u));
+  }
+  .order {
+    order: 3;
+    align-self: stretch;
+    margin-top: calc(7 * var(--u));
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lean {
+    transform: none;
+  }
+}

@@ -4,7 +4,7 @@
 import { createRequire } from "node:module";
 const sharp = createRequire(import.meta.url)("sharp");
 
-const from = "src/components/look-test/pictures";
+const from = "src/components/ending/pictures";
 const PAD = 26; // room for the edge, in pixels of the full-size cone
 const EDGE = 13;
 

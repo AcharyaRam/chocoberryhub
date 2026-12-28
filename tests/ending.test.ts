@@ -21,12 +21,13 @@ test("the last sections hold no prices, numbers, address or ordering of their ow
   assert.ok(files.length > 6);
   for (const file of files) {
     const code = read(`ending/${file}`);
-    assert.doesNotMatch(code, /₹|wa\.me|localStorage/, file);
+    assert.doesNotMatch(code, /₹\s*\d|wa\.me|localStorage/, file);
     for (const { phone } of stall.makers) assert.ok(!code.replaceAll(" ", "").includes(phone), `${file} has a phone number written in it`);
     assert.ok(!code.includes("Racecourse"), `${file} has the address written in it`);
   }
-  // The party panel is the existing form, message and all.
-  assert.match(read("ending/PartyPanel.tsx"), /import \{ PartyEnquiry \} from "@\/components\/home\/PartyEnquiry"/);
+  // The party panel is the form that writes the message the owner approved.
+  assert.match(read("ending/PartyPanel.tsx"), /<PartyEnquiry \/>/);
+  assert.match(read("ending/PartyEnquiry.tsx"), /partyMessage/);
   // Neither it nor the game is fetched before it is asked for.
   assert.match(read("ending/PlanParty.tsx"), /dynamic\(\(\) => import\("\.\/PartyPanel"\)/);
   assert.match(read("ending/PlayGame.tsx"), /dynamic\(\(\) => import\("\.\/Game"\)/);

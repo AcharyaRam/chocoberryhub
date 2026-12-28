@@ -8,11 +8,13 @@ import css from "./loader.module.css";
 /** Long enough to be seen, never long enough to be waited for. */
 const SHORTEST = 700;
 const LONGEST = 2000;
+/** When the styles take it away by themselves, as in loader.module.css. */
+const UNHELD = 750;
 
 /**
  * An outline of the strawberry fills with chocolate, then lets go of the real
  * one behind it. Shown once per visit. If the page's scripts are slow or never
- * arrive, the styles take it away after the same two seconds.
+ * arrive, the styles take it away.
  */
 export function OpeningLoader() {
   const root = useRef<HTMLDivElement>(null);
@@ -23,19 +25,27 @@ export function OpeningLoader() {
     if (!node || document.documentElement.dataset.opening !== "pending") return;
     // Counted from when the screen was first drawn, not from when this runs.
     const began = performance.getEntriesByName("first-paint")[0]?.startTime ?? performance.now();
+    const past = () => performance.now() - began;
+    if (past() > UNHELD) {
+      const gone = window.setTimeout(finishOpening, Math.max(0, UNHELD + 350 - past()));
+      return () => window.clearTimeout(gone);
+    }
+    // Go on from where the styles have filled it to.
+    const filled = past() / UNHELD;
+    node.style.setProperty("--full", filled.toFixed(2));
+    node.dataset.held = "true";
     const timers: number[] = [];
     const release = holdScroll();
-    let shown = 0;
-    let goal = 0;
+    let shown = Math.round(filled * 100);
+    let goal = shown;
+    let amountReady = 0;
     let leaving = false;
-    const past = () => performance.now() - began;
 
     const leave = () => {
       if (leaving) return;
       leaving = true;
       goal = 100;
       node.style.setProperty("--full", "1");
-      // On a slow phone the styles may have opened the page already.
       const left = Math.max(0, Math.min(800, LONGEST - past()));
       timers.push(window.setTimeout(() => (node.dataset.leaving = "true"), left / 3));
       timers.push(
@@ -51,10 +61,14 @@ export function OpeningLoader() {
       if (number.current) number.current.textContent = String(shown);
     }, 40);
     timers.push(window.setTimeout(leave, Math.max(0, LONGEST - 800 - past())));
+    // The 3D's code is not even here: too far off to wait for, and its photograph is ready behind this.
+    timers.push(window.setTimeout(() => amountReady < 0.2 && leave(), Math.max(0, SHORTEST - past())));
     const stop = onOpening((amount) => {
       if (leaving) return;
-      goal = Math.round(amount * 100);
-      node.style.setProperty("--full", amount.toFixed(2));
+      amountReady = amount;
+      const full = Math.max(amount, filled);
+      goal = Math.round(full * 100);
+      node.style.setProperty("--full", full.toFixed(2));
       if (amount >= 1) timers.push(window.setTimeout(leave, Math.max(0, SHORTEST - past())));
     });
     return () => {
@@ -69,7 +83,7 @@ export function OpeningLoader() {
     <div ref={root} role="status" className={css.loader}>
       <span className="sr-only">Loading</span>
       <p aria-hidden="true" className={css.number}>
-        <span ref={number}>0</span>
+        <span ref={number} />
         <small>%</small>
       </p>
       <svg viewBox="0 0 200 250" aria-hidden="true" className={css.fruit}>

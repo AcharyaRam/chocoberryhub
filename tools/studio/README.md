@@ -1,6 +1,6 @@
 # Picture studio
 
-Makes the realistic dessert and strawberry pictures for the look test. Every shape is built in code and lit
+Makes the realistic dessert and strawberry pictures for the site. Every shape is built in code and lit
 like a photograph on this computer's graphics card. Nothing is downloaded and nothing needs a licence.
 It is not part of the website and visitors never load it.
 
@@ -13,6 +13,8 @@ Needs Microsoft Edge, a good graphics card and ffmpeg. From this folder in Git B
 
 `chocolate` is milk, dark, white, double or triple. Fewer `samples` is quicker and grainier. Pictures land in
 `out`, and `pictures.sh` turns them into the small files the page uses.
+
+`share.mjs` is separate: it takes the ten pictures shown when a link is shared, see its first lines.
 
 - `cone.js` the cone, `fruit.js` cut strawberries, `berry.js` the whole strawberry, `drips.js` the chocolate edges
 - `pt.js` follows the light, `studio.js` sets the scene, `geo.js` shared shape tools, `logo.js` the sleeve print

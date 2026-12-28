@@ -1,12 +1,12 @@
 "use client";
 
 import { Arrow } from "@/components/brand/Doodles";
-import { NightBar } from "@/components/home/NightBar";
 import { ButtonLink } from "@/components/ui/Button";
 import { MeltEdge } from "@/components/ui/MeltEdge";
 import { directionsUrl, stall } from "@/data/stall";
 import { useNight } from "@/lib/useNight";
 import css from "./ending.module.css";
+import { NightBar } from "./NightBar";
 
 /** Whether the stall is open at this very minute, how much of the night is left, and where. */
 export function Tonight() {
