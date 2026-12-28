@@ -1,4 +1,4 @@
-import { buildLeaves, buildSeeds, buildSkin, buildStem } from "./shape";
+import { buildLeaves, buildSeeds, buildSkin, buildStem } from "@/components/opening/fruit/shape";
 
 /** Grows the strawberry away from the page, so scrolling never waits for it. */
 self.onmessage = ({ data: small }: MessageEvent<boolean>) => {

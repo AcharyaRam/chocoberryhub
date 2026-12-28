@@ -1,5 +1,5 @@
 /**
- * The owner's logo, traced from the printed Strawberry Chocolate menu
+ * PROTOTYPE. The owner's logo, traced from the printed Strawberry Chocolate menu
  * (docs/menus/strawberry-glass-and-plate.jpg). A stand-in until the original
  * file arrives: nothing was redrawn except the straight edges of HUB.
  */

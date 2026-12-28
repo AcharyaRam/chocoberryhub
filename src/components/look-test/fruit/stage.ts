@@ -26,8 +26,8 @@ import {
   WebGLRenderTarget,
   type Material,
 } from "three";
-import { lamps, room } from "./light";
-import type { Shape } from "./shape";
+import { lamps, room } from "@/components/opening/fruit/light";
+import type { Shape } from "@/components/opening/fruit/shape";
 
 /** How the strawberry hangs in the photograph. The live one starts here. */
 export const POSE = { tilt: 0.16, spin: 0.5, lean: -0.16 };

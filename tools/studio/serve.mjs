@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { readFile, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { stripTypeScriptTypes } from "node:module";
-const shared = join(import.meta.dirname, "../../src/components/look-test/fruit/");
+const shared = join(import.meta.dirname, "../../src/components/opening/fruit/");
 const here = import.meta.dirname;
 const types = { ".html": "text/html", ".js": "text/javascript", ".wgsl": "text/plain", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg" };
 export const start = (port) => new Promise((done) => {

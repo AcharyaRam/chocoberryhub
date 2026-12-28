@@ -1,5 +1,5 @@
 /**
- * The strawberry for the look test, as plain numbers. The same shape is drawn
+ * The strawberry, as plain numbers. The same shape is drawn
  * live on the page and photographed in the studio (tools/studio), so the still
  * picture and the moving one line up exactly.
  *
@@ -50,7 +50,7 @@ function dice(seed: number) {
 }
 
 /** The fruit without dimples: full shoulders, a soft taper and a slight lean. */
-function base(a: number, phi: number): V {
+export function base(a: number, phi: number): V {
   const c = Math.cos(a);
   const s = Math.sin(a);
   const width = 0.56 + 0.47 * step(-1.1, 0.5, c);
@@ -153,6 +153,36 @@ export function buildSkin(around: number, down: number): Shape {
     }
   }
   return { p, n, smooth, uv, t };
+}
+
+/**
+ * What the chocolate lies on: just clear of the skin, with the dimples nearly
+ * filled in, as a thick coat would. The shader gives it thickness and an edge.
+ */
+export function buildCoat(around: number, down: number): Shape {
+  const count = (around + 1) * (down + 1);
+  const p = new Float32Array(count * 3);
+  const n = new Float32Array(count * 3);
+  const t = new Uint32Array(around * down * 6);
+  let k = 0;
+  for (let row = 0; row <= down; row++) {
+    const a = 0.0001 + (Math.PI - 0.0002) * (row / down);
+    const near = seeds.filter((seed) => Math.abs(seed.a - a) < 0.4);
+    for (let col = 0; col <= around; col++) {
+      const phi = ((col % around) / around) * TAU;
+      const here = base(a, phi);
+      const out: V = row === 0 ? [0, 1, 0] : row === down ? [0, -1, 0] : outward(a, phi);
+      const h = 0.014 + 0.22 * relief(here, near);
+      const i = row * (around + 1) + col;
+      p.set([here[0] + out[0] * h, here[1] + out[1] * h, here[2] + out[2] * h], i * 3);
+      n.set(out, i * 3);
+      if (row === down || col === around) continue;
+      const j = i + around + 1;
+      t.set([i, i + 1, j, i + 1, j + 1, j], k);
+      k += 6;
+    }
+  }
+  return { p, n, t };
 }
 
 /** Every seed as one mesh, each resting in its dimple. */

@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Dessert } from "@/components/desserts/Dessert";
 import { chocolateNames, describe, findLine, priceOf } from "@/data/menu";
 import { Blot, Brush, Heart, Underline } from "./Doodles";
-import { Logo } from "./Logo";
+import { Logo } from "@/components/brand/Logo";
 import css from "./compare.module.css";
 import { cone, tops } from "./cone-pictures";
 import look from "./look.module.css";

@@ -1,0 +1,61 @@
+/* Pen marks, brush strokes and paint blots from the printed menus. */
+
+.pen {
+  position: absolute;
+  overflow: visible;
+  color: var(--color-berry);
+  pointer-events: none;
+}
+.pen path {
+  stroke-dasharray: 1;
+  animation: draw 0.7s calc(0.5s + var(--order) * 0.16s) cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+.pen path + path {
+  animation-delay: calc(0.62s + var(--order) * 0.16s);
+}
+.pen path + path + path {
+  animation-delay: calc(0.74s + var(--order) * 0.16s);
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+.brush,
+.blot {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.brush > svg,
+.blot > svg {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.brush {
+  padding: 0.38em 1.5em 0.42em 1.4em;
+  color: var(--color-cream);
+  font-family: var(--hand);
+  font-weight: 700;
+  line-height: 1.1;
+}
+.brush > svg {
+  color: var(--color-chocolate);
+}
+.blot {
+  padding: 0.16em 0.5em 0.1em;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--color-chocolate);
+}
+.blot > svg {
+  color: var(--color-pink);
+}

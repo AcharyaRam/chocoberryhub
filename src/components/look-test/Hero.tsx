@@ -2,11 +2,11 @@ import { ButtonLink } from "@/components/ui/Button";
 import { menu, startingPrice } from "@/data/menu";
 import { Arrow, Blot, Burst, Heart, LoopArrow, Underline } from "./Doodles";
 import { LiveBerry } from "./LiveBerry";
-import { Logo } from "./Logo";
+import { Logo } from "@/components/brand/Logo";
 import { OpenSign } from "./OpenSign";
 import css from "./look.module.css";
-import left from "./pictures/corner-left.webp";
-import right from "./pictures/corner-right.webp";
+import left from "@/components/opening/pictures/corner-left.webp";
+import right from "@/components/opening/pictures/corner-right.webp";
 
 export type HeadlineStyle = "one" | "two";
 

@@ -16,4 +16,4 @@ Needs Microsoft Edge, a good graphics card and ffmpeg. From this folder in Git B
 
 - `cone.js` the cone, `fruit.js` cut strawberries, `berry.js` the whole strawberry, `drips.js` the chocolate edges
 - `pt.js` follows the light, `studio.js` sets the scene, `geo.js` shared shape tools, `logo.js` the sleeve print
-- The strawberry's shape and the lamps are shared with the live one: `src/components/look-test/fruit`
+- The strawberry's shape and the lamps are shared with the live one: `src/components/opening/fruit`

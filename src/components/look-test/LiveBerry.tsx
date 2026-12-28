@@ -5,10 +5,10 @@ import { preload } from "react-dom";
 import { tooWeakFor3D } from "@/lib/weak";
 import type { Stage } from "./fruit/stage";
 import css from "./look.module.css";
-import still from "./pictures/berry.webp";
-import stillSmall from "./pictures/berry-small.webp";
-import wrap from "./pictures/wrap.webp";
-import wrapSmall from "./pictures/wrap-small.webp";
+import still from "@/components/opening/pictures/berry.webp";
+import stillSmall from "@/components/opening/pictures/berry-small.webp";
+import wrap from "@/components/opening/pictures/wrap.webp";
+import wrapSmall from "@/components/opening/pictures/wrap-small.webp";
 
 /** On phones, twice the screen's own size is as sharp as the eye can see. */
 const SIZES = "(max-aspect-ratio: 2/3) min(55vw, 25svh), min(47vw, 75svh)";
