@@ -65,7 +65,7 @@ function Prices({ line, size, chosen }: { line: ProductLine; size?: SizeId; chos
                   {size && `, ${size}`},{" "}
                 </span>
               </span>
-              <Price amount={amount} className="text-[1.35rem] sm:text-3xl" />
+              <Price amount={amount} className="text-[1.35rem] sm:text-3xl shallow:text-[1.35rem]" />
             </Link>
           </li>
         );
@@ -172,7 +172,7 @@ function Board({ chocolate, kind, arrived, still }: BoardProps) {
   const options = [undefined, ...chocolates];
   return (
     <>
-      <fieldset className="mt-7 -mb-1 flex flex-wrap gap-x-0 gap-y-1 sm:gap-1 px-[calc(clamp(1.25rem,3.2vw,4rem)-0.25rem)]">
+      <fieldset className="relative z-21 mt-7 -mb-1 flex flex-wrap gap-x-0 gap-y-1 sm:gap-1 px-[calc(clamp(1.25rem,3.2vw,4rem)-0.25rem)]">
         <legend className="sr-only">Show</legend>
         {kinds.map(({ id, label }) => (
           <label key={label} className={`${pill} max-sm:px-2.5 max-sm:text-base`}>
@@ -187,7 +187,7 @@ function Board({ chocolate, kind, arrived, still }: BoardProps) {
           </label>
         ))}
       </fieldset>
-      <fieldset className="sticky top-0 min-w-0 z-20 mt-6 border-y-2 border-chocolate bg-pink transition-[top] duration-500 ease-pour in-[body:has(header[data-away=false])]:top-19">
+      <fieldset className="sticky top-(--bar-room) z-20 mt-6 min-w-0 border-y-2 border-chocolate bg-pink before:absolute before:inset-x-0 before:bottom-full before:h-(--bar-room) before:bg-pink shallow:static shallow:before:hidden">
         <legend className="sr-only">Chocolate</legend>
         {/* relative, or the hidden inputs escape the scroller and widen the page. */}
         <div className="relative flex gap-1 overflow-x-auto overscroll-x-contain px-[calc(clamp(1.25rem,3.2vw,4rem)-0.25rem)] py-2 [scrollbar-width:none]">

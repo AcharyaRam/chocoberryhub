@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useCart } from "@/lib/cart";
@@ -10,26 +11,29 @@ import css from "./pills.module.css";
 
 /**
  * Cart and menu, always in reach, each on a ground of its own so they can be
- * read over anything. The logo joins them once the large one has gone by.
+ * read over anything. The logo joins them, on the home page only once the large
+ * one has gone by.
  */
 export function TopBar() {
   const ref = useRef<HTMLElement>(null);
   const count = countOf(useCart());
+  const path = usePathname();
+  const largeLogo = path === "/" || path === "/look-test/home";
 
   useEffect(() => {
     const bar = ref.current;
     if (!bar) return;
     const update = () => {
-      const past = String(window.scrollY > window.innerHeight * 0.7);
+      const past = String(!largeLogo || window.scrollY > window.innerHeight * 0.7);
       if (bar.dataset.past !== past) bar.dataset.past = past;
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
-  }, []);
+  }, [largeLogo]);
 
   return (
-    <header ref={ref} className={css.bar} data-ground="pink" data-past="false">
+    <header ref={ref} className={css.bar} data-ground="pink" data-past={!largeLogo}>
       <Link href="/" className={`${css.pill} ${css.home}`}>
         <Logo />
       </Link>

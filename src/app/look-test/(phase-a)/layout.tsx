@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Kalam } from "next/font/google";
 import { notFound } from "next/navigation";
 import { CartPanel } from "@/components/cart/CartPanel";
 import { MenuPanel } from "@/components/layout/MenuPanel";
@@ -7,8 +6,7 @@ import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import css from "@/components/look-test/look.module.css";
 import { ReviewBar } from "@/components/look-test/ReviewBar";
 import { TopBar } from "@/components/look-test/TopBar";
-
-const kalam = Kalam({ weight: "700", subsets: ["latin"], variable: "--font-hand" });
+import { kalam } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: { absolute: "Look test | ChocoBerry Hub" },

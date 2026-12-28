@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import { Counter } from "@/components/home/Counter";
 import { Makers } from "@/components/home/Makers";
-import { Statement } from "@/components/home/Statement";
-import { Story } from "@/components/home/Story";
+import { MakeYours } from "@/components/home/MakeYours";
 import { Visit } from "@/components/home/Visit";
 import { Listing } from "@/components/layout/Listing";
-import { Loader } from "@/components/layout/Loader";
-import { INTRO_SCRIPT } from "@/lib/intro";
+import { OpeningLoader } from "@/components/layout/OpeningLoader";
+import { OPENING_SCRIPT } from "@/components/opening/intro";
+import { Opening } from "@/components/opening/Opening";
+import { DessertGrid } from "@/components/range/DessertGrid";
+import { PureLine } from "@/components/range/PureLine";
 import { stallListing } from "@/lib/listing";
 import { sharing } from "@/lib/sharing";
 
@@ -21,16 +22,21 @@ export const metadata: Metadata = {
   ),
 };
 
+/**
+ * New as far as the eight desserts. The sections after them are waiting for the
+ * owner's decision on Phase D, which is at /look-test/home.
+ */
 export default function Home() {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
-      <Loader />
+      <script dangerouslySetInnerHTML={{ __html: OPENING_SCRIPT }} />
+      <OpeningLoader />
       <Listing data={stallListing()} />
       <main>
-        <Story />
-        <Statement />
-        <Counter />
+        <Opening />
+        <PureLine />
+        <DessertGrid />
+        <MakeYours />
         <Makers />
         <Visit />
       </main>

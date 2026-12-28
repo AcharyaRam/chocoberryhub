@@ -77,10 +77,12 @@ const prototypesIn = (folder: string, skip?: string) => {
 
 test("the website cannot be launched with prototype pictures or the traced logo", () => {
   // The search must work, or it would protect nothing.
-  const preview = prototypesIn("src/app/look-test/home").map((file) => file.replaceAll("\\", "/"));
-  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts", "look-test/cone-pictures.ts"]) {
-    assert.ok(preview.some((file) => file.endsWith(name)), `${name} is not marked, or not found`);
+  const found = (folder: string) => prototypesIn(folder).map((file) => file.replaceAll("\\", "/"));
+  const site = found("src/app/(site)");
+  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts"]) {
+    assert.ok(site.some((file) => file.endsWith(name)), `${name} is not marked, or not found`);
   }
+  assert.ok(found("src/app/look-test/home").some((file) => file.endsWith("look-test/cone-pictures.ts")));
   if (!launched) return;
   assert.deepEqual(prototypesIn("src/app", "look-test"), [], "Replace these with the owner's own before launching");
 });

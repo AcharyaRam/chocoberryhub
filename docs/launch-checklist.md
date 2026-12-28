@@ -14,8 +14,8 @@ Nothing here has been done yet. Publishing is a separate decision for the owner.
 | FSSAI number | 14 digits, from the certificate. It appears in the footer | Strongly advised |
 | Eggless or not, and allergens | Customers will ask. The site says nothing until you confirm | Strongly advised |
 | Nights you close | The open sign assumes you open every night | Yes |
-| Logo file | The name is plain text, and the browser tab shows our strawberry drawing | Can follow later |
-| Photos of the desserts | The drawings stand in for them | Can follow later |
+| Logo file | The one shown is traced from a printed menu. A test stops the launch until it is replaced | Yes |
+| Photos of the desserts | The tiles use placeholders cut from the menus, and the glass is computer-made. The same test stops the launch | Yes |
 
 ## On launch day
 

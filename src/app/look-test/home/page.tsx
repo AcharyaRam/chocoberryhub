@@ -7,7 +7,7 @@ import { Opening } from "@/components/opening/Opening";
 import { DessertGrid } from "@/components/range/DessertGrid";
 import { PureLine } from "@/components/range/PureLine";
 
-/** The redesigned home page, complete. The current one is untouched until the owner approves the swap. */
+/** Everything after DessertGrid is Phase D. Once approved it moves to the home page and this goes. */
 export default function PreviewHome() {
   return (
     <>

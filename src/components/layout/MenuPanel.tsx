@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { Logo } from "@/components/brand/Logo";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import { Price } from "@/components/ui/Price";
@@ -34,7 +35,7 @@ export function MenuPanel() {
     >
       <div className="gutter relative flex min-h-full flex-col pb-8">
         <div className="flex h-19 shrink-0 items-center justify-between">
-          <p className="text-xl leading-none font-extrabold">ChocoBerry Hub</p>
+          <Logo look="sleeve" className="h-11 w-auto" />
           <Button className="min-h-12! px-6!" onClick={close}>
             Close
           </Button>
