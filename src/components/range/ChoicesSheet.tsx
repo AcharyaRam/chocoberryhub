@@ -1,12 +1,12 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef } from "react";
-import type { ProductLine } from "@/data/menu";
 import { holdScroll } from "@/lib/scroll";
+import type { StoreProduct } from "@/lib/store-types";
 import { QuickAdd } from "./QuickAdd";
 import css from "./range.module.css";
 
-type Props = { line: ProductLine; closing: boolean; onClose: () => void; onClosed: () => void };
+type Props = { line: StoreProduct; closing: boolean; onClose: () => void; onClosed: () => void };
 
 /** Every chocolate of one dessert, up from the bottom of the screen. */
 export function ChoicesSheet({ line, closing, onClose, onClosed }: Props) {

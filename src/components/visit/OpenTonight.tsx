@@ -1,11 +1,12 @@
 "use client";
 
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { ButtonLink } from "@/components/ui/Button";
-import { directionsUrl, stall } from "@/data/stall";
 import { useNight } from "@/lib/useNight";
 
 /** Ends a page with the one thing to know next: are they open. */
 export function OpenTonight() {
+  const { settings } = useStoreData();
   const { headline, detail } = useNight();
   return (
     <section data-ground="chocolate" className="relative bg-chocolate pt-24 pb-24 text-cream sm:pt-32 sm:pb-32">
@@ -15,10 +16,10 @@ export function OpenTonight() {
             {headline}
           </h2>
           <p className="mt-4 text-pretty text-xl leading-snug font-medium sm:text-3xl sm:leading-snug">
-            {detail} <span className="block">{stall.address}</span>
+            {detail} <span className="block">{settings.address}</span>
           </p>
         </div>
-        <ButtonLink href={directionsUrl} target="_blank" rel="noopener">
+        <ButtonLink href={settings.mapsUrl} target="_blank" rel="noopener">
           Get directions
         </ButtonLink>
       </div>

@@ -1,10 +1,8 @@
-import type { Chocolate, SizeId } from "@/data/menu";
-
 /** A dessert's page, with the choice already made. */
-export function dessertHref(slug: string, chocolate?: Chocolate, size?: SizeId) {
+export function dessertHref(slug: string, chocolate?: string, size?: string) {
   const query = new URLSearchParams();
   if (chocolate) query.set("chocolate", chocolate);
-  if (size === "large") query.set("size", size);
+  if (size && size !== "regular") query.set("size", size);
   return `/desserts/${slug}${query.size ? `?${query}` : ""}`;
 }
 

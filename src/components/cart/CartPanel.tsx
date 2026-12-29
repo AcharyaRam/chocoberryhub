@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
 import { Blot, Heart } from "@/components/brand/Doodles";
+import { useOrderCatalog, useStoreData } from "@/components/layout/StoreProvider";
 import strawberry from "@/components/opening/pictures/berry-small.webp";
-import { placeholder } from "@/components/range/pictures";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import { Price } from "@/components/ui/Price";
-import { orders } from "@/data/stall";
 import { emptyCart, markAsked, useAsked, useCart } from "@/lib/cart";
 import { keyOf, MOST, orderMessage, totalOfCart } from "@/lib/order";
 import { registerPanel } from "@/lib/panels";
@@ -25,7 +24,9 @@ import { SendOrder } from "./SendOrder";
 export function CartPanel() {
   const panelRef = useRef<Panel>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const items = useCart();
+  const catalog = useOrderCatalog();
+  const { settings } = useStoreData();
+  const items = useCart(catalog);
   const { night } = useNight();
   const asked = useAsked();
 
@@ -34,9 +35,9 @@ export function CartPanel() {
   const forget = useCallback(() => markAsked(""), []);
   useEffect(() => registerPanel("cart", () => panelRef.current?.open()), []);
 
-  const total = totalOfCart(items);
+  const total = totalOfCart(items, catalog);
   /** WhatsApp was opened with exactly this order. */
-  const waiting = asked !== "" && asked === orderMessage(items);
+  const waiting = asked !== "" && asked === orderMessage(items, catalog);
 
   return (
     <PouringPanel
@@ -84,7 +85,6 @@ export function CartPanel() {
                 <CartRow key={keyOf(item)} item={item} onLeave={close} onRemove={toHeading} />
               ))}
             </ul>
-            {placeholder && <p className="mt-3 text-base">Placeholder pictures, until our photographs arrive.</p>}
             {items.some(({ quantity }) => quantity >= MOST) && (
               <p className="mt-4 text-lg leading-snug">
                 {MOST} of one dessert is the most here. For more,{" "}
@@ -95,11 +95,11 @@ export function CartPanel() {
               </p>
             )}
             <p data-rise className="mt-6 mb-8 text-lg leading-snug">
-              Pick up from the stall. Your order is confirmed once {orders.name} replies in
+              Pick up from the stall. Your order is confirmed once {settings.ordersContactName} replies in
               WhatsApp, where you also agree how to pay.
               {night && !night.open && (
                 <strong className="mt-3 block font-extrabold">
-                  We’re closed right now. Send your order and we’ll reply after 10 PM.
+                  {settings.closedNote || "We’re closed right now. Send your order and we’ll reply when we open."}
                 </strong>
               )}
             </p>

@@ -13,12 +13,20 @@ export type Night =
   | { open: false; wait: number };
 
 /** `minute` is whole minutes since 1970, as in `Date.now() / 60000`. */
-export function nightAt(minute: number): Night {
+export function nightAt(minute: number, openMinutes = OPENS, closeMinutes = 3 * 60): Night {
   const clock = (((minute + INDIA) % DAY) + DAY) % DAY;
-  const elapsed = (clock - OPENS + DAY) % DAY;
-  return elapsed < NIGHT
-    ? { open: true, elapsed, left: NIGHT - elapsed }
+  const span = (closeMinutes - openMinutes + DAY) % DAY || DAY;
+  const elapsed = (clock - openMinutes + DAY) % DAY;
+  return elapsed < span
+    ? { open: true, elapsed, left: span - elapsed }
     : { open: false, wait: DAY - elapsed };
+}
+
+export function formatClockLabel(hour: number, minute: number): string {
+  const h = ((hour % 24) + 24) % 24;
+  const suffix = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return minute > 0 ? `${h12}:${String(minute).padStart(2, "0")} ${suffix}` : `${h12} ${suffix}`;
 }
 
 /** "2 h 14 min", leaving out the part that is zero. */

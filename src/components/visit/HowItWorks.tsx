@@ -1,15 +1,18 @@
-import { ButtonLink } from "@/components/ui/Button";
-import { orders, stall } from "@/data/stall";
-import css from "./visit.module.css";
+"use client";
 
-const steps = [
-  { name: "Choose", what: "Pick your desserts and your chocolate." },
-  { name: "Send", what: `WhatsApp opens with your order written. Press send, and ${orders.name} replies.` },
-  { name: "Pick up", what: `Collect it from the stall. ${stall.hours}.` },
-];
+import { useStoreData } from "@/components/layout/StoreProvider";
+import { ButtonLink } from "@/components/ui/Button";
+import css from "./visit.module.css";
 
 /** Ordering, in three words. */
 export function HowItWorks() {
+  const { settings } = useStoreData();
+  const steps = [
+    { name: "Choose", what: "Pick your desserts and your chocolate." },
+    { name: "Send", what: `WhatsApp opens with your order written. Press send, and ${settings.ordersContactName} replies.` },
+    { name: "Pick up", what: `Collect it from the stall. ${settings.hoursLabel}.` },
+  ];
+
   return (
     <section data-ground="chocolate" className={css.how}>
       <h2>How it works</h2>

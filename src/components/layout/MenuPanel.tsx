@@ -6,17 +6,19 @@ import { useEffect, useRef } from "react";
 import { Underline } from "@/components/brand/Doodles";
 import { EmblemMarks, EmblemShape } from "@/components/brand/Emblem";
 import { Call, Instagram } from "@/components/brand/Icons";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import { places } from "@/data/places";
-import { callUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
 import { openCart, registerPanel } from "@/lib/panels";
 import { toTop } from "@/lib/scroll";
+import { buildCallUrl, spokenPhoneNumber } from "@/lib/store-types";
 import css from "./menu-panel.module.css";
 import { CartPill, HomePill, MenuPill } from "./Pills";
 import pills from "./pills.module.css";
 
 /** The site's menu. One sheet of chocolate covers the whole screen, then the names rise one after another. */
 export function MenuPanel() {
+  const { settings } = useStoreData();
   const panelRef = useRef<Panel>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const path = usePathname();
@@ -84,20 +86,20 @@ export function MenuPanel() {
           </ul>
         </nav>
         <div data-rise className={css.contact}>
-          <p>{stall.hours}</p>
+          <p>{settings.hoursLabel}</p>
           <ul>
-            {stall.makers.map(({ name, phone }) => (
-              <li key={phone}>
-                <a href={callUrl(phone)}>
+            {settings.makers.map(({ name, phone }) => (
+              <li key={`${name}-${phone}`}>
+                <a href={buildCallUrl(phone)}>
                   <Call className={css.icon} />
                   <span>
-                    {name} <span className={css.whole}>{spokenPhone(phone)}</span>
+                    {name} <span className={css.whole}>{spokenPhoneNumber(phone)}</span>
                   </span>
                 </a>
               </li>
             ))}
             <li>
-              <a href={instagramUrl} target="_blank" rel="noopener">
+              <a href={settings.instagramUrl} target="_blank" rel="noopener">
                 <Instagram className={css.icon} />
                 Instagram
               </a>

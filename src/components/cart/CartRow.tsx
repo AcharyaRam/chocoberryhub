@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { pictureOf } from "@/components/product/pictures";
+import { useOrderCatalog, useStoreData } from "@/components/layout/StoreProvider";
 import { Poured } from "@/components/product/Poured";
 import { Price } from "@/components/ui/Price";
 import { dessertHref } from "@/lib/address";
 import { changeQuantity } from "@/lib/cart";
 import { detailsOf, keyOf, MOST, type CartItem } from "@/lib/order";
+import { resolveProductVariantPicture } from "@/lib/static-images";
 
 const round =
   "dip inline-grid size-12 shrink-0 cursor-pointer place-items-center rounded-full text-(--btn-line) shadow-[inset_0_0_0_2px_var(--btn-line)] disabled:cursor-default disabled:opacity-40";
@@ -17,9 +18,12 @@ type Props = {
 };
 
 export function CartRow({ item, onLeave, onRemove }: Props) {
-  const { name, chocolate, size, extras, total } = detailsOf(item);
+  const catalog = useOrderCatalog();
+  const { products } = useStoreData();
+  const { name, chocolate, size, extras, total } = detailsOf(item, catalog);
   const key = keyOf(item);
-  const { image } = pictureOf(item.slug, item.chocolate);
+  const product = products.find((p) => p.slug === item.slug);
+  const image = product ? resolveProductVariantPicture(product, item.chocolate).image : { width: 800, height: 800 };
   const choices = [chocolate, size, ...extras].filter(Boolean).join(", ");
   return (
     <li data-rise className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-end gap-x-3.5 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:gap-x-4 border-b-2 border-chocolate pt-6">

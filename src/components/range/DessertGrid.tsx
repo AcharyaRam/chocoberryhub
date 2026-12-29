@@ -3,16 +3,17 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Arrow, Heart } from "@/components/brand/Doodles";
-import { ButtonLink } from "@/components/ui/Button";
-import { chocolateNames, menu, startingPrice, type ProductLine } from "@/data/menu";
-import { dessertHref } from "@/lib/address";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { onOpening } from "@/components/opening/intro";
 import berry from "@/components/opening/pictures/berry-small.webp";
+import { ButtonLink } from "@/components/ui/Button";
+import { dessertHref } from "@/lib/address";
+import { resolveProductCardImage } from "@/lib/static-images";
+import { startingPriceOfProduct, variantDisplayName, type StoreProduct } from "@/lib/store-types";
 import { arrive } from "./arrive";
 import { ChoicesSheet } from "./ChoicesSheet";
-import { pictures, placeholder } from "./pictures";
 import { QuickAdd } from "./QuickAdd";
 import css from "./range.module.css";
 import { warmSections } from "./warm";
@@ -23,16 +24,14 @@ const ROOMY = "(min-width: 1060px) and (min-height: 680px)";
 /**
  * The dessert of the opening goes under the chocolate in the middle of the page, so
  * it comes out in the middle box of the first row. Where there is one box to a
- * row it is the first (see range.module.css). The rest keep the order of the menu.
+ * row it is the first (see range.module.css). The rest keep the configured order.
  */
 const LANDS = "strawberry-in-glass";
-const tiles = menu.filter(({ slug }) => slug !== LANDS);
-tiles.splice(1, 0, ...menu.filter(({ slug }) => slug === LANDS));
 
 type Open = { slug: string; how: "tile" | "sheet"; closing?: boolean };
 
 type TileProps = {
-  line: ProductLine;
+  line: StoreProduct;
   open: Open | null;
   onOpen: () => void;
   onClose: () => void;
@@ -41,10 +40,14 @@ type TileProps = {
 
 function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
   const titleId = useId();
+  const { chocolates } = useStoreData();
   const plus = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const { image, shown } = pictures[line.slug];
-  const { from, varies } = startingPrice(line);
+  const image = resolveProductCardImage(line);
+  const firstVariant = line.variants.find((v) => v.isEnabled) ?? line.variants[0];
+  const shownName =
+    line.kind !== "fruit" && firstVariant ? variantDisplayName(firstVariant, chocolates).toLowerCase() : "";
+  const { from, varies } = startingPriceOfProduct(line);
   const inTile = open?.how === "tile";
 
   // To the first chocolate, and back to the plus afterwards, unless the visitor
@@ -69,12 +72,9 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
             src={image.src}
             width={image.width}
             height={image.height}
-            alt={`${line.name}${shown ? ` in ${chocolateNames[shown].toLowerCase()}` : ""}`}
+            alt={`${line.name}${shownName ? ` in ${shownName}` : ""}`}
           />
           {line.slug === LANDS && <canvas aria-hidden="true" />}
-          {placeholder && (
-            <p className={css.tape}>Placeholder</p>
-          )}
         </div>
         <div className={css.foot}>
           <h3>
@@ -124,10 +124,23 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
   );
 }
 
-/** All eight desserts, in equal boxes on the chocolate. */
+/** Featured available desserts, in equal boxes on the chocolate. */
 export function DessertGrid() {
+  const { products, content } = useStoreData();
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<Open | null>(null);
+
+  const tiles = useMemo(() => {
+    const featured = products.filter((p) => p.isAvailable && p.isFeatured);
+    const list = featured.length > 0 ? featured : products.filter((p) => p.isAvailable);
+    const glassIndex = list.findIndex((p) => p.slug === LANDS);
+    if (glassIndex >= 0 && list.length >= 2) {
+      const tiles = list.filter(({ slug }) => slug !== LANDS);
+      tiles.splice(1, 0, list[glassIndex]);
+      return tiles;
+    }
+    return list;
+  }, [products]);
 
   const close = useCallback(() => setOpen((now) => now && { ...now, closing: true }), []);
   const closed = useCallback(() => setOpen((now) => (now?.closing ? null : now)), []);
@@ -149,7 +162,7 @@ export function DessertGrid() {
     if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
     return arrive(section);
-  }, []);
+  }, [tiles.length]);
 
   // Once the opening is ready, get these sections ready too.
   useEffect(() => {
@@ -171,15 +184,18 @@ export function DessertGrid() {
     };
   }, []);
 
-  const sheet = open?.how === "sheet" ? menu.find((line) => line.slug === open.slug) : undefined;
+  const sheet = open?.how === "sheet" ? tiles.find((line) => line.slug === open.slug) : undefined;
+  const headingParts = (content.dessertsHeading || "Our eight desserts.").trim().split(/\s+/);
+  const lastWord = headingParts.length > 1 ? headingParts.pop() : "";
+  const leadingWords = headingParts.join(" ");
 
   return (
     <section ref={root} id="desserts" data-ground="chocolate" className={css.desserts}>
       <h2 className={css.head}>
-        <span>Our eight</span>{" "}
+        <span>{leadingWords || "Our eight"}</span>{" "}
         {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}
         <img src={berry.src} width={berry.width} height={berry.height} alt="" loading="lazy" decoding="async" />
-        <span>desserts.</span>
+        <span>{lastWord || "desserts."}</span>
       </h2>
       <ul className={css.grid}>
         {tiles.map((line) => (
@@ -209,17 +225,12 @@ export function DessertGrid() {
           </Link>
         </li>
       </ul>
-      {placeholder && (
-        <p className={css.honest}>
-          These pictures are placeholders, not photographs. Photographs of the real desserts will replace them.
-        </p>
-      )}
       <p className={css.on}>
         <ButtonLink href="/desserts">See every price</ButtonLink>
       </p>
       <p className={css.every}>
         <Heart className={css.everyHeart} order={1} />
-        <span>Because every bite is</span> <span>a little piece of happiness.</span>
+        <span>{content.dessertsTagline || "Because every bite is a little piece of happiness."}</span>
       </p>
       {sheet && <ChoicesSheet key={sheet.slug} line={sheet} closing={open?.closing ?? false} onClose={close} onClosed={closed} />}
     </section>

@@ -47,8 +47,8 @@ test("a picture of another chocolate always says so", () => {
   const missing = menu.flatMap(({ slug, variants }) => variants.filter(({ chocolate }) => own[slug] && !own[slug].includes(chocolate)).map(({ chocolate }) => `${slug} ${chocolate}`));
   assert.deepEqual(missing, ["brownie-bowl", "brownie-waffle-cone", "brownie-waffle-bowl"].flatMap((slug) => [`${slug} double`, `${slug} triple`]));
   assert.ok(!own["fruit-dish-platter"], "the platter has one picture for all five, and does not claim a chocolate");
-  assert.match(read("product/Product.tsx"), /picture\.chocolate !== chocolate \? `\$\{chocolateNames\[picture\.chocolate\]\} shown`/);
-  assert.match(read("menu/MenuBoard.tsx"), /shown !== chocolate \? `\$\{chocolateNames\[shown\]\} shown`/);
+  assert.match(read("product/Product.tsx"), /picture\.shownOptionKey !== variant\?\.optionKey && shownOption &&[\s\S]*`\$\{shownOption\.name\} shown`/);
+  assert.match(read("menu/MenuBoard.tsx"), /shownOptionKey !== activeOption && shownOption &&[\s\S]*`\$\{shownOption\.name\} shown`/);
   for (const [, file] of code.matchAll(/"\.\/pictures\/([a-z-]+\.webp)"/g)) assert.ok(existsSync(`src/components/product/pictures/${file}`), file);
 });
 
@@ -60,5 +60,5 @@ test("the menu, dessert pages and cart hold no prices of their own", () => {
 
 test("going from a chocolate a dessert does not come in never breaks the menu", () => {
   // Milk to Double on the menu: Strawberry in Plate has no milk to pour over.
-  assert.match(read("product/Poured.tsx"), /before && line\.variants\.some\(\(item\) => item\.chocolate === before\) \? pictureOf/);
+  assert.match(read("product/Poured.tsx"), /before && product\.variants\.some\(\(item\) => item\.isEnabled && item\.optionKey === before\)/);
 });

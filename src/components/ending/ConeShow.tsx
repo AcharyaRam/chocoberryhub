@@ -1,34 +1,44 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AddToCart } from "@/components/cart/AddToCart";
-import { ButtonLink } from "@/components/ui/Button";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow } from "@/components/brand/Doodles";
+import { AddToCart } from "@/components/cart/AddToCart";
+import { useStoreData } from "@/components/layout/StoreProvider";
+import { ButtonLink } from "@/components/ui/Button";
 import { Coat } from "@/components/ui/Coat";
-import { chocolateNames, describe, findLine, nameOf, priceOf, type Chocolate } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
+import {
+  describeStoreVariant,
+  priceOfStoreVariant,
+  variantDisplayName,
+  variantShortName,
+} from "@/lib/store-types";
 import { cone, tops, type Pair } from "./cone-pictures";
 import css from "./cone.module.css";
 import band from "./pictures/band.webp";
 
-const line = findLine("strawberry-cone");
 const SIZES = "(max-aspect-ratio: 2/3) min(35vw, 90svh), min(24vw, 38svh)";
 const srcSet = ({ large, small }: Pair) => `${small.src} ${small.width}w, ${large.src} ${large.width}w`;
-const short = (chocolate: Chocolate) => chocolateNames[chocolate].replace(" Chocolate", "");
 
-/** One dessert, photographed in the studio. Changing chocolate pours it on. `note` goes under the description. */
+/** One dessert, interactive cone preview. Changing chocolate pours it on. */
 export function ConeShow({ note }: { note?: ReactNode }) {
-  const [chocolate, setChocolate] = useState<Chocolate>("milk");
-  /** What is under the chocolate now running down. */
-  const [under, setUnder] = useState<Chocolate>("milk");
+  const { products, chocolates } = useStoreData();
+  const product = products.find((p) => p.slug === "strawberry-cone");
+  const variants = (product?.variants ?? []).filter((v) => v.isEnabled);
+  const firstKey = variants[0]?.optionKey ?? "milk";
+
+  const [selected, setSelected] = useState<string>(firstKey);
+  const [under, setUnder] = useState<string>(firstKey);
   const [near, setNear] = useState(false);
   const section = useRef<HTMLElement>(null);
-  const variant = line.variants.find((item) => item.chocolate === chocolate) ?? line.variants[0];
+
+  const activeKey = variants.some((v) => v.optionKey === selected) ? selected : firstKey;
+  const variant = variants.find((item) => item.optionKey === activeKey) ?? variants[0];
+  const underKey = variants.some((v) => v.optionKey === under) ? under : firstKey;
 
   useEffect(() => {
     const node = section.current;
     if (!node) return;
-    // The other four pictures arrive just before they could be wanted.
     const soon = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
@@ -58,14 +68,20 @@ export function ConeShow({ note }: { note?: ReactNode }) {
     };
   }, []);
 
-  const pour = (next: Chocolate) => {
-    if (next === chocolate) return;
-    setUnder(chocolate);
-    setChocolate(next);
+  if (!product || !variant) return null;
+
+  const pour = (next: string) => {
+    if (next === activeKey) return;
+    setUnder(activeKey);
+    setSelected(next);
   };
 
+  const activeTop = tops[activeKey as keyof typeof tops] ?? tops.milk;
+  const displayName = variantDisplayName(variant, chocolates);
+  const price = priceOfStoreVariant(variant, product.sizes[0]?.id, product.sizes);
+
   return (
-    <section ref={section} className={css.cone} data-ground="cream" data-chocolate={chocolate}>
+    <section ref={section} className={css.cone} data-ground="cream" data-chocolate={activeKey}>
       <picture className={css.band}>
         {/* Lazy before src here and below: a copied picture would otherwise be fetched at once. */}
         <img loading="lazy" src={band.src} width={band.width} height={band.height} alt="" />
@@ -77,12 +93,12 @@ export function ConeShow({ note }: { note?: ReactNode }) {
             <span>Strawberry </span>
             <span>Cone</span>
           </h2>
-          <p className={css.about}>{describe(line, variant)}</p>
+          <p className={css.about}>{describeStoreVariant(product, variant, chocolates)}</p>
           {note}
         </div>
 
         <div className={css.stand}>
-          <div className={css.lean} data-dessert={line.slug}>
+          <div className={css.lean} data-dessert={product.slug}>
             <picture>
               <img
                 loading="lazy"
@@ -91,20 +107,21 @@ export function ConeShow({ note }: { note?: ReactNode }) {
                 sizes={SIZES}
                 width={cone.large.width}
                 height={cone.large.height}
-                alt={`Strawberry Cone with ${nameOf(variant).toLowerCase()}, in a ChocoBerry Hub sleeve`}
+                alt={`${product.name} with ${displayName.toLowerCase()}, in a ChocoBerry Hub sleeve`}
               />
             </picture>
             {(["under", "over"] as const).map((layer) => {
-              const shown = layer === "under" ? under : chocolate;
-              if (shown === "milk" && under === "milk" && chocolate === "milk") return null;
+              const shown = layer === "under" ? underKey : activeKey;
+              if (shown === "milk" && underKey === "milk" && activeKey === "milk") return null;
+              const topPair = tops[shown as keyof typeof tops] ?? activeTop;
               return (
-                <picture key={layer === "over" ? `over-${chocolate}` : "under"} className={css.top} data-layer={layer}>
+                <picture key={layer === "over" ? `over-${activeKey}` : "under"} className={css.top} data-layer={layer}>
                   <img
-                    src={tops[shown].large.src}
-                    srcSet={srcSet(tops[shown])}
+                    src={topPair.large.src}
+                    srcSet={srcSet(topPair)}
                     sizes={SIZES}
-                    width={tops[shown].large.width}
-                    height={tops[shown].large.height}
+                    width={topPair.large.width}
+                    height={topPair.large.height}
                     alt=""
                   />
                 </picture>
@@ -116,8 +133,8 @@ export function ConeShow({ note }: { note?: ReactNode }) {
             <LoopArrow className={`${css.noteFruitArrow} ${css.wideOnly}`} order={1} />
             <Arrow className={`${css.noteFruitArrow} ${css.phoneOnly}`} order={1} />
           </p>
-          <p className={`${css.hand} ${css.notePour}`} key={chocolate}>
-            {nameOf(variant).toLowerCase()}
+          <p className={`${css.hand} ${css.notePour}`} key={activeKey}>
+            {displayName.toLowerCase()}
             <Arrow className={css.notePourArrow} order={2} />
           </p>
           <p className={`${css.hand} ${css.noteWaffle}`}>
@@ -126,8 +143,8 @@ export function ConeShow({ note }: { note?: ReactNode }) {
           </p>
           <p className={css.price}>
             <Burst className={css.priceBurst} order={2} />
-            <span key={priceOf(variant)} className={css.pop}>
-              <Blot>₹{priceOf(variant)}</Blot>
+            <span key={price} className={css.pop}>
+              <Blot>₹{price}</Blot>
             </span>
             <Heart className={css.priceHeart} order={4} />
           </p>
@@ -136,28 +153,44 @@ export function ConeShow({ note }: { note?: ReactNode }) {
         <div className={css.order}>
           <fieldset className={css.pick}>
             <legend>Pick your chocolate</legend>
-            {line.variants.map((item) => (
-              <label key={item.chocolate}>
-                <input
-                  type="radio"
-                  name="cone-chocolate"
-                  value={item.chocolate}
-                  checked={chocolate === item.chocolate}
-                  onChange={() => pour(item.chocolate)}
-                />
-                <span aria-hidden="true" className={css.dot}>
-                  <span className={css.ring} />
-                  <span className={css.gap} />
-                  <Coat of={item.chocolate} className={css.coat} />
-                </span>
-                <span>{short(item.chocolate)}</span>
-                <span className={css.each}>₹{priceOf(item)}</span>
-              </label>
-            ))}
+            {variants.map((item) => {
+              const option = chocolates.find((c) => c.id === item.chocolateId || c.id === item.optionKey);
+              return (
+                <label key={item.optionKey}>
+                  <input
+                    type="radio"
+                    name="cone-chocolate"
+                    value={item.optionKey}
+                    checked={activeKey === item.optionKey}
+                    onChange={() => pour(item.optionKey)}
+                  />
+                  <span aria-hidden="true" className={css.dot}>
+                    <span className={css.ring} />
+                    <span className={css.gap} />
+                    <Coat
+                      of={item.optionKey}
+                      option={option}
+                      colorPrimary={item.colorPrimary}
+                      colorSecondary={item.colorSecondary}
+                      className={css.coat}
+                    />
+                  </span>
+                  <span>{variantShortName(item, chocolates)}</span>
+                  <span className={css.each}>₹{priceOfStoreVariant(item, product.sizes[0]?.id, product.sizes)}</span>
+                </label>
+              );
+            })}
           </fieldset>
           <div className={css.buttons}>
-            <AddToCart choice={{ slug: line.slug, chocolate, extras: [] }} />
-            <ButtonLink kind="quiet" href={dessertHref(line.slug, chocolate)}>
+            <AddToCart
+              choice={{
+                slug: product.slug,
+                chocolate: activeKey,
+                size: product.sizes[0]?.id,
+                extras: [],
+              }}
+            />
+            <ButtonLink kind="quiet" href={dessertHref(product.slug, activeKey)}>
               Choose extras
             </ButtonLink>
           </div>
@@ -166,9 +199,9 @@ export function ConeShow({ note }: { note?: ReactNode }) {
       {/* Fetched early, so a change of chocolate never waits. */}
       {near && (
         <div hidden>
-          {line.variants.map(({ chocolate: each }) => (
+          {Object.entries(tops).map(([each, pair]) => (
             <picture key={each}>
-              <img src={tops[each].large.src} srcSet={srcSet(tops[each])} sizes={SIZES} alt="" />
+              <img src={pair.large.src} srcSet={srcSet(pair)} sizes={SIZES} alt="" />
             </picture>
           ))}
         </div>

@@ -1,14 +1,18 @@
+"use client";
+
 import Link from "next/link";
 import { Call, Clock, Instagram, Place } from "@/components/brand/Icons";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { places } from "@/data/places";
-import { callUrl, directionsUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
+import { buildCallUrl, spokenPhoneNumber } from "@/lib/store-types";
 import { DippedName } from "./DippedName";
 import css from "./ending.module.css";
 import { Shore } from "./Shore";
 
 /** The end of the page: the curve with the game, three short columns, and the name taking its own dip. */
 export function Ending() {
-  const [building, ...area] = stall.address.split(", ");
+  const { settings } = useStoreData();
+  const [building, ...area] = settings.address.split(", ");
   return (
     <footer data-ground="pink" className={css.ending}>
       <Shore />
@@ -27,7 +31,7 @@ export function Ending() {
           <h2 className={css.head}>Follow</h2>
           <ul>
             <li>
-              <a href={instagramUrl} target="_blank" rel="noopener">
+              <a href={settings.instagramUrl} target="_blank" rel="noopener">
                 <Instagram className={css.icon} />
                 Instagram
               </a>
@@ -37,30 +41,40 @@ export function Ending() {
         <div className={css.column}>
           <h2 className={css.head}>Contact</h2>
           <ul>
-            {stall.makers.map(({ name, phone }) => (
-              <li key={phone}>
-                <a href={callUrl(phone)}>
+            {settings.makers.map(({ name, phone }) => (
+              <li key={`${name}-${phone}`}>
+                <a href={buildCallUrl(phone)}>
                   <Call className={css.icon} />
                   <span>
-                    {name} <span className={css.whole}>{spokenPhone(phone)}</span>
+                    {name} <span className={css.whole}>{spokenPhoneNumber(phone)}</span>
                   </span>
                 </a>
               </li>
             ))}
             <li>
-              <a href={directionsUrl} target="_blank" rel="noopener">
+              <a href={settings.mapsUrl} target="_blank" rel="noopener">
                 <Place className={css.icon} />
                 <span>
-                  {building}, <span className={css.whole}>{area.join(", ")}</span>
+                  {building}
+                  {area.length > 0 && (
+                    <>
+                      , <span className={css.whole}>{area.join(", ")}</span>
+                    </>
+                  )}
                 </span>
               </a>
             </li>
             <li>
               <p>
                 <Clock className={css.icon} />
-                {stall.hours}
+                {settings.hoursLabel}
               </p>
             </li>
+            {settings.fssai && (
+              <li>
+                <p>FSSAI {settings.fssai}</p>
+              </li>
+            )}
           </ul>
         </div>
       </div>

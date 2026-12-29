@@ -1,18 +1,18 @@
 "use client";
 
-import type { ProductLine, SizeId } from "@/data/menu";
+type SizeItem = { id: string; label: string; servings: string };
 
-type Props = {
-  line: ProductLine;
-  value: SizeId;
-  onChange: (size: SizeId) => void;
+type Props<T extends string = string> = {
+  line: { slug: string; name: string; sizes?: readonly SizeItem[] };
+  value: T;
+  onChange: (size: T) => void;
 };
 
-/** Regular or Large. Only the Brownie Bowl has sizes on the printed menu. */
-export function SizePicker({ line, value, onChange }: Props) {
-  if (!line.sizes) return null;
+/** Size options configured on a dessert (e.g. Regular, Large, or custom sizes). */
+export function SizePicker<T extends string = string>({ line, value, onChange }: Props<T>) {
+  if (!line.sizes || line.sizes.length === 0) return null;
   return (
-    <fieldset className="flex w-full gap-3 sm:w-auto">
+    <fieldset className="flex w-full flex-wrap gap-3 sm:w-auto">
       <legend className="sr-only">Size of {line.name}</legend>
       {line.sizes.map((size) => (
         <label
@@ -24,11 +24,11 @@ export function SizePicker({ line, value, onChange }: Props) {
             name={`${line.slug}-size`}
             value={size.id}
             checked={value === size.id}
-            onChange={() => onChange(size.id)}
+            onChange={() => onChange(size.id as T)}
             className="sr-only"
           />
           <span className="text-lg font-bold">{size.label}</span>
-          <span className="text-base whitespace-nowrap">{size.servings}</span>
+          {size.servings && <span className="text-base whitespace-nowrap">{size.servings}</span>}
         </label>
       ))}
     </fieldset>

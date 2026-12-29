@@ -1,22 +1,36 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { add, clean, setQuantity, type CartItem, type Choice } from "./order";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { add, clean, setQuantity, type CartItem, type Choice, type OrderCatalog } from "./order";
 
 /** The order being put together. Visitors know it as "Your order". It lives in this browser only: nothing is sent anywhere. */
 const KEY = "chocoberry-cart";
 const EMPTY: readonly CartItem[] = [];
 
 let items: readonly CartItem[] | null = null;
+let activeCatalog: OrderCatalog | undefined;
 const listeners = new Set<() => void>();
 const welcomers = new Set<() => void>();
 
-function read(): readonly CartItem[] {
+function readRaw(): unknown {
   try {
-    return clean(JSON.parse(localStorage.getItem(KEY) ?? "[]"));
+    return JSON.parse(localStorage.getItem(KEY) ?? "[]");
   } catch {
-    return EMPTY;
+    return [];
   }
+}
+
+function read(catalog?: OrderCatalog): readonly CartItem[] {
+  const parsed = readRaw();
+  if (catalog) return clean(parsed, catalog);
+  if (!Array.isArray(parsed)) return EMPTY;
+  return parsed.filter(
+    (entry): entry is CartItem =>
+      typeof entry === "object" &&
+      entry !== null &&
+      typeof (entry as CartItem).slug === "string" &&
+      typeof (entry as CartItem).chocolate === "string",
+  );
 }
 
 function write(next: readonly CartItem[]) {
@@ -32,7 +46,7 @@ function write(next: readonly CartItem[]) {
 function subscribe(listener: () => void) {
   const elsewhere = (event: StorageEvent) => {
     if (event.key !== KEY && event.key !== null) return;
-    items = read();
+    items = null;
     listener();
   };
   listeners.add(listener);
@@ -43,12 +57,25 @@ function subscribe(listener: () => void) {
   };
 }
 
-const current = () => (items ??= read());
+const current = () => {
+  if (items === null) items = read(activeCatalog);
+  return items;
+};
 
-export const useCart = () => useSyncExternalStore(subscribe, current, () => EMPTY);
+export const useCart = (catalog?: OrderCatalog) => {
+  useEffect(() => {
+    if (catalog) activeCatalog = catalog;
+  }, [catalog]);
+  const raw = useSyncExternalStore(subscribe, current, () => EMPTY);
+  return useMemo(() => {
+    if (!catalog || raw.length === 0) return raw;
+    return clean(raw, catalog);
+  }, [raw, catalog]);
+};
 
-export function addToCart(choice: Choice) {
-  write(add(current(), choice));
+export function addToCart(choice: Choice, catalog?: OrderCatalog) {
+  if (catalog) activeCatalog = catalog;
+  write(add(current(), choice, catalog ?? activeCatalog));
   welcomers.forEach((welcome) => welcome());
 }
 

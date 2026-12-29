@@ -1,10 +1,17 @@
 import type { MetadataRoute } from "next";
-import { menu } from "@/data/menu";
 import { launched, siteUrl } from "@/data/site";
+import { getPublicStoreData } from "@/lib/storefront";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!launched) return [];
-  return ["", "/desserts", ...menu.map(({ slug }) => `/desserts/${slug}`), "/parties", "/find-us"].map((path) => ({
+  const { products } = await getPublicStoreData();
+  return [
+    "",
+    "/desserts",
+    ...products.filter((p) => p.isAvailable).map(({ slug }) => `/desserts/${slug}`),
+    "/parties",
+    "/find-us",
+  ].map((path) => ({
     url: `${siteUrl}${path || "/"}`,
   }));
 }

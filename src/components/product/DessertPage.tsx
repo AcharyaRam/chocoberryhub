@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { sharing } from "@/lib/sharing";
 import { OpenTonight } from "@/components/visit/OpenTonight";
-import { findLine, menu, startingPrice } from "@/data/menu";
+import { findLine, startingPrice } from "@/data/menu";
+import { sharing } from "@/lib/sharing";
 import { NextDessert } from "./NextDessert";
 import { Product } from "./Product";
 
@@ -19,16 +19,14 @@ export function dessertMetadata(slug: string): Metadata {
 }
 
 /**
- * Each dessert has its own folder in src/app/(site)/desserts, not one shared
- * [dessert] route. A fixed page is fetched whole before it is tapped, so it
- * opens at once and the drawing can travel into it.
+ * Each dessert has its own folder in src/app/(site)/desserts, and [slug] serves
+ * any newly created desserts added from the Admin Panel.
  */
 export function DessertPage({ slug }: { slug: string }) {
-  const index = menu.findIndex((line) => line.slug === slug);
   return (
     <main>
-      <Product line={findLine(slug)} />
-      <NextDessert line={menu[(index + 1) % menu.length]} />
+      <Product slug={slug} />
+      <NextDessert currentSlug={slug} />
       <OpenTonight />
     </main>
   );

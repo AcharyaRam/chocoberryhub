@@ -1,21 +1,20 @@
+"use client";
+
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { ConeShow } from "./ConeShow";
 import css from "./ending.module.css";
 
 /**
- * The Strawberry Cone from the first look test, brought back as it was at the
- * owner's request. The section itself is untouched; this only sets it under the
- * eight desserts and says plainly that the picture is a stand-in.
+ * The Strawberry Cone showcase below the featured desserts.
  */
 export function Cone() {
+  const { content, products } = useStoreData();
+  const coneProduct = products.find((p) => p.slug === "strawberry-cone");
+  if (!content.coneEnabled || (coneProduct && !coneProduct.isAvailable)) return null;
+
   return (
     <div id="pick" className={css.cone}>
-      <ConeShow
-        note={
-          <p className={css.tape}>
-            <b>Placeholder</b> Computer-made picture
-          </p>
-        }
-      />
+      <ConeShow />
     </div>
   );
 }

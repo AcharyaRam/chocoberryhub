@@ -1,12 +1,13 @@
-import { chocolateNames, findLine, type Chocolate } from "@/data/menu";
-import { pictureOf } from "./pictures";
+import { useStoreData } from "@/components/layout/StoreProvider";
+import { resolveProductVariantPicture } from "@/lib/static-images";
+import { variantDisplayName } from "@/lib/store-types";
 import css from "./poured.module.css";
 
 type Props = {
   slug: string;
-  chocolate: Chocolate;
+  chocolate: string;
   /** What it was in before. The new picture runs down over it. */
-  before?: Chocolate;
+  before?: string;
   lazy?: boolean;
   /** Beside its own name in words. */
   silent?: boolean;
@@ -14,17 +15,36 @@ type Props = {
 
 /** A dessert in one chocolate. Another chocolate pours down over the last. */
 export function Poured({ slug, chocolate, before, lazy, silent }: Props) {
-  const now = pictureOf(slug, chocolate);
-  const line = findLine(slug);
-  // The menu goes from any chocolate to any other, and not every dessert has both.
-  const old = before && line.variants.some((item) => item.chocolate === before) ? pictureOf(slug, before) : undefined;
-  const pours = old && old.image !== now.image;
-  const alt = `${line.name}${now.chocolate ? ` in ${chocolateNames[now.chocolate].toLowerCase()}` : ""}`;
+  const { products, chocolates } = useStoreData();
+  const product = products.find((p) => p.slug === slug);
+  if (!product) return null;
+
+  const now = resolveProductVariantPicture(product, chocolate);
+  const old =
+    before && product.variants.some((item) => item.isEnabled && item.optionKey === before)
+      ? resolveProductVariantPicture(product, before)
+      : undefined;
+  const pours = Boolean(old && old.image.src !== now.image.src);
+  const shownVariant = now.shownOptionKey
+    ? product.variants.find((v) => v.optionKey === now.shownOptionKey)
+    : undefined;
+  const shownName = shownVariant
+    ? variantDisplayName(shownVariant, chocolates).toLowerCase()
+    : now.shownOptionKey;
+  const alt = `${product.name}${shownName ? ` in ${shownName}` : ""}`;
+
   return (
     <span className={css.poured} style={{ aspectRatio: `${now.image.width} / ${now.image.height}` }}>
       {/* eslint-disable @next/next/no-img-element -- already the right size and format */}
-      {pours && (
-        <img key={`under-${before}-${chocolate}`} src={old.image.src} alt="" data-pour="under" width={old.image.width} height={old.image.height} />
+      {pours && old && (
+        <img
+          key={`under-${before}-${chocolate}`}
+          src={old.image.src}
+          alt=""
+          data-pour="under"
+          width={old.image.width}
+          height={old.image.height}
+        />
       )}
       <img
         key={now.image.src}

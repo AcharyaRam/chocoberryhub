@@ -3,14 +3,15 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { StaticImageData } from "next/image";
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow, Underline } from "@/components/brand/Doodles";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { glideTo } from "@/lib/scroll";
+import { startingPriceOfProduct } from "@/lib/store-types";
 import { lightFor, trust } from "@/lib/weak";
 import { bringParts, takeParts } from "./early";
-import { facts } from "./facts";
 import { reportOpening } from "./intro";
 import { lendGlass } from "./landing";
 import css from "./opening.module.css";
@@ -64,12 +65,27 @@ function Word({ className }: { className: string }) {
  */
 export function Opening() {
   preload(still.src, { as: "image", imageSrcSet: SOURCES, imageSizes: SIZES, fetchPriority: "high" });
+  const { products, chocolates, settings, content } = useStoreData();
   const track = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<OpeningScene | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "simple">("waiting");
   /** Started with the pictures, and the 3D has arrived since. */
   const [arrived, setArrived] = useState(false);
+
+  const facts = useMemo(() => {
+    const available = products.filter((p) => p.isAvailable);
+    const minPrice = available.length > 0 ? Math.min(...available.map((p) => startingPriceOfProduct(p).from)) : 100;
+    const chocCount = new Set(
+      available.flatMap((p) => p.variants.filter((v) => v.isEnabled).map((v) => v.chocolateId ?? v.optionKey)),
+    ).size || chocolates.filter((c) => c.isActive).length;
+    return {
+      desserts: available.length || 8,
+      chocolates: chocCount || 5,
+      from: minPrice,
+      hours: settings.hoursLabel.replace(/^Open\s+/i, "") || "10 PM to 3 AM",
+    };
+  }, [products, chocolates, settings.hoursLabel]);
 
   useEffect(() => {
     const root = track.current;
@@ -89,9 +105,9 @@ export function Opening() {
       reportOpening(1);
       requestAnimationFrame(() => ScrollTrigger.refresh());
     };
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const stillMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const light = lightFor();
-    if (still || light) {
+    if (stillMotion || light) {
       const later = requestAnimationFrame(simplify);
       // The strawberry in the picture comes alive in its place. Only at the top
       // of the page: anywhere else, everything would move under the reader.
@@ -102,7 +118,7 @@ export function Opening() {
         setState("waiting");
         setArrived(true);
       };
-      if (!still && light === "for-now") {
+      if (!stillMotion && light === "for-now") {
         bringParts().then(() => {
           if (gone) return;
           window.addEventListener("scroll", upgrade, { passive: true });
@@ -252,6 +268,9 @@ export function Opening() {
     glideTo(root.getBoundingClientRect().top + window.scrollY, 0.7);
   };
 
+  const heroCustomTitle = content.heroTitle && content.heroTitle !== "Strawberries." ? content.heroTitle : null;
+  const heroImgSrc = content.heroImageUrl ? content.heroImageUrl : still.src;
+
   return (
     <section
       ref={track}
@@ -270,9 +289,9 @@ export function Opening() {
           <Spot name="hero" />
           <picture className={css.berry}>
             <img
-              src={still.src}
-              srcSet={SOURCES}
-              sizes={SIZES}
+              src={heroImgSrc}
+              srcSet={content.heroImageUrl ? undefined : SOURCES}
+              sizes={content.heroImageUrl ? undefined : SIZES}
               width={still.width}
               height={still.height}
               alt="A fresh red strawberry"
@@ -281,25 +300,42 @@ export function Opening() {
           </picture>
           {/* Said once as whole words; the drawn letters are split up around the fruit. */}
           <h1 className={css.title}>
-            <span className="sr-only">Real Strawberries.</span>
+            <span className="sr-only">
+              {content.heroEyebrow || "Real"} {content.heroTitle || "Strawberries."}
+            </span>
             <span aria-hidden="true">
-              <span className={css.real}>Real</span>
+              <span className={css.real}>{content.heroEyebrow || "Real"}</span>
               <span className={css.whole}>
                 {/* The cream edge is a layer of its own, under all the letters. */}
-                <Word className={css.edge} />
-                <Word className={css.ink} />
+                {heroCustomTitle ? (
+                  <>
+                    <span className={css.edge}>{heroCustomTitle}</span>
+                    <span className={css.ink}>{heroCustomTitle}</span>
+                  </>
+                ) : (
+                  <>
+                    <Word className={css.edge} />
+                    <Word className={css.ink} />
+                  </>
+                )}
               </span>
             </span>
           </h1>
           <p className={`${css.hand} ${css.sum}`}>
             <Burst className={css.sumBurst} order={3} />
-            <span>Fresh strawberries</span> <span>+ rich chocolate</span> <span>= pure bliss</span>
+            {content.heroFormula && content.heroFormula !== "Fresh strawberries + rich chocolate = pure bliss" ? (
+              <span>{content.heroFormula}</span>
+            ) : (
+              <>
+                <span>Fresh strawberries</span> <span>+ rich chocolate</span> <span>= pure bliss</span>
+              </>
+            )}
             <Underline className={css.sumLine} order={4} />
             <Heart className={css.sumHeart} order={6} />
             <LoopArrow className={css.sumArrow} order={5} />
           </p>
           <p className={`${css.hand} ${css.joy}`}>
-            Real happiness
+            {content.heroTagline || "Real happiness"}
             <Underline className={css.joyLine} order={7} />
             <Heart className={css.joyHeart} order={8} />
           </p>
@@ -310,7 +346,7 @@ export function Opening() {
               </Blot>
               <Arrow className={css.fromArrow} order={9} />
             </p>
-            <ButtonLink href="/desserts">See the desserts</ButtonLink>
+            <ButtonLink href="/desserts">{content.heroCtaLabel || "See the desserts"}</ButtonLink>
           </div>
         </div>
         <div className={css.top}>
@@ -325,9 +361,9 @@ export function Opening() {
         {/* Four facts */}
         <div data-name="facts" className={`${css.act} ${css.facts}`}>
           <Spot name="turn" />
-          <h2 className="sr-only">ChocoBerry Hub in four facts</h2>
+          <h2 className="sr-only">{settings.storeName} in four facts</h2>
           <picture className={css.still}>
-            <img src={state === "simple" ? still.src : undefined} width={still.width} height={still.height} alt="" />
+            <img src={state === "simple" ? heroImgSrc : undefined} width={still.width} height={still.height} alt="" />
           </picture>
           <ul>
             <li data-from={FACT_TIMES[0]} className={css.factOne}>

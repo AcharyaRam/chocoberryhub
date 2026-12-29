@@ -1,13 +1,13 @@
-import type { ProductLine } from "@/data/menu";
+import type { ProductExtraConfig } from "@/lib/store-types";
 
 type Props = {
-  line: ProductLine;
+  line: { extras: readonly Pick<ProductExtraConfig, "name" | "price">[] };
   /** Names of the extras that are on. */
   value: readonly string[];
   onChange: (names: readonly string[]) => void;
 };
 
-/** Only the extras printed on this dessert's own menu. */
+/** Only the extras assigned to this dessert. */
 export function ExtrasPicker({ line, value, onChange }: Props) {
   if (line.extras.length === 0) return null;
   return (

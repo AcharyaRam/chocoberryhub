@@ -65,7 +65,7 @@ test("the tiles hold no prices and no ordering of their own", () => {
   assert.match(read("QuickAdd.tsx"), /import \{ addToCart, useCart \} from "@\/lib\/cart"/);
 });
 
-test("every dessert has a picture, labelled as a placeholder until the photographs arrive", () => {
+test("every dessert has a picture, with no placeholder notice", () => {
   const code = read("pictures.ts");
   for (const { slug, variants } of menu) {
     assert.ok(existsSync(`src/components/range/pictures/${slug}.webp`), `${slug} has no picture`);
@@ -73,7 +73,7 @@ test("every dessert has a picture, labelled as a placeholder until the photograp
     if (slug === "fruit-dish-platter") assert.equal(shown, undefined, "the menu does not say which chocolate");
     else assert.ok(variants.some(({ chocolate }) => chocolate === shown), `${slug} shows a chocolate it does not come in`);
   }
-  if (code.includes("PROTOTYPE")) assert.match(code, /placeholder = true/);
+  assert.doesNotMatch(read("DessertGrid.tsx"), /placeholder/i);
 });
 
 test("the glass of the opening lands in the middle box, and every dessert keeps its price and quick add", () => {

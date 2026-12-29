@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState, type InputHTMLAttributes } from "react";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { ButtonLink } from "@/components/ui/Button";
-import { orders, whatsappUrl } from "@/data/stall";
 import { partyMessage, partyProblems, todayAt, type Party } from "@/lib/order";
+import { buildWhatsappUrl } from "@/lib/store-types";
 import { useNight } from "@/lib/useNight";
 import css from "./parties.module.css";
 
@@ -31,6 +32,7 @@ function Question({ id, label, problem, ...rest }: QuestionProps) {
 
 /** Two questions, then WhatsApp opens with them answered. Nothing is booked until Krupa replies. */
 export function PartyForm() {
+  const { settings, content } = useStoreData();
   const form = useRef<HTMLDivElement>(null);
   const { night, minute } = useNight();
   const [party, setParty] = useState<Party>({ date: "", people: "" });
@@ -40,7 +42,7 @@ export function PartyForm() {
   const today = minute === null ? "" : todayAt(minute);
   const problems = partyProblems(party, today);
   const wrong = Object.keys(problems) as (keyof Party)[];
-  const message = wrong.length === 0 ? partyMessage(party) : "";
+  const message = wrong.length === 0 ? partyMessage(party, settings.storeName) : "";
 
   const question = (name: keyof Party) => ({
     id: `party-${name}`,
@@ -55,7 +57,7 @@ export function PartyForm() {
       <Question label="What day?" type="date" min={today || undefined} {...question("date")} />
       <Question label="How many people?" inputMode="numeric" autoComplete="off" maxLength={4} {...question("people")} />
       <ButtonLink
-        href={message ? whatsappUrl(message) : whatsappUrl("")}
+        href={buildWhatsappUrl(settings.whatsappPhone, message)}
         target="_blank"
         rel="noopener"
         className="w-full"
@@ -66,15 +68,16 @@ export function PartyForm() {
           form.current?.querySelector<HTMLElement>(`#party-${wrong[0]}`)?.focus();
         }}
       >
-        Ask on WhatsApp
+        {content.partiesCtaLabel || "Ask on WhatsApp"}
       </ButtonLink>
       <p role="status" className={css.after}>
         {opened !== "" && opened === message ? (
           <b>Remember to press send in WhatsApp. We only hear from you once you do.</b>
         ) : (
           <>
-            {orders.name} replies in WhatsApp. Nothing is booked until then.
-            {night && !night.open && " We’re closed right now, so expect a reply after 10 PM."}
+            {settings.ordersContactName}{" "}
+            {content.partiesEnquiryNote || "replies in WhatsApp. Nothing is booked until then."}
+            {night && !night.open && " We’re closed right now, so expect a reply when we open."}
           </>
         )}
       </p>

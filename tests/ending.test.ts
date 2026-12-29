@@ -13,7 +13,7 @@ test("the cone section offers the five Strawberry Cones on the printed menu", ()
     cone.variants.map((variant) => `${nameOf(variant)} ${priceOf(variant)}`),
     ["Milk Chocolate 100", "Dark Chocolate 100", "White Chocolate 100", "Double Chocolate 120", "Triple Chocolate 130"],
   );
-  assert.match(read("ending/Cone.tsx"), /<b>Placeholder<\/b>/);
+  assert.doesNotMatch(read("ending/Cone.tsx"), /placeholder/i);
 });
 
 test("the last sections hold no prices, numbers, address or ordering of their own", () => {

@@ -2,55 +2,65 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useState } from "react";
+import { Suspense, useCallback, useMemo, useState } from "react";
 import { Heart, Underline } from "@/components/brand/Doodles";
 import { Travelling } from "@/components/desserts/Travelling";
-import { pictureOf } from "@/components/product/pictures";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import { Poured } from "@/components/product/Poured";
 import { ChoicesSheet } from "@/components/range/ChoicesSheet";
-import { placeholder } from "@/components/range/pictures";
 import { Coat } from "@/components/ui/Coat";
 import { Price } from "@/components/ui/Price";
-import {
-  chocolateNames,
-  chocolates,
-  firstChocolate,
-  menu,
-  nameOf,
-  priceOf,
-  type Chocolate,
-  type ProductLine,
-  type SizeId,
-} from "@/data/menu";
 import { dessertHref, rememberInAddress } from "@/lib/address";
+import { resolveProductVariantPicture } from "@/lib/static-images";
+import {
+  priceOfStoreVariant,
+  variantDisplayName,
+  variantShortName,
+  type ChocolateOption,
+  type StoreProduct,
+} from "@/lib/store-types";
 import css from "./menu.module.css";
 
-type PricesProps = { line: ProductLine; size?: SizeId; chosen?: Chocolate };
+type PricesProps = {
+  line: StoreProduct;
+  size?: string;
+  chosen?: string;
+  chocolates: readonly ChocolateOption[];
+};
 
-/** Milk first, dark second and so on, in the same place for every dessert. */
-function Prices({ line, size, chosen }: PricesProps) {
+function Prices({ line, size, chosen, chocolates }: PricesProps) {
+  const enabled = line.variants.filter((v) => v.isEnabled);
   return (
     <ul className={css.prices}>
-      {line.variants.map((variant) => {
-        const { chocolate } = variant;
-        const label = variant.printedName ?? chocolateNames[chocolate].replace(" Chocolate", "");
+      {enabled.map((variant) => {
+        const key = variant.optionKey;
+        const label = variantShortName(variant, chocolates);
+        const full = variantDisplayName(variant, chocolates);
+        const option = chocolates.find((c) => c.id === variant.chocolateId || c.id === key);
+        const col = chocolates.findIndex((c) => c.id === variant.chocolateId || c.id === key);
         return (
-          <li key={chocolate} style={{ gridColumn: chocolates.indexOf(chocolate) + 1 }}>
-            <Link href={dessertHref(line.slug, chocolate, size)} data-chosen={chosen === chocolate}>
+          <li key={key} style={col >= 0 ? { gridColumn: col + 1 } : undefined}>
+            <Link href={dessertHref(line.slug, key, size)} data-chosen={chosen === key}>
               <span aria-hidden="true" className={css.dot}>
                 <span className={css.ring} />
                 <span className={css.gap} />
-                <Coat of={chocolate} className={css.coat} />
+                <Coat
+                  of={key}
+                  option={option}
+                  colorPrimary={variant.colorPrimary}
+                  colorSecondary={variant.colorSecondary}
+                  className={css.coat}
+                />
               </span>
               <span className={css.kind}>
                 <span className="sr-only">{line.name}, </span>
                 {label}
                 <span className="sr-only">
-                  {nameOf(variant).slice(label.length)}
+                  {full.slice(label.length)}
                   {size && `, ${size}`},{" "}
                 </span>
               </span>
-              <Price amount={priceOf(variant, size)} className={css.amount} />
+              <Price amount={priceOfStoreVariant(variant, size, line.sizes)} className={css.amount} />
             </Link>
           </li>
         );
@@ -59,15 +69,32 @@ function Prices({ line, size, chosen }: PricesProps) {
   );
 }
 
-type SheetProps = { line: ProductLine; chosen?: Chocolate; before?: Chocolate; still?: boolean; first: boolean; onAdd: () => void };
+type SheetProps = {
+  line: StoreProduct;
+  chocolates: readonly ChocolateOption[];
+  chosen?: string;
+  before?: string;
+  still?: boolean;
+  first: boolean;
+  onAdd: () => void;
+};
 
 /** One dessert, on a sheet of its own, with every price it has. */
-function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
-  const chocolate = chosen ?? firstChocolate(line);
-  const { chocolate: shown } = pictureOf(line.slug, chocolate);
+function Sheet({ line, chocolates, chosen, before, still, first, onAdd }: SheetProps) {
+  const enabled = line.variants.filter((v) => v.isEnabled);
+  const firstOption = enabled[0]?.optionKey ?? "milk";
+  const activeOption = chosen && enabled.some((v) => v.optionKey === chosen) ? chosen : firstOption;
+  const { shownOptionKey } = resolveProductVariantPicture(line, activeOption);
+  const shownOption = shownOptionKey ? chocolates.find((c) => c.id === shownOptionKey) : undefined;
   const picture = (
     <span className={css.lean}>
-      <Poured slug={line.slug} chocolate={chocolate} before={before ?? (chosen && firstChocolate(line))} lazy={!first} silent />
+      <Poured
+        slug={line.slug}
+        chocolate={activeOption}
+        before={before ?? (chosen && firstOption)}
+        lazy={!first}
+        silent
+      />
     </span>
   );
   return (
@@ -91,27 +118,31 @@ function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
             ))}
           </p>
         )}
-        {placeholder && (
-          <p className={css.tape}>
-            <b>Placeholder</b> {shown && shown !== chocolate ? `${chocolateNames[shown]} shown` : "picture"}
-          </p>
+        {shownOptionKey && shownOptionKey !== activeOption && shownOption && (
+          <p className={css.tape}>{`${shownOption.name} shown`}</p>
         )}
       </div>
       <div className={css.table}>
-        {line.sizes ? (
+        {line.sizes.length > 0 ? (
           line.sizes.map((size) => (
             <div key={size.id}>
               <p className={css.size}>
                 <b>{size.label},</b> {size.servings}
               </p>
-              <Prices line={line} size={size.id} chosen={chosen} />
+              <Prices line={line} size={size.id} chosen={chosen} chocolates={chocolates} />
             </div>
           ))
         ) : (
-          <Prices line={line} chosen={chosen} />
+          <Prices line={line} chosen={chosen} chocolates={chocolates} />
         )}
       </div>
-      <button type="button" className={`dip ${css.plus}`} aria-haspopup="dialog" aria-label={`Add ${line.name}: choose a chocolate`} onClick={onAdd}>
+      <button
+        type="button"
+        className={`dip ${css.plus}`}
+        aria-haspopup="dialog"
+        aria-label={`Add ${line.name}: choose a chocolate`}
+        onClick={onAdd}
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 4V20M4 12H20" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
         </svg>
@@ -121,28 +152,40 @@ function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
 }
 
 type BoardProps = {
-  chocolate?: Chocolate;
+  chocolate?: string;
   /** The filter in the address, while this page is the one showing. */
   arrived?: string;
   still?: boolean;
 };
 
 function Board({ chocolate, arrived, still }: BoardProps) {
-  const [{ chosen, before }, setChoice] = useState<{ chosen?: Chocolate; before?: Chocolate }>({ chosen: chocolate });
+  const { products, chocolates } = useStoreData();
+  const [{ chosen, before }, setChoice] = useState<{ chosen?: string; before?: string }>({ chosen: chocolate });
   // As in Product: a link here wins over a filter left from last time.
   const [seen, setSeen] = useState(arrived);
   if (arrived && arrived !== seen) {
     setSeen(arrived);
     if (chocolate !== chosen) setChoice({ chosen: chocolate });
   }
-  const lines = menu.filter((line) => !chosen || line.variants.some((variant) => variant.chocolate === chosen));
 
-  const choose = (next?: Chocolate) => {
+  const availableProducts = useMemo(() => products.filter((p) => p.isAvailable), [products]);
+  const filterOptions = useMemo(() => {
+    const usedIds = new Set(
+      availableProducts.flatMap((p) => p.variants.filter((v) => v.isEnabled).map((v) => v.chocolateId ?? v.optionKey)),
+    );
+    return chocolates.filter((c) => c.isActive && usedIds.has(c.id));
+  }, [availableProducts, chocolates]);
+
+  const lines = availableProducts.filter(
+    (line) => !chosen || line.variants.some((variant) => variant.isEnabled && (variant.chocolateId === chosen || variant.optionKey === chosen)),
+  );
+
+  const choose = (next?: string) => {
     setChoice({ chosen: next, before: chosen });
     rememberInAddress({ chocolate: next });
   };
 
-  const [adding, setAdding] = useState<{ line: ProductLine; closing?: boolean } | null>(null);
+  const [adding, setAdding] = useState<{ line: StoreProduct; closing?: boolean } | null>(null);
   const close = useCallback(() => setAdding((now) => now && { ...now, closing: true }), []);
   const closed = useCallback(() => setAdding((now) => (now?.closing ? null : now)), []);
 
@@ -151,27 +194,30 @@ function Board({ chocolate, arrived, still }: BoardProps) {
       <fieldset className={css.filter}>
         <legend className="sr-only">Chocolate</legend>
         <div>
-          {[undefined, ...chocolates].map((id) => (
-            <label key={id ?? "any"}>
-              <input type="radio" name="chocolate" checked={chosen === id} onChange={() => choose(id)} />
-              <span aria-hidden="true" className={css.dot}>
-                <span className={css.ring} />
-                <span className={css.gap} />
-                {id ? (
-                  <Coat of={id} className={css.coat} />
-                ) : (
-                  <svg viewBox="0 0 24 24" className={css.coat}>
-                    <circle cx="12" cy="12" r="12" fill="var(--color-cream)" />
-                    <path fill="var(--color-berry)" d="M12 18.6C9 16.3 5.3 13.6 5.3 10.1C5.3 7.8 7 6.4 8.8 6.4C10.2 6.4 11.4 7.2 12 8.5C12.6 7.2 13.8 6.4 15.2 6.4C17 6.4 18.7 7.8 18.7 10.1C18.7 13.6 15 16.3 12 18.6Z" />
-                  </svg>
-                )}
-              </span>
-              <span>
-                {id ? chocolateNames[id].replace(" Chocolate", "") : "Any"}
-                <span className="sr-only"> chocolate</span>
-              </span>
-            </label>
-          ))}
+          {[undefined, ...filterOptions.map((c) => c.id)].map((id) => {
+            const opt = id ? filterOptions.find((c) => c.id === id) : undefined;
+            return (
+              <label key={id ?? "any"}>
+                <input type="radio" name="chocolate" checked={chosen === id} onChange={() => choose(id)} />
+                <span aria-hidden="true" className={css.dot}>
+                  <span className={css.ring} />
+                  <span className={css.gap} />
+                  {id && opt ? (
+                    <Coat of={id} option={opt} className={css.coat} />
+                  ) : (
+                    <svg viewBox="0 0 24 24" className={css.coat}>
+                      <circle cx="12" cy="12" r="12" fill="var(--color-cream)" />
+                      <path fill="var(--color-berry)" d="M12 18.6C9 16.3 5.3 13.6 5.3 10.1C5.3 7.8 7 6.4 8.8 6.4C10.2 6.4 11.4 7.2 12 8.5C12.6 7.2 13.8 6.4 15.2 6.4C17 6.4 18.7 7.8 18.7 10.1C18.7 13.6 15 16.3 12 18.6Z" />
+                    </svg>
+                  )}
+                </span>
+                <span>
+                  {opt ? opt.shortName : "Any"}
+                  <span className="sr-only"> chocolate</span>
+                </span>
+              </label>
+            );
+          })}
         </div>
       </fieldset>
       <p role="status" className="sr-only">
@@ -182,6 +228,7 @@ function Board({ chocolate, arrived, still }: BoardProps) {
           <Sheet
             key={line.slug}
             line={line}
+            chocolates={chocolates}
             chosen={chosen}
             before={before}
             still={still}
@@ -198,21 +245,26 @@ function Board({ chocolate, arrived, still }: BoardProps) {
 }
 
 function BoardFromAddress() {
+  const { chocolates } = useStoreData();
   const query = useSearchParams();
   const showing = usePathname() === "/desserts";
-  const chocolate = chocolates.find((id) => id === query.get("chocolate"));
-  return (
-    <Board chocolate={chocolate} arrived={showing ? String(chocolate) : undefined} />
-  );
+  const param = query.get("chocolate");
+  const chocolate = chocolates.find((c) => c.id === param)?.id;
+  return <Board chocolate={chocolate} arrived={showing ? String(chocolate) : undefined} />;
 }
 
 /** The whole menu. Choosing a chocolate pours it over every dessert at once. */
 export function MenuBoard() {
+  const { products, chocolates } = useStoreData();
+  const availableCount = products.filter((p) => p.isAvailable).length;
+  const activeChocCount = chocolates.filter((c) => c.isActive).length;
+
   return (
     <section data-ground="pink" className={css.board}>
       <header className={css.head}>
         <h1>
-          <span>Eight desserts,</span> <span>five chocolates.</span>
+          <span>{availableCount === 8 ? "Eight" : availableCount} desserts,</span>{" "}
+          <span>{activeChocCount === 5 ? "five" : activeChocCount} chocolates.</span>
         </h1>
         <p className={css.note}>
           Real strawberries,

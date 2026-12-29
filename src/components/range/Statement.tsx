@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
+import { useStoreData } from "@/components/layout/StoreProvider";
 import css from "./statement.module.css";
 
 /** The faces of a block that turns over in the middle of the words. */
@@ -59,6 +60,7 @@ const turned = (t: number) =>
  * and drawings. Everything in it follows the scrolling, both ways.
  */
 export function Statement() {
+  const { content } = useStoreData();
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -101,6 +103,16 @@ export function Statement() {
     return () => trigger.kill();
   }, []);
 
+  const customPrefix = content.statementPrefix && content.statementPrefix !== "Fresh strawberries, covered in rich"
+    ? content.statementPrefix
+    : null;
+  const customSuffix = content.statementSuffix && content.statementSuffix !== "chocolate, for midnight cravings."
+    ? content.statementSuffix
+    : null;
+  const customNote = content.statementNote && content.statementNote !== "More strawberries, more happiness"
+    ? content.statementNote
+    : null;
+
   return (
     <section ref={ref} data-ground="chocolate" className={css.statement}>
       <div className={css.drawings} aria-hidden="true">
@@ -115,7 +127,13 @@ export function Statement() {
         </div>
       </div>
       <h2 className={css.words}>
-        <span>Fresh strawberries,</span> <span>covered in rich</span>{" "}
+        {customPrefix ? (
+          <span>{customPrefix}</span>
+        ) : (
+          <>
+            <span>Fresh strawberries,</span> <span>covered in rich</span>
+          </>
+        )}{" "}
         <span>
           <span className={css.chip}>
             <span className="sr-only">milk, dark or white</span>
@@ -130,18 +148,27 @@ export function Statement() {
               <b />
             </span>
           </span>{" "}
-          chocolate,
-        </span>{" "}
-        <span>for midnight cravings.</span>
+          {customSuffix ? (
+            <span>{customSuffix}</span>
+          ) : (
+            <>
+              chocolate, <span>for midnight cravings.</span>
+            </>
+          )}
+        </span>
       </h2>
       <p className={css.note}>
         <svg viewBox="0 0 90 70" aria-hidden="true" {...pen} strokeWidth="4">
           <path data-arrow="" pathLength={1} d="M6 10C38 4 66 20 66 60" />
           <path data-tip="" d="M52 47C57 52 62 57 66 61C70 55 75 50 82 46" />
         </svg>
-        More strawberries,
-        <br />
-        more happiness
+        {customNote ?? (
+          <>
+            More strawberries,
+            <br />
+            more happiness
+          </>
+        )}
       </p>
     </section>
   );

@@ -19,11 +19,7 @@ type Picture = {
  * PROTOTYPE. Each dessert in its first chocolate, as `firstChocolate` says. Cut
  * from the printed menus by tools/studio/menu-pictures.mjs, but for the
  * computer-made Strawberry Cone, to hold the place of the owner's photographs.
- * Every tile says so. To replace
- * one: put the photograph here, and set `placeholder` to false once all eight
- * are real.
  */
-export const placeholder = true;
 
 export const pictures: Record<string, Picture> = {
   "brownie-bowl": { image: brownieBowl, shown: "milk" },

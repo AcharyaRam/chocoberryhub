@@ -6,7 +6,7 @@ import cornerRight from "@/components/opening/pictures/corner-right.webp";
 import berry from "@/components/opening/pictures/berry.webp";
 import { pictureOf } from "@/components/product/pictures";
 import { grounds, scenes } from "@/components/product/scenes";
-import { pictures, placeholder } from "@/components/range/pictures";
+import { pictures } from "@/components/range/pictures";
 import { DippedStrawberry } from "@/components/ui/DippedStrawberry";
 import { firstChocolate, menu, startingPrice } from "@/data/menu";
 import { stall } from "@/data/stall";
@@ -35,8 +35,6 @@ const Open = () => (
     {stall.address}
   </p>
 );
-
-const Tape = () => placeholder && <p className={css.tape}>Placeholder picture</p>;
 
 export default function ShareCards() {
   return (
@@ -70,7 +68,6 @@ export default function ShareCards() {
             <img key={slug} src={pictures[slug].image.src} alt="" data-line={slug} />
           ))}
         </div>
-        <Tape />
       </Card>
       {menu.map((line) => {
         const { from, varies } = startingPrice(line);
@@ -94,7 +91,6 @@ export default function ShareCards() {
             <div className={css.picture}>
               <img src={pictureOf(line.slug, firstChocolate(line)).image.src} alt="" />
             </div>
-            <Tape />
           </Card>
         );
       })}

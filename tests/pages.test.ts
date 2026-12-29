@@ -12,7 +12,7 @@ test("every dessert has its own page, and no page is left over", () => {
     const used = [...readFileSync(file, "utf8").matchAll(/"([a-z-]+)"/g)].map((match) => match[1]);
     assert.deepEqual(used, [slug, slug]);
   }
-  const folders = readdirSync(folder, { withFileTypes: true }).filter((item) => item.isDirectory());
+  const folders = readdirSync(folder, { withFileTypes: true }).filter((item) => item.isDirectory() && item.name !== "[slug]");
   assert.equal(folders.length, menu.length);
 });
 
