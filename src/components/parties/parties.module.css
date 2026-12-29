@@ -1,0 +1,211 @@
+/* The Parties page: one headline, two questions, then the eight desserts. */
+.ask {
+  --gut: clamp(1.25rem, 3.2vw, 4rem);
+  position: relative;
+  display: grid;
+  min-height: 100svh;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem 5vw;
+  padding: calc(var(--bar-room) + 1.5rem) var(--gut) clamp(3rem, 5vw, 5rem);
+  background: var(--color-berry);
+  color: var(--color-cream);
+  overflow: clip;
+}
+.ask h1 {
+  font-family: var(--font-shrikhand);
+  font-size: min(10.4vw, 21svh);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  rotate: -2deg;
+}
+.ask h1 span {
+  display: block;
+  white-space: nowrap;
+}
+.note {
+  position: relative;
+  width: max-content;
+  margin: 1.4rem 0 0 0.3rem;
+  color: var(--color-pink);
+  font-family: var(--font-hand);
+  font-size: clamp(1.5rem, 2.3vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -3deg;
+}
+.note svg {
+  bottom: -0.2em;
+  left: calc(100% + 0.6em);
+  width: 4.6em;
+  color: var(--color-pink);
+}
+.platter {
+  width: min(34vw, 62svh);
+  margin: clamp(0.5rem, 2svh, 2rem) 0 0 6vw;
+}
+.platter img {
+  width: 100%;
+  height: auto;
+  rotate: 4deg;
+}
+.tape {
+  width: max-content;
+  max-width: 100%;
+  padding: 0.28em 0.7em 0.2em;
+  background: var(--color-wafer);
+  color: var(--color-chocolate);
+  font-size: clamp(0.875rem, 0.95vw, 1.2rem);
+  line-height: 1.25;
+  rotate: -1.5deg;
+}
+
+/* The two questions, on the same torn paper as the desserts. */
+.form {
+  position: relative;
+  display: grid;
+  gap: clamp(1.4rem, 3.4svh, 2.4rem);
+  width: 100%;
+  max-width: 40rem;
+  justify-self: end;
+  padding: clamp(2rem, 5.4svh, 3.6rem) clamp(1.4rem, 2.8vw, 3.2rem) clamp(1.6rem, 4svh, 2.8rem);
+  color: var(--color-chocolate);
+  isolation: isolate;
+}
+.paper {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--color-cream);
+  clip-path: polygon(0.7% 1.4%, 31% 0.2%, 66% 0.9%, 99.4% 0, 100% 46%, 99.2% 99.1%, 58% 100%, 27% 99.2%, 0 100%, 0.6% 52%);
+  rotate: 1deg;
+}
+.form label {
+  display: block;
+  color: var(--color-berry);
+  font-family: var(--font-shrikhand);
+  font-size: clamp(1.8rem, 2.5vw, 3rem);
+  line-height: 1.05;
+}
+.form input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 3.6rem;
+  margin-top: 0.2rem;
+  scroll-margin-block: 8rem 3rem;
+  appearance: none;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color-scheme: light;
+}
+.form [role="alert"] {
+  margin-top: 0.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.after {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+/* What to choose from */
+.ideas {
+  padding: clamp(5rem, 8vw, 8.5rem) clamp(1.25rem, 3.2vw, 4rem) clamp(4rem, 6vw, 6.5rem);
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.ideas h2 {
+  color: var(--color-pink);
+  font-family: var(--font-shrikhand);
+  font-size: clamp(2.7rem, 7vw, 9rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.ideas h2 span:last-child {
+  white-space: nowrap;
+}
+.ideas ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(2rem, 4vw, 4.5rem) clamp(1rem, 3vw, 3.5rem);
+  margin-top: clamp(2.5rem, 4.5vw, 5rem);
+}
+.ideas li a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.picture {
+  display: flex;
+  width: 100%;
+  height: clamp(8.5rem, 15vw, 17rem);
+  align-items: flex-end;
+  justify-content: center;
+}
+.picture img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.name {
+  margin-top: 0.9rem;
+  font-family: var(--font-shrikhand);
+  font-size: clamp(1.35rem, 1.9vw, 2.4rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.price {
+  margin-top: 0.25rem;
+  color: var(--color-pink);
+  font-weight: 700;
+}
+.ideas .tape {
+  margin-top: 2.5rem;
+}
+@media (hover: hover) {
+  .ideas li a:hover .picture img {
+    transform: rotate(-4deg) scale(1.06);
+  }
+  .ideas li a:hover .name {
+    color: var(--color-pink);
+  }
+}
+
+/* Tablets and phones: the questions come straight after the headline. */
+@media (max-aspect-ratio: 5/4), (max-width: 760px) {
+  .ask {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 4svh, 3.5rem);
+    padding-top: calc(var(--bar-room) + 1.4rem);
+  }
+  .ask h1 {
+    font-size: 15.4vw;
+  }
+  .note svg,
+  .platter {
+    display: none;
+  }
+  .form {
+    max-width: none;
+  }
+}
+@media (max-width: 640px) {
+  .ideas ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* A phone held sideways. */
+@media (min-aspect-ratio: 5/4) and (max-height: 560px) {
+  .platter {
+    display: none;
+  }
+}

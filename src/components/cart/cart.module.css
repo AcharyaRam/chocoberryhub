@@ -15,7 +15,8 @@
 }
 .total {
   display: block;
-  margin-top: -1.9rem;
+  /* Inside its bar, or it would cover what scrolls by above. */
+  margin-top: 0;
   font-size: 3rem;
   rotate: -3deg;
   animation: stick 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;

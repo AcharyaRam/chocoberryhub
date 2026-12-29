@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { Arrow, Blot } from "@/components/brand/Doodles";
-import { wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
 import { ButtonLink } from "@/components/ui/Button";
-import { startingPrice, type ProductLine } from "@/data/menu";
+import { firstChocolate, startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
 import { Poured } from "./Poured";
 import { scenes } from "./scenes";
@@ -19,7 +18,7 @@ export function NextDessert({ line }: { line: ProductLine }) {
         <span className={css.picture}>
           <Travelling slug={line.slug}>
             <span className={css.lean}>
-              <Poured slug={line.slug} chocolate={wears[line.slug]} lazy silent />
+              <Poured slug={line.slug} chocolate={firstChocolate(line)} lazy silent />
             </span>
           </Travelling>
         </span>
@@ -43,8 +42,8 @@ export function NextDessert({ line }: { line: ProductLine }) {
           </span>
         </span>
       </Link>
-      <ButtonLink kind="quiet" href="/menu">
-        See the whole menu
+      <ButtonLink kind="quiet" href="/desserts">
+        See all desserts
       </ButtonLink>
     </section>
   );

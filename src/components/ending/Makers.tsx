@@ -1,12 +1,11 @@
-import { Arrow, Blot, Heart } from "@/components/brand/Doodles";
+import { Blot, Heart } from "@/components/brand/Doodles";
 import { callUrl, spokenPhone, stall } from "@/data/stall";
 import css from "./ending.module.css";
-import { PlanParty } from "./PlanParty";
 
 /** The two people behind the counter, as large as they deserve. Each name rings them. */
 export function Makers() {
   return (
-    <section id="makers" data-ground="berry" className={css.makers}>
+    <section data-ground="berry" className={css.makers}>
       <h2 className={css.meet}>
         <Heart className={css.meetHeart} order={1} />
         Meet the makers
@@ -34,15 +33,6 @@ export function Makers() {
           </li>
         ))}
       </ul>
-      <div id="party" className={css.party} data-ground="pink">
-        <div className={css.partyPaper} />
-        <h3>Planning a party?</h3>
-        <p className={css.partyNote}>
-          Party orders accepted
-          <Arrow className={css.partyArrow} order={2} />
-        </p>
-        <PlanParty />
-      </div>
     </section>
   );
 }

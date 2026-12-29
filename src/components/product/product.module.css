@@ -393,8 +393,10 @@
 }
 .total {
   flex: none;
-  margin: -1.9rem 0 -0.4rem -0.4rem;
-  font-size: clamp(2.7rem, 4.2vw, 4rem);
+  /* Inside its bar: standing out of it, it covered the prices above. */
+  margin: 0 0 0 -0.4rem;
+  font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+  line-height: 1;
   rotate: -4deg;
   animation: stick 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
 }
@@ -529,8 +531,8 @@
     padding-bottom: 0.5rem;
   }
   .total {
-    margin-block: -2.3rem 0;
-    font-size: clamp(2.3rem, 10vw, 3.4rem);
+    margin-block: 0.3rem 0;
+    font-size: clamp(2.1rem, 9vw, 3.1rem);
   }
   .chosen {
     line-height: 1.15;
@@ -602,7 +604,7 @@
     margin-top: 1.1rem;
   }
   .total {
-    margin-top: -1.2rem;
-    font-size: 2.4rem;
+    margin-top: 0;
+    font-size: 1.9rem;
   }
 }

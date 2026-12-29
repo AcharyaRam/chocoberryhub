@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Blot, Heart, Underline } from "@/components/brand/Doodles";
 import { Logo } from "@/components/brand/Logo";
-import { wears } from "@/components/desserts/Dessert";
 import cornerLeft from "@/components/opening/pictures/corner-left.webp";
 import cornerRight from "@/components/opening/pictures/corner-right.webp";
 import berry from "@/components/opening/pictures/berry.webp";
@@ -9,7 +8,7 @@ import { pictureOf } from "@/components/product/pictures";
 import { grounds, scenes } from "@/components/product/scenes";
 import { pictures, placeholder } from "@/components/range/pictures";
 import { DippedStrawberry } from "@/components/ui/DippedStrawberry";
-import { menu, startingPrice } from "@/data/menu";
+import { firstChocolate, menu, startingPrice } from "@/data/menu";
 import { stall } from "@/data/stall";
 import css from "./share.module.css";
 
@@ -75,7 +74,7 @@ export default function ShareCards() {
       </Card>
       {menu.map((line) => {
         const { from, varies } = startingPrice(line);
-        const ground = grounds[wears[line.slug]];
+        const ground = grounds[firstChocolate(line)];
         const { name } = scenes[line.slug];
         const dark = ground === "chocolate" || ground === "berry";
         return (
@@ -93,7 +92,7 @@ export default function ShareCards() {
             </p>
             <Open />
             <div className={css.picture}>
-              <img src={pictureOf(line.slug, wears[line.slug]).image.src} alt="" />
+              <img src={pictureOf(line.slug, firstChocolate(line)).image.src} alt="" />
             </div>
             <Tape />
           </Card>

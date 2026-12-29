@@ -49,7 +49,7 @@ test("adding every choice from the tiles comes to the printed prices", () => {
   );
   assert.deepEqual(byDessert, [2500, 580, 930, 550, 910, 520, 420, 1570]);
   assert.equal(totalOfCart(cart), 7980);
-  const message = orderMessage(cart, { name: "", note: "" });
+  const message = orderMessage(cart);
   assert.match(message, /1 x Brownie Bowl, Triple Chocolate, Large: ₹330/);
   assert.match(message, /1 x Strawberry in Glass, Dark Fantasy: ₹170/);
 });
@@ -62,7 +62,7 @@ test("the tiles hold no prices and no ordering of their own", () => {
     for (const price of prices) assert.doesNotMatch(code, new RegExp(`\\b${price}\\b`), `${file} has the price ${price} written in it`);
     assert.doesNotMatch(code, /wa\.me|whatsapp|localStorage/i, `${file} orders by itself`);
   }
-  assert.match(read("QuickAdd.tsx"), /import \{ addToCart \} from "@\/lib\/cart"/);
+  assert.match(read("QuickAdd.tsx"), /import \{ addToCart, useCart \} from "@\/lib\/cart"/);
 });
 
 test("every dessert has a picture, labelled as a placeholder until the photographs arrive", () => {

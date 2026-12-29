@@ -1,4 +1,4 @@
-import { tooWeakFor3D } from "@/lib/weak";
+import { lightFor } from "@/lib/weak";
 import type { Shape } from "./fruit/shape";
 import wrap from "./pictures/wrap.webp";
 import wrapSmall from "./pictures/wrap-small.webp";
@@ -50,9 +50,16 @@ function gather(): Parts {
 let waiting =
   typeof window !== "undefined" &&
   !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-  !tooWeakFor3D()
+  !lightFor()
     ? gather()
     : null;
+
+/** For a visitor who started with the pictures: behind everything the page itself needs, and all of it. */
+export async function bringParts() {
+  if (document.readyState !== "complete") await new Promise((done) => window.addEventListener("load", done, { once: true }));
+  waiting ??= gather();
+  await Promise.all(Object.values(waiting));
+}
 
 /** Each set is used once: the scene throws its parts away when the page is left. */
 export function takeParts() {

@@ -5,7 +5,7 @@ export function dessertHref(slug: string, chocolate?: Chocolate, size?: SizeId) 
   const query = new URLSearchParams();
   if (chocolate) query.set("chocolate", chocolate);
   if (size === "large") query.set("size", size);
-  return `/menu/${slug}${query.size ? `?${query}` : ""}`;
+  return `/desserts/${slug}${query.size ? `?${query}` : ""}`;
 }
 
 /** Keeps the address in step with a choice, so it can be shared or reloaded. */

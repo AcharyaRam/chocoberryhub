@@ -269,15 +269,3 @@ export function Dessert({ dessert, chocolate, over, extras, ...svg }: Props) {
 export const dessertShapes: Record<string, readonly [width: number, height: number]> = Object.fromEntries(
   Object.entries(drawings).map(([slug, { box }]) => [slug, box]),
 );
-
-/** What each dessert wears until someone chooses, so neighbours differ. */
-export const wears: Record<string, Chocolate> = {
-  "brownie-bowl": "white",
-  "brownie-waffle-cone": "milk",
-  "brownie-waffle-bowl": "dark",
-  "strawberry-cone": "white",
-  "strawberry-bowl": "milk",
-  "strawberry-in-glass": "dark",
-  "strawberry-in-plate": "triple",
-  "fruit-dish-platter": "dark",
-};

@@ -297,8 +297,8 @@ export default function Game({ onClose }: { onClose: () => void }) {
           >
             Play again
           </Button>
-          <ButtonLink kind="quiet" href="/menu">
-            See the menu
+          <ButtonLink kind="quiet" href="/desserts">
+            See the desserts
           </ButtonLink>
         </div>
       )}

@@ -1,4 +1,4 @@
-import { WEAK_TEST } from "@/lib/weak";
+import { LIGHT_TEST } from "@/lib/weak";
 
 /** How ready the opening is, 0 to 1. The opening reports, the loading screen listens. */
 let ready = 0;
@@ -24,7 +24,7 @@ const KEY = "chocoberry-opening";
  * visit, on the home page, and never to a weak phone or without movement: those
  * are marked `data-light` and start with the pictures.
  */
-export const OPENING_SCRIPT = `(function(){if(location.pathname!=="/")return;var d=document.documentElement;if(${WEAK_TEST}||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.light="true";return}try{if(sessionStorage.getItem("${KEY}"))return}catch(e){return}d.dataset.opening="pending"})()`;
+export const OPENING_SCRIPT = `(function(){if(location.pathname!=="/")return;var d=document.documentElement;var l=matchMedia("(prefers-reduced-motion: reduce)").matches?"true":${LIGHT_TEST};if(l){d.dataset.light=l;return}try{if(sessionStorage.getItem("${KEY}"))return}catch(e){return}d.dataset.opening="pending"})()`;
 
 /** The sheet lifts and the headline rises. */
 export function enterOpening() {

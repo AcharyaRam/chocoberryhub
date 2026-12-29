@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { CartPanel } from "@/components/cart/CartPanel";
 import { Ending } from "@/components/ending/Ending";
-import { PartyOnCall } from "@/components/ending/PlanParty";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { OpeningLoader } from "@/components/layout/OpeningLoader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
@@ -20,7 +19,6 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Ending />
       <MenuPanel />
       <CartPanel />
-      <PartyOnCall />
     </>
   );
 }

@@ -25,11 +25,7 @@ test("the last sections hold no prices, numbers, address or ordering of their ow
     for (const { phone } of stall.makers) assert.ok(!code.replaceAll(" ", "").includes(phone), `${file} has a phone number written in it`);
     assert.ok(!code.includes("Racecourse"), `${file} has the address written in it`);
   }
-  // The party panel is the form that writes the message the owner approved.
-  assert.match(read("ending/PartyPanel.tsx"), /<PartyEnquiry \/>/);
-  assert.match(read("ending/PartyEnquiry.tsx"), /partyMessage/);
-  // Neither it nor the game is fetched before it is asked for.
-  assert.match(read("ending/PlanParty.tsx"), /dynamic\(\(\) => import\("\.\/PartyPanel"\)/);
+  // The game is not fetched before it is asked for.
   assert.match(read("ending/Shore.tsx"), /dynamic\(\(\) => import\("\.\/Game"\)/);
 });
 

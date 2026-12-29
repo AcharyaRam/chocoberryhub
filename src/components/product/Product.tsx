@@ -4,7 +4,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { Blot, Heart } from "@/components/brand/Doodles";
-import { wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
 import { placeholder } from "@/components/range/pictures";
 import { Price } from "@/components/ui/Price";
@@ -12,6 +11,7 @@ import { SizePicker } from "@/components/ui/SizePicker";
 import {
   chocolateNames,
   describe,
+  firstChocolate,
   nameOf,
   totalOf,
   type Chocolate,
@@ -38,7 +38,7 @@ type Props = {
 
 function Builder({ line, chocolate: start, startSize = "regular", arrived, still }: Props) {
   const [{ chocolate, over }, setChocolate] = useState<{ chocolate: Chocolate; over?: Chocolate }>({
-    chocolate: start ?? wears[line.slug],
+    chocolate: start ?? firstChocolate(line),
   });
   const [size, setSize] = useState<SizeId>(startSize);
   const [added, setAdded] = useState<readonly string[]>([]);
@@ -48,7 +48,7 @@ function Builder({ line, chocolate: start, startSize = "regular", arrived, still
   const [seen, setSeen] = useState(arrived);
   if (arrived && arrived !== seen) {
     setSeen(arrived);
-    const next = start ?? wears[line.slug];
+    const next = start ?? firstChocolate(line);
     if (next !== chocolate || startSize !== size) {
       setChocolate({ chocolate: next });
       setSize(startSize);

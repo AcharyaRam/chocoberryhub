@@ -16,20 +16,22 @@ type Picture = {
 };
 
 /**
- * PROTOTYPE. Cut from the printed menus by tools/studio/menu-pictures.mjs, to
- * hold the place of the owner's photographs. Every tile says so. To replace
+ * PROTOTYPE. Each dessert in its first chocolate, as `firstChocolate` says. Cut
+ * from the printed menus by tools/studio/menu-pictures.mjs, but for the
+ * computer-made Strawberry Cone, to hold the place of the owner's photographs.
+ * Every tile says so. To replace
  * one: put the photograph here, and set `placeholder` to false once all eight
  * are real.
  */
 export const placeholder = true;
 
 export const pictures: Record<string, Picture> = {
-  "brownie-bowl": { image: brownieBowl, shown: "white" },
+  "brownie-bowl": { image: brownieBowl, shown: "milk" },
   "brownie-waffle-cone": { image: brownieWaffleCone, shown: "milk" },
-  "brownie-waffle-bowl": { image: brownieWaffleBowl, shown: "dark" },
-  "strawberry-cone": { image: strawberryCone, shown: "white" },
+  "brownie-waffle-bowl": { image: brownieWaffleBowl, shown: "milk" },
+  "strawberry-cone": { image: strawberryCone, shown: "milk" },
   "strawberry-bowl": { image: strawberryBowl, shown: "milk" },
-  "strawberry-in-glass": { image: strawberryInGlass, shown: "dark" },
-  "strawberry-in-plate": { image: strawberryInPlate, shown: "triple" },
+  "strawberry-in-glass": { image: strawberryInGlass, shown: "milk" },
+  "strawberry-in-plate": { image: strawberryInPlate, shown: "double" },
   "fruit-dish-platter": { image: fruitDishPlatter },
 };

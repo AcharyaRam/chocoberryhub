@@ -4,7 +4,16 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,
+  // The saved cache once kept serving old styles in the preview, even after a restart.
+  experimental: { turbopackFileSystemCacheForDev: false },
   poweredByHeader: false,
+  // The desserts were at /menu until 29 December 2026. Not permanent, or browsers would never forget it.
+  async redirects() {
+    return [
+      { source: "/menu", destination: "/desserts", permanent: false },
+      { source: "/menu/:slug", destination: "/desserts/:slug", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

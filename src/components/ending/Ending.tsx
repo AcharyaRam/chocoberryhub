@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Call, Clock, Instagram, Place } from "@/components/brand/Icons";
+import { places } from "@/data/places";
 import { callUrl, directionsUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
 import { DippedName } from "./DippedName";
 import css from "./ending.module.css";
@@ -15,18 +16,11 @@ export function Ending() {
         <nav aria-label="Explore" className={css.column}>
           <h2 className={css.head}>Explore</h2>
           <ul>
-            <li>
-              <Link href="/menu">Desserts</Link>
-            </li>
-            <li>
-              <Link href="/#makers">Makers</Link>
-            </li>
-            <li>
-              <Link href="/#party">Parties</Link>
-            </li>
-            <li>
-              <Link href="/#visit">Find us</Link>
-            </li>
+            {places.map(({ name, href }) => (
+              <li key={href}>
+                <Link href={href}>{name}</Link>
+              </li>
+            ))}
           </ul>
         </nav>
         <div className={css.column}>

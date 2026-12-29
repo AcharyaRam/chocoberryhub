@@ -1,53 +1,67 @@
-/* Cart at the left, the logo in the middle, menu at the right: on every page and every screen. */
+/*
+ * The logo at the left, the order and the menu together at the right: on every
+ * page, every screen, and in the open menu. They stand on the page's own
+ * margins and grow with the screen, all from --bar-tall in globals.css.
+ */
 .bar {
-  --bare: max(9.6rem, calc(18.5 * min(1vw, 1.6svh)));
   position: fixed;
   z-index: 30;
-  inset: clamp(0.75rem, 1.5vw, 1.4rem) clamp(0.9rem, 3.2vw, 4rem) auto;
+  inset: var(--bar-top) var(--bar-side) auto;
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  /* Everything below is in em, so the parts keep their proportions. */
+  font-size: calc(var(--bar-tall) * 0.355);
+  line-height: 1;
   pointer-events: none;
 }
 /* The page keeps its place when a sheet takes the scrollbar away, and so does this. */
-.bar:not([data-inside]) {
-  margin-right: 0;
-}
-:global(html:has(dialog[data-sheet][open])) .bar:not([data-inside]) {
+:global(html:has(dialog[data-sheet][open])) .bar {
   margin-right: var(--bar-gone, 0);
 }
-.bar[data-inside] {
-  margin-right: var(--bar-gone, 0);
+.right {
+  display: flex;
+  gap: 0.4em;
 }
 .pill {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  min-width: 3.25rem;
-  min-height: 3.25rem;
-  padding: 0.15em 0.95rem 0;
+  gap: 0.4em;
+  min-width: var(--bar-tall);
+  height: var(--bar-tall);
+  padding: 0.15em 0.8em 0;
   border: 2px solid var(--color-chocolate);
   border-radius: 99rem;
   background: var(--color-cream);
   color: var(--color-chocolate);
-  font-size: 1.15rem;
   font-weight: 700;
-  line-height: 1;
   cursor: pointer;
-  transition: scale 0.25s var(--ease-pour);
+  transition:
+    scale 0.25s var(--ease-pour),
+    background-color 0.3s,
+    color 0.3s;
 }
 .pill > svg {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.35em;
+  height: 1.35em;
   margin-top: -0.15em;
 }
+.home {
+  padding: 0 0.75em;
+}
+.home > svg {
+  width: auto;
+  height: calc(var(--bar-tall) * 0.7);
+  margin: 0;
+}
+/* As any button on that ground: berry on the light ones, pink on chocolate, cream on berry. */
 .menu {
-  min-width: 6.4rem;
-  padding-inline: 0.8rem;
-  border-color: var(--color-berry);
-  background: var(--color-berry);
-  color: var(--color-cream);
+  min-width: 5.3em;
+  border-color: transparent;
+  background: var(--btn) border-box;
+  color: var(--btn-text);
 }
 
 /* One word rolls over into the other, in the same spot. */
@@ -70,82 +84,37 @@
     translate: 0 0;
   }
 }
-
-/* The logo. Over a page it stands on cream. */
-.home {
-  position: absolute;
-  left: 50%;
-  padding: 0 1.1rem;
-  translate: -50%;
-  transition:
-    scale 0.25s var(--ease-pour),
-    background-color 0.25s,
-    border-color 0.25s;
+/* Its colour turns with it, from what it was on the page and back again. */
+:global(dialog[data-on="true"]) .menu {
+  animation: turn 0.45s 0.06s backwards;
 }
-.home > svg {
-  width: 9.6rem;
-  height: auto;
-  margin: 0;
-  transition: width 0.5s var(--ease-pour);
+:global(dialog[data-on="false"]) .menu {
+  background: var(--was, var(--btn)) border-box;
+  color: var(--was-text, var(--btn-text));
 }
-/* On the opening it is large, on nothing. */
-.bar:not([data-inside])[data-past="false"] .home {
-  border-color: transparent;
-  background-color: transparent;
-}
-.bar:not([data-inside])[data-past="false"] .home > svg {
-  width: var(--bare);
-}
-/* The sheet comes down over the large one, and this takes its place. */
-.bar[data-inside][data-past="false"] .home {
-  animation: take 0.4s 0.16s var(--ease-pour) backwards;
-}
-@keyframes take {
+@keyframes turn {
   from {
-    opacity: 0;
-    scale: 1.25;
+    background-color: var(--was);
+    color: var(--was-text);
   }
 }
-:global(dialog[data-on="false"]) .bar[data-past="false"] .home {
-  opacity: 0;
-  transition: opacity 0.15s;
+/* Narrow phones: all three give way a little, so they never touch. */
+@media (max-width: 24rem) {
+  .pill {
+    padding-inline: 0.55em;
+  }
+  .menu {
+    min-width: 4.7em;
+  }
+  .home > svg {
+    height: calc(var(--bar-tall) * 0.6);
+  }
 }
 .pill:active {
   scale: 0.95;
 }
 @media (hover: hover) {
   .pill:hover {
-    scale: 1.06;
-  }
-}
-@media (max-aspect-ratio: 5/4) {
-  .bar {
-    --bare: calc(26 * min(1vw, 0.75svh));
-  }
-}
-@media (max-width: 40rem) and (orientation: portrait) {
-  .bar {
-    --bare: min(36vw, 17svh);
-  }
-  .menu {
-    min-width: min(24vw, 5.9rem);
-    padding-inline: 0.5rem;
-  }
-  .home {
-    padding: 0 min(2vw, 0.6rem);
-  }
-  .home > svg {
-    width: min(31vw, 9.6rem);
-  }
-}
-/* A dessert page can be the red of this button. */
-.bar[data-over="dessert"] .menu {
-  border-color: var(--color-cream);
-}
-/* It cannot tell that the page has moved, so it is always ready for it. */
-@media (scripting: none) {
-  .bar .home {
-    border-color: var(--color-chocolate) !important;
-    background-color: var(--color-cream) !important;
+    scale: 1.05;
   }
 }

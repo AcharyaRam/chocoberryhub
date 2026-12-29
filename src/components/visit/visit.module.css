@@ -1,0 +1,192 @@
+/* The Find us page: open or not, where, and how ordering works. */
+.now,
+.where,
+.how {
+  position: relative;
+  padding-inline: clamp(1.25rem, 3.2vw, 4rem);
+}
+
+/* Open at this minute */
+.now {
+  padding-top: calc(var(--bar-room) + clamp(1rem, 2.4vw, 2.6rem));
+  padding-bottom: clamp(3.5rem, 6vw, 6.5rem);
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.now h1 {
+  color: var(--color-pink);
+  font-family: var(--font-shrikhand);
+  font-size: min(11.6vw, 22svh);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.detail {
+  margin-top: 0.7rem;
+  font-size: clamp(1.4rem, 2.1vw, 2.5rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.bar {
+  position: relative;
+  width: min(100%, 175svh);
+  margin-top: clamp(2rem, 3.6vw, 4rem);
+  rotate: -1deg;
+}
+.barNote {
+  position: relative;
+  width: max-content;
+  margin: 0.9rem 0 0 24%;
+  color: var(--color-pink);
+  font-family: var(--font-hand);
+  font-size: clamp(1.25rem, 1.9vw, 2.3rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.barNote .barArrow {
+  bottom: 40%;
+  left: calc(100% + 0.6em);
+  width: 4.4em;
+  color: var(--color-pink);
+  rotate: -38deg;
+}
+
+/* Where */
+.where {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 3rem 5vw;
+  padding-block: clamp(4.5rem, 7.5vw, 8rem);
+  background: var(--color-pink);
+  color: var(--color-chocolate);
+}
+.where address {
+  color: var(--color-berry);
+  font-family: var(--font-shrikhand);
+  font-size: min(7.6vw, 17svh);
+  font-style: normal;
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+}
+.where address span {
+  display: block;
+  white-space: nowrap;
+}
+.directions {
+  margin-top: clamp(1.5rem, 2.6vw, 2.8rem);
+}
+.contact h2 {
+  font-family: var(--font-hand);
+  font-size: clamp(1.7rem, 2.3vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1.1;
+  rotate: -3deg;
+}
+/* The same lines as in the footer and the menu. */
+.contact ul {
+  margin-top: 1rem;
+}
+.contact a {
+  display: flex;
+  width: fit-content;
+  min-height: max(2.9rem, 2.75em);
+  align-items: center;
+  gap: 0.8em;
+  padding-block: 0.3rem;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(1rem, 1.35vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.whole {
+  white-space: nowrap;
+}
+.icon {
+  width: 2.1em;
+  height: auto;
+  flex: none;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.8, 0.5, 1), scale 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@media (hover: hover) {
+  .contact a:hover .icon {
+    rotate: -8deg;
+    scale: 1.12;
+  }
+}
+
+/* How it works */
+.how {
+  padding-block: clamp(4.5rem, 7.5vw, 8rem) clamp(4rem, 6vw, 6.5rem);
+  background: var(--color-chocolate);
+  color: var(--color-cream);
+}
+.how h2 {
+  color: var(--color-pink);
+  font-family: var(--font-shrikhand);
+  font-size: clamp(2.7rem, 6.4vw, 8.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.015em;
+}
+.how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.4rem 4vw;
+  margin-block: clamp(2.2rem, 4vw, 4.5rem) clamp(2.4rem, 4vw, 4rem);
+}
+.how li {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.2vw;
+}
+.count {
+  color: var(--color-pink);
+  font-family: var(--font-shrikhand);
+  font-size: clamp(5rem, 9vw, 12rem);
+  line-height: 0.8;
+}
+.how h3 {
+  font-family: var(--font-shrikhand);
+  font-size: clamp(1.9rem, 2.9vw, 3.8rem);
+  line-height: 1;
+}
+.how li p {
+  margin-top: 0.6rem;
+  font-size: clamp(1.125rem, 1.45vw, 1.7rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Tablets and phones */
+@media (max-aspect-ratio: 5/4), (max-width: 999px) {
+  .where {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .where address {
+    font-size: 9.9vw;
+  }
+}
+@media (max-width: 760px) {
+  .now h1 {
+    font-size: 11.4vw;
+  }
+  .barNote {
+    margin-left: 0;
+  }
+  .barNote .barArrow {
+    display: none;
+  }
+  .how ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .how li {
+    gap: 1.2rem;
+  }
+  .count {
+    width: 3.6rem;
+    flex: none;
+    text-align: center;
+  }
+}

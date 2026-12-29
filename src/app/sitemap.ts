@@ -4,7 +4,7 @@ import { launched, siteUrl } from "@/data/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!launched) return [];
-  return ["", "/menu", ...menu.map(({ slug }) => `/menu/${slug}`)].map((path) => ({
+  return ["", "/desserts", ...menu.map(({ slug }) => `/desserts/${slug}`), "/parties", "/find-us"].map((path) => ({
     url: `${siteUrl}${path || "/"}`,
   }));
 }

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { addToCart } from "@/lib/cart";
-import type { Choice } from "@/lib/order";
+import { addToCart, useCart } from "@/lib/cart";
+import { keyOf, type Choice } from "@/lib/order";
+import { openCart } from "@/lib/panels";
 
-/** The dessert on the page is lifted over the cart and dropped in. */
+/** The dessert on the page is lifted over the bag and dropped in. */
 function fly(section: Element | null, slug: string) {
   const dessert = section?.querySelector(`[data-dessert="${slug}"]`);
   const header = document.querySelector("header");
@@ -44,32 +45,41 @@ function fly(section: Element | null, slug: string) {
     });
 }
 
+/** Adds what is chosen. Then the same button leads on to the order, until something else is chosen. */
 export function AddToCart({ choice, className }: { choice: Choice; className?: string }) {
-  const [added, setAdded] = useState(0);
+  const key = keyOf(choice);
+  const items = useCart();
+  const [last, setLast] = useState<{ key: string; fresh: boolean } | null>(null);
+  const added = last?.key === key && items.some((item) => keyOf(item) === key) ? last : null;
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  const showing = !added ? "add" : added.fresh ? "added" : "see";
+  const shown = (label: typeof showing) => (showing === label ? "" : "invisible");
   return (
     <>
       <Button
         className={className}
+        aria-haspopup={added ? "dialog" : undefined}
         onClick={(event) => {
+          if (added) return openCart();
           fly(event.currentTarget.closest("section"), choice.slug);
           addToCart(choice);
-          setAdded((times) => times + 1);
+          setLast({ key, fresh: true });
           window.clearTimeout(timer.current);
-          timer.current = window.setTimeout(() => setAdded(0), 1800);
+          timer.current = window.setTimeout(() => setLast({ key, fresh: false }), 1300);
         }}
       >
-        {/* Both labels are laid out, so the button never changes width. */}
+        {/* All labels are laid out, so the button never changes width. */}
         <span className="grid *:col-start-1 *:row-start-1">
-          <span className={added ? "invisible" : ""}>Add to cart</span>
-          <span aria-hidden="true" className={added ? "" : "invisible"}>
+          <span className={shown("add")}>Add to order</span>
+          <span aria-hidden="true" className={shown("added")}>
             Added
           </span>
+          <span className={shown("see")}>See your order</span>
         </span>
       </Button>
       <span role="status" className="sr-only">
-        {added > 0 && `Added to your cart${added > 1 ? ` ${added} times` : ""}`}
+        {added && "Added to your order"}
       </span>
     </>
   );

@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { add, clean, setQuantity, type CartItem, type Choice } from "./order";
 
-/** The cart lives in this browser only. Nothing is sent anywhere. */
+/** The order being put together. Visitors know it as "Your order". It lives in this browser only: nothing is sent anywhere. */
 const KEY = "chocoberry-cart";
 const EMPTY: readonly CartItem[] = [];
 
@@ -56,6 +56,14 @@ export const changeQuantity = (key: string, quantity: number) =>
   write(setQuantity(current(), key, quantity));
 
 export const emptyCart = () => write(EMPTY);
+
+/** The message WhatsApp was last opened with. Whether it was sent cannot be known, so "Your order" asks. */
+let asked = "";
+export const useAsked = () => useSyncExternalStore(subscribe, () => asked, () => "");
+export function markAsked(message: string) {
+  asked = message;
+  listeners.forEach((listener) => listener());
+}
 
 /** Tells the header something was just added, so it can come and collect it. */
 export function onAdded(welcome: () => void) {

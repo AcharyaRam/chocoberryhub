@@ -1,19 +1,32 @@
 /**
- * A slow connection, data saver, or a phone with very little memory gets the
- * drawings, already in the page, and no loader. Only Chrome and its relatives
- * say; everything else is given the 3D.
+ * Who gets the still pictures instead of the 3D, and for how long.
  *
- * "3g" is ignored on purpose: Chrome says it of fast connections whose replies
- * come from far away. And `downlink` starts at a guess of about 1.4 for every
- * new visitor, so only a figure well below that means a slow connection.
+ * "true": for good. Data saver, a 2G connection, or a phone with very little
+ * memory. Only Chrome and its relatives say; everything else is given the 3D.
+ *
+ * "for-now": Chrome says the connection is slow, which is a guess and often a
+ * wrong one: on 29 December 2026 it said 0.35 Mbps on the owner's own fast
+ * computer, and the strawberry they love was gone. So these visitors start with
+ * the pictures, and the 3D takes over by itself once it has arrived, see
+ * Opening.tsx. "3g" is ignored on purpose: Chrome says it of fast connections
+ * whose replies come from far away.
  *
  * Written as text because it also runs before anything else on the page has
- * arrived, inside INTRO_SCRIPT.
+ * arrived, inside OPENING_SCRIPT.
  */
-export const WEAK_TEST = `(function(n){var c=n.connection||{};return c.saveData===true||/2g/.test(c.effectiveType||"")||c.downlink<0.7||n.deviceMemory<=2})(navigator)`;
+export const LIGHT_TEST = `(function(n){var c=n.connection||{};return c.saveData===true||/2g/.test(c.effectiveType||"")||n.deviceMemory<=2?"true":c.downlink<0.7?"for-now":""})(navigator)`;
 
-/** The opening script marks the page, and what it decided then stands. */
-export function tooWeakFor3D() {
-  if (document.documentElement.dataset.light) return true;
-  return new Function(`return ${WEAK_TEST}`)() as boolean;
+export type Light = "" | "true" | "for-now";
+let proven = false;
+
+/** What the script at the top of the page decided stands, until the 3D has proven that it can come. */
+export function lightFor(): Light {
+  if (proven) return "";
+  return (document.documentElement.dataset.light ?? new Function(`return ${LIGHT_TEST}`)()) as Light;
+}
+
+/** It has arrived after all. */
+export function trust() {
+  proven = true;
+  delete document.documentElement.dataset.light;
 }

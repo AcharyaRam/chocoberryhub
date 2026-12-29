@@ -101,15 +101,9 @@ export function clean(saved: unknown): CartItem[] {
 export const inWords = (names: readonly string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
-/** One line, however it was typed, and not endlessly long. */
-const tidy = (text: string, most: number) => text.replace(/\s+/g, " ").trim().slice(0, most);
-
-const lines = (...parts: (string | false)[]) =>
-  parts.filter((part) => part !== false).join("\n");
-
-export function orderMessage(items: readonly CartItem[], who: { name: string; note: string }) {
-  const note = tidy(who.note, 300);
-  return lines(
+/** Nobody is asked their name: WhatsApp shows Krupa who is writing, and anything else can be added there. */
+export function orderMessage(items: readonly CartItem[]) {
+  return [
     "Hello ChocoBerry Hub, I'd like to order:",
     "",
     ...items.map((item) => {
@@ -121,9 +115,7 @@ export function orderMessage(items: readonly CartItem[], who: { name: string; no
     "",
     `Total: ₹${totalOfCart(items)}`,
     "Pickup from the stall",
-    `Name: ${tidy(who.name, 60)}`,
-    note !== "" && `Note: ${note}`,
-  );
+  ].join("\n");
 }
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -142,28 +134,24 @@ export function longDate(date: string) {
 export const todayAt = (minute: number) =>
   new Date((minute + 330) * 60000).toISOString().slice(0, 10);
 
-export type Party = { date: string; people: string; name: string; note: string };
+export type Party = { date: string; people: string };
 
 /** What still needs fixing, in the order the form asks. Empty when ready. */
-export function partyProblems({ date, people, name }: Party, today: string) {
+export function partyProblems({ date, people }: Party, today: string) {
   const problems: Partial<Record<keyof Party, string>> = {};
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.date = "Please choose a date.";
   else if (date < today) problems.date = "That date has passed. Please choose another.";
   if (!/^\d{1,4}$/.test(people.trim()) || Number(people) < 1) {
     problems.people = "Please write a number, such as 30.";
   }
-  if (!name.trim()) problems.name = "Please add your name.";
   return problems;
 }
 
-export function partyMessage({ date, people, name, note }: Party) {
-  const more = tidy(note, 300);
-  return lines(
+export function partyMessage({ date, people }: Party) {
+  return [
     "Hello ChocoBerry Hub, I'd like to ask about a party order.",
     "",
     `Date: ${longDate(date)}`,
     `People: ${Number(people)}`,
-    `Name: ${tidy(name, 60)}`,
-    more !== "" && `Note: ${more}`,
-  );
+  ].join("\n");
 }

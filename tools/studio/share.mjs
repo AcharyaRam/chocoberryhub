@@ -7,7 +7,7 @@ import { open, profileOf, wait } from "./browser.mjs";
 const sharp = createRequire(import.meta.url)("sharp");
 
 const app = join(import.meta.dirname, "../../src/app");
-const beside = { home: "", menu: "(site)/menu" };
+const beside = { home: "", menu: "(site)/desserts" };
 const trial = process.argv[2];
 
 const b = await open("share", 9391, { width: 1200, height: 630, flags: ["--force-color-profile=srgb"] });
@@ -26,7 +26,7 @@ for (const { id, y } of cards) {
     captureBeyondViewport: true,
     clip: { x: 0, y, width: 1200, height: 630, scale: 1 },
   });
-  const file = trial ? join(trial, `${id}.jpg`) : join(app, beside[id] ?? `(site)/menu/${id}`, "opengraph-image.jpg");
+  const file = trial ? join(trial, `${id}.jpg`) : join(app, beside[id] ?? `(site)/desserts/${id}`, "opengraph-image.jpg");
   const { size } = await sharp(Buffer.from(result.data, "base64")).jpeg({ quality: 84, mozjpeg: true }).toFile(file);
   console.log(id, `${Math.round(size / 1024)} KB`);
 }

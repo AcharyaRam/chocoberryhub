@@ -2,7 +2,7 @@
 .next {
   --display: var(--font-shrikhand);
   --hand: var(--font-hand);
-  padding: clamp(6.5rem, 10.5vw, 11rem) clamp(1.25rem, 3.2vw, 4rem) clamp(3.5rem, 7vw, 6rem);
+  padding: clamp(6.5rem, 10.5vw, 11rem) clamp(1.25rem, 3.2vw, 4rem) clamp(0.5rem, 1vw, 1rem);
   margin-top: -2px;
   background: var(--color-chocolate);
   overflow-x: clip;

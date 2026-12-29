@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { Listing } from "@/components/layout/Listing";
 import { MenuBoard } from "@/components/menu/MenuBoard";
-import { OpenTonight } from "@/components/menu/OpenTonight";
+import { OpenTonight } from "@/components/visit/OpenTonight";
 import { menuListing } from "@/lib/listing";
 import { sharing } from "@/lib/sharing";
 
 export const metadata: Metadata = {
-  title: "Menu",
+  title: "Desserts",
   ...sharing(
-    "Menu | ChocoBerry Hub",
+    "Desserts | ChocoBerry Hub",
     "Brownie, strawberry and fruit desserts in milk, dark, white, double and triple chocolate, with every price.",
-    "/menu",
+    "/desserts",
   ),
 };
 
-export default function MenuPage() {
+export default function DessertsPage() {
   return (
     <main>
       <Listing data={menuListing()} />

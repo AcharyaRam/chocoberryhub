@@ -34,12 +34,12 @@ export const stallListing = () => ({
     opens: "22:00",
     closes: "03:00",
   },
-  hasMenu: `${baseUrl}/menu`,
+  hasMenu: `${baseUrl}/desserts`,
   sameAs: [instagramUrl],
 });
 
 function section(line: ProductLine) {
-  const url = `${baseUrl}/menu/${line.slug}`;
+  const url = `${baseUrl}/desserts/${line.slug}`;
   return {
     "@type": "MenuSection",
     name: line.name,
@@ -63,7 +63,7 @@ export const menuListing = () => ({
   "@context": "https://schema.org",
   "@type": "Menu",
   name: "ChocoBerry Hub menu",
-  url: `${baseUrl}/menu`,
+  url: `${baseUrl}/desserts`,
   inLanguage: "en-IN",
   hasMenuSection: menu.map(section),
 });

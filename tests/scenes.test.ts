@@ -48,7 +48,7 @@ test("a picture of another chocolate always says so", () => {
   assert.deepEqual(missing, ["brownie-bowl", "brownie-waffle-cone", "brownie-waffle-bowl"].flatMap((slug) => [`${slug} double`, `${slug} triple`]));
   assert.ok(!own["fruit-dish-platter"], "the platter has one picture for all five, and does not claim a chocolate");
   assert.match(read("product/Product.tsx"), /picture\.chocolate !== chocolate \? `\$\{chocolateNames\[picture\.chocolate\]\} shown`/);
-  assert.match(read("menu/MenuBoard.tsx"), /chocolateNames\[shown\]\} shown/);
+  assert.match(read("menu/MenuBoard.tsx"), /shown !== chocolate \? `\$\{chocolateNames\[shown\]\} shown`/);
   for (const [, file] of code.matchAll(/"\.\/pictures\/([a-z-]+\.webp)"/g)) assert.ok(existsSync(`src/components/product/pictures/${file}`), file);
 });
 

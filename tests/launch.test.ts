@@ -36,7 +36,7 @@ test("Google is told all 35 products and 40 prices", () => {
 });
 
 test("every page has a sharing picture and words for it", () => {
-  for (const folder of ["", "(site)/menu/", ...menu.map(({ slug }) => `(site)/menu/${slug}/`)]) {
+  for (const folder of ["", "(site)/desserts/", ...menu.map(({ slug }) => `(site)/desserts/${slug}/`)]) {
     for (const file of ["opengraph-image.jpg", "opengraph-image.alt.txt"]) {
       assert.ok(existsSync(`src/app/${folder}${file}`), folder + file);
     }
@@ -44,7 +44,8 @@ test("every page has a sharing picture and words for it", () => {
 });
 
 test("the home page names its sharing picture, which lies a folder above it", () => {
-  const page = readFileSync("src/app/(site)/page.tsx", "utf8");
-  assert.match(page, /url: "\/opengraph-image\.jpg"/);
-  assert.ok(page.includes(readFileSync("src/app/opengraph-image.alt.txt", "utf8").trim()));
+  assert.match(readFileSync("src/app/(site)/page.tsx", "utf8"), /homePicture,/);
+  const picture = readFileSync("src/lib/sharing.ts", "utf8");
+  assert.match(picture, /url: "\/opengraph-image\.jpg"/);
+  assert.ok(picture.includes(readFileSync("src/app/opengraph-image.alt.txt", "utf8").trim()));
 });

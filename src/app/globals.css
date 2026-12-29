@@ -28,8 +28,29 @@
 }
 
 :root {
-  /* What the buttons at the top cover, for anything that must stop below them. */
-  --bar-room: calc(clamp(0.75rem, 1.5vw, 1.4rem) + 3.85rem);
+  /* The bar at the top: in line with the page's margins, and growing with the screen. */
+  --bar-side: clamp(1.25rem, 3.2vw, 4rem);
+  --bar-top: clamp(0.75rem, 1.5vw, 2.25rem);
+  --bar-tall: clamp(3.25rem, 3.6vw, 5.5rem);
+  /* What it covers, for anything that must stop below it. */
+  --bar-room: calc(var(--bar-top) + var(--bar-tall) + 0.6rem);
+}
+/* Tablets, held in the hand. */
+@media (max-width: 75rem) {
+  :root {
+    --bar-tall: 3.5rem;
+  }
+}
+/* Phones, either way up. */
+@media (max-width: 40rem), (max-height: 35rem) {
+  :root {
+    --bar-tall: 2.875rem;
+  }
+}
+@media (max-width: 22rem) {
+  :root {
+    --bar-tall: 2.75rem;
+  }
 }
 
 /* Wide enough to put words beside the 3D scene instead of above it. */

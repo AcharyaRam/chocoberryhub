@@ -30,7 +30,7 @@ export function CartPill({ onClick, ...rest }: { onClick: () => void; "data-cart
       {...rest}
       className={css.pill}
       aria-haspopup="dialog"
-      aria-label={count === 0 ? "Cart, empty" : `Cart, ${count} ${count === 1 ? "item" : "items"}`}
+      aria-label={count === 0 ? "Your order, empty" : `Your order, ${count} ${count === 1 ? "item" : "items"}`}
       onClick={onClick}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">

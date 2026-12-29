@@ -5,6 +5,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Blot, Burst, Heart, Underline } from "@/components/brand/Doodles";
+import { ButtonLink } from "@/components/ui/Button";
 import { swatches } from "@/components/ui/ChocolatePicker";
 import { chocolateNames, menu, startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
@@ -59,12 +60,12 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
             src={image.src}
             width={image.width}
             height={image.height}
-            alt={`${line.name}${shown ? ` in ${chocolateNames[shown].toLowerCase()}` : ""}, as pictured on the printed menu`}
+            alt={`${line.name}${shown ? ` in ${chocolateNames[shown].toLowerCase()}` : ""}`}
           />
         </div>
         {placeholder && (
           <p className={css.tape}>
-            <b>Placeholder</b> {shown ? `${chocolateNames[shown]} shown` : "Menu picture"}
+            <b>Placeholder</b> picture
           </p>
         )}
         <div className={css.words}>
@@ -220,9 +221,12 @@ export function DessertGrid() {
       </ul>
       {placeholder && (
         <p className={css.honest}>
-          These pictures are placeholders cut from our printed menus, not photographs. Photographs of the real desserts will replace them.
+          These pictures are placeholders, not photographs. Photographs of the real desserts will replace them.
         </p>
       )}
+      <p className={css.on}>
+        <ButtonLink href="/desserts">See every price</ButtonLink>
+      </p>
       <p className={css.every}>
         <Heart className={css.everyHeart} order={1} />
         <span>Because every bite is</span> <span>a little piece of happiness.</span>

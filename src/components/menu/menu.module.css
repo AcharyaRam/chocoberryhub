@@ -7,6 +7,9 @@
   background: var(--color-pink);
 }
 .head {
+  /* Over the pink that the filter below brings with it. */
+  position: relative;
+  z-index: 21;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -50,34 +53,6 @@
 }
 
 /* The filters. */
-.kinds {
-  position: relative;
-  z-index: 21;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem;
-  margin-top: clamp(1.4rem, 2.6vw, 2.6rem);
-  padding-inline: calc(var(--gut) - 0.3rem);
-}
-.kinds label {
-  display: flex;
-  min-height: 3rem;
-  align-items: center;
-  padding: 0.1em 1.2rem 0;
-  border-radius: 99rem;
-  font-size: 1.2rem;
-  font-weight: 700;
-  line-height: 1;
-  cursor: pointer;
-  transition:
-    background-color 0.3s,
-    color 0.3s;
-}
-.kinds label:has(:checked) {
-  background: var(--color-chocolate);
-  color: var(--color-cream);
-}
-.kinds input,
 .filter input {
   position: absolute;
   width: 1px;
@@ -85,7 +60,6 @@
   margin: 0;
   opacity: 0;
 }
-.kinds label:has(:focus-visible),
 .filter label:has(:focus-visible) {
   outline: 3px solid var(--color-chocolate);
   outline-offset: 2px;
@@ -96,7 +70,7 @@
   z-index: 20;
   top: var(--bar-room);
   min-width: 0;
-  margin-top: 0.4rem;
+  margin-top: clamp(1rem, 2.2vw, 2.2rem);
   background: var(--color-pink);
 }
 .filter::before {
@@ -420,14 +394,6 @@
 }
 /* One dessert to a row, and the chocolates over their names, all six in view. */
 @media (max-width: 47.99rem) {
-  .kinds {
-    gap: 0;
-    justify-content: space-between;
-  }
-  .kinds label {
-    padding-inline: clamp(0.4rem, 2.2vw, 0.65rem);
-    font-size: clamp(1rem, 4.3vw, 1.05rem);
-  }
   .filter > div {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));

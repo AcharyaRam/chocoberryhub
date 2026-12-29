@@ -1,6 +1,7 @@
 // Cuts pictures of the desserts out of the printed menus, with a cream edge
-// like a sticker. PLACEHOLDERS until the owner's photographs arrive. One of each
-// goes to the home page, the other chocolates to the dessert pages.
+// like a sticker. PLACEHOLDERS until the owner's photographs arrive. Each in its
+// first chocolate goes to the home page, the others to the dessert pages. The
+// Strawberry Cone is computer-made instead, by cone-stickers.mjs.
 //   node tools/studio/menu-pictures.mjs
 import { createRequire } from "node:module";
 const sharp = createRequire(import.meta.url)("sharp");
@@ -14,7 +15,6 @@ const pictures = {
   "brownie-bowl": ["brownie-bowl", 2.7, true, "23,590 34,570 60,554 95,546 118,543 150,543 185,549 215,559 236,573 245,592 243,611 233,632 215,653 190,670 165,678 135,681 105,679 85,672 66,659 47,641 33,622 24,606"],
   "brownie-waffle-cone": ["brownie-waffle-cone-and-bowl", 2.6, true, "399,254 408,275 425,283 441,300 453,322 466,336 469,350 462,385 455,420 454,434 434,538 374,538 353,434 355,420 345,390 337,355 334,340 346,330 354,305 372,285 391,278"],
   "brownie-waffle-bowl": ["brownie-waffle-cone-and-bowl", 2.7, true, "556,718 568,690 595,670 622,660 660,657 702,662 730,674 760,686 777,712 777,728 767,750 747,770 717,784 690,788 630,788 600,780 573,760 560,738"],
-  "strawberry-cone": ["strawberry-cone-and-bowl", 2.6, false, "654,264 664,275 682,300 702,320 718,337 723,350 715,395 709,435 708,446 691,550 639,550 615,446 614,436 605,395 597,355 600,335 610,318 630,292 644,275"],
   "strawberry-bowl": ["strawberry-cone-and-bowl", 2.7, true, "340,686 350,668 368,653 392,638 415,630 445,624 467,626 492,638 514,656 534,668 544,684 540,705 527,731 507,753 480,767 455,769 425,769 400,766 374,752 354,730 344,707"],
   "strawberry-in-glass": ["strawberry-glass-and-plate", 2.7, true, "456,347 480,344 502,346 521,362 545,370 570,388 583,402 581,420 571,480 562,560 552,617 540,626 436,626 426,617 418,560 405,480 392,415 390,402 405,384 430,366 448,360"],
   "strawberry-in-plate": ["strawberry-glass-and-plate", 2.1, false, "476,800 482,793 520,789 560,785 585,777 610,766 640,756 670,748 690,743 716,743 745,754 775,765 800,769 815,763 842,760 849,767 883,823 929,877 926,889 830,901 700,917 575,935 562,933 550,920 510,850"],
@@ -60,11 +60,19 @@ const extras = {
 /** The menu's own background, and the soft light around things standing on it. */
 const isGround = (r, g, b) => r > 228 && g > 196 && b > 160 && r - b > 13 && r - b < 80;
 
+/** Which chocolate the first outline of each dessert is around, where it is not the one shown first. */
+const outlined = { "brownie-bowl": "white", "brownie-waffle-bowl": "dark", "strawberry-in-glass": "dark", "strawberry-in-plate": "triple" };
+/** And which of the others takes its place on the home page. */
+const shownFirst = ["brownie-bowl-milk", "brownie-waffle-bowl-milk", "strawberry-in-glass-milk", "strawberry-in-plate-double"];
+
 const jobs = [
-  ...Object.entries(pictures).map(([slug, [menu, scale, plain, line]]) => ({ menu, scale, plain, line, file: `range/pictures/${slug}` })),
+  ...Object.entries(pictures).map(([slug, [menu, scale, plain, line]]) => ({
+    menu, scale, plain, line,
+    file: outlined[slug] ? `product/pictures/${slug}-${outlined[slug]}` : `range/pictures/${slug}`,
+  })),
   ...Object.entries(others).map(([name, [slug, plain, line]]) => {
     const [menu, scale] = pictures[slug];
-    return { menu, scale, plain, line, like: slug, file: `product/pictures/${name}` };
+    return { menu, scale, plain, line, like: slug, file: shownFirst.includes(name) ? `range/pictures/${slug}` : `product/pictures/${name}` };
   }),
   ...Object.entries(extras).map(([name, [menu, scale, plain, line]]) => ({ menu, scale, plain, line, file: `product/pictures/${name}` })),
 ];
@@ -80,7 +88,8 @@ for (const { menu, scale: asked, plain, line, like, file } of jobs) {
   const width = Math.max(...xs) + 2 - left;
   const height = Math.max(...ys) + 2 - top;
   // The size it has to match, and how much to enlarge it to get there.
-  const target = like && (await sharp(`src/components/range/pictures/${like}.webp`).metadata());
+  const template = outlined[like] ? `product/pictures/${like}-${outlined[like]}` : `range/pictures/${like}`;
+  const target = like && (await sharp(`src/components/${template}.webp`).metadata());
   const scale = target ? Math.min(target.width / (width + PAD * 2), target.height / (height + PAD * 2)) : asked;
   const art = await sharp(`docs/menus/${menu}.jpg`).extract({ left, top, width, height }).removeAlpha().raw().toBuffer();
   const path = points.map(([x, y]) => `${x - left},${y - top}`).join(" ");

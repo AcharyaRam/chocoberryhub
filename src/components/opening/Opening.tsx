@@ -14,9 +14,9 @@ import { Price } from "@/components/ui/Price";
 import { describe, findLine, priceOf } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
 import { glideTo } from "@/lib/scroll";
-import { tooWeakFor3D } from "@/lib/weak";
+import { lightFor, trust } from "@/lib/weak";
 import { CoatPicker, isCoat } from "./CoatPicker";
-import { takeParts } from "./early";
+import { bringParts, takeParts } from "./early";
 import { facts } from "./facts";
 import { reportOpening } from "./intro";
 import css from "./opening.module.css";
@@ -72,6 +72,8 @@ export function Opening() {
   const scene = useRef<OpeningScene | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "simple">("waiting");
   const [coat, setCoat] = useState<Coat>("milk");
+  /** Started with the pictures, and the 3D has arrived since. */
+  const [arrived, setArrived] = useState(false);
   /** The glass is near, so its picture is worth fetching. */
   const [close, setClose] = useState(false);
   const variant = glass.variants.find((item) => item.chocolate === coat) ?? glass.variants[0];
@@ -93,13 +95,34 @@ export function Opening() {
       reportOpening(1);
       requestAnimationFrame(() => ScrollTrigger.refresh());
     };
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || tooWeakFor3D()) {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const light = lightFor();
+    if (still || light) {
       const later = requestAnimationFrame(simplify);
+      // The strawberry in the picture comes alive in its place. Only at the top
+      // of the page: anywhere else, everything would move under the reader.
+      const upgrade = () => {
+        if (gone || window.scrollY > window.innerHeight * 0.15) return;
+        window.removeEventListener("scroll", upgrade);
+        trust();
+        setState("waiting");
+        setArrived(true);
+      };
+      if (!still && light === "for-now") {
+        bringParts().then(() => {
+          if (gone) return;
+          window.addEventListener("scroll", upgrade, { passive: true });
+          upgrade();
+        }, () => {});
+      }
       return () => {
         gone = true;
         cancelAnimationFrame(later);
+        window.removeEventListener("scroll", upgrade);
       };
     }
+    // The page has just grown longer than its pictures were.
+    if (arrived) requestAnimationFrame(() => ScrollTrigger.refresh());
 
     const timed = [...root.querySelectorAll<HTMLElement>("[data-from]")];
     const acts = [...root.querySelectorAll<HTMLElement>("[data-name]")];
@@ -191,7 +214,7 @@ export function Opening() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, []);
+  }, [arrived]);
 
   const choose = (next: string) => {
     if (!isCoat(next)) return;
@@ -270,7 +293,7 @@ export function Opening() {
               </Blot>
               <Arrow className={css.fromArrow} order={9} />
             </p>
-            <ButtonLink href="/menu">See the menu</ButtonLink>
+            <ButtonLink href="/desserts">See the desserts</ButtonLink>
           </div>
         </div>
         <div className={css.top}>
@@ -327,9 +350,7 @@ export function Opening() {
         {/* Dipped */}
         <div data-name="happy" className={`${css.act} ${css.happy}`}>
           <Spot name="happy" />
-          <h2>
-            <span>Real</span> <span>Happiness.</span>
-          </h2>
+          <h2 className="sr-only">A strawberry dipped in chocolate</h2>
           <CoatPicker value={coat} onChange={choose} />
           <picture className={css.still}>
             <img src={state === "simple" ? dippedPictures[coat].src : undefined} width={800} height={900} alt="" />

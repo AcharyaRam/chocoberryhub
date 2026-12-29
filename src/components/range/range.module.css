@@ -594,6 +594,39 @@
   text-underline-offset: 0.25em;
   cursor: pointer;
 }
+/* Something was added: the order so far, and the way to send it. */
+.after {
+  /* Beside each other where there is room, and never below the edge of a tile. */
+  position: sticky;
+  bottom: clamp(0.9rem, 1.4vw, 1.7rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  background: var(--color-pink);
+  animation: offer 0.4s var(--ease-pour) backwards;
+}
+.after > button {
+  flex: 1 0 auto;
+  min-height: 2.75rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+.after > a {
+  flex: 1 0 12rem;
+  padding-inline: 1rem;
+}
+@keyframes offer {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
 
 /* The same choices, from the bottom of a phone. */
 .sheet {
@@ -665,6 +698,10 @@
   max-width: 44rem;
   margin-top: clamp(3rem, 5vw, 5rem);
   font-size: 1.0625rem;
+}
+.on {
+  margin-top: clamp(2.4rem, 4vw, 4.5rem);
+  text-align: center;
 }
 .every {
   position: relative;

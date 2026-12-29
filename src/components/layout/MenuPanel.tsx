@@ -7,28 +7,20 @@ import { Underline } from "@/components/brand/Doodles";
 import { EmblemMarks, EmblemShape } from "@/components/brand/Emblem";
 import { Call, Instagram } from "@/components/brand/Icons";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
+import { places } from "@/data/places";
 import { callUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
-import { openCart, openParty, registerPanel } from "@/lib/panels";
+import { openCart, registerPanel } from "@/lib/panels";
 import { toTop } from "@/lib/scroll";
 import css from "./menu-panel.module.css";
 import { CartPill, HomePill, MenuPill } from "./Pills";
 import pills from "./pills.module.css";
-
-/** Where to go on this website. The dishes and their prices are on /menu. */
-const places = [
-  { name: "Home", href: "/" },
-  { name: "Desserts", href: "/menu" },
-  { name: "Makers", href: "/#makers" },
-  { name: "Parties" },
-  { name: "Find us", href: "/#visit" },
-];
 
 /** The site's menu. One sheet of chocolate covers the whole screen, then the names rise one after another. */
 export function MenuPanel() {
   const panelRef = useRef<Panel>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const path = usePathname();
-  const here = path.startsWith("/menu") ? "/menu" : path;
+  const here = path.startsWith("/desserts") ? "/desserts" : path;
   const close = () => panelRef.current?.close();
   const leaveFor = (href: string) => {
     close();
@@ -38,17 +30,17 @@ export function MenuPanel() {
     close();
     openCart();
   };
-  const party = () => {
-    close();
-    openParty();
-  };
 
   useEffect(
     () =>
       registerPanel("menu", () => {
-        // On the opening the logo is still large and bare, and has to take its cream ground here.
-        const past = document.querySelector<HTMLElement>("header[data-past]")?.dataset.past;
-        if (barRef.current) barRef.current.dataset.past = past;
+        // The button starts in the colour it had on the page, and turns from there.
+        const button = document.querySelector("header [aria-haspopup]:last-child");
+        if (button && barRef.current) {
+          const { backgroundColor, color } = getComputedStyle(button);
+          barRef.current.style.setProperty("--was", backgroundColor);
+          barRef.current.style.setProperty("--was-text", color);
+        }
         panelRef.current?.open();
       }),
     [],
@@ -61,10 +53,12 @@ export function MenuPanel() {
       ground="chocolate"
       color="var(--color-chocolate)"
       bar={
-        <div ref={barRef} className={pills.bar} data-inside="">
+        <div ref={barRef} className={pills.bar}>
           <HomePill onClick={close} />
-          <CartPill onClick={cart} />
-          <MenuPill onClick={close} open />
+          <div className={pills.right}>
+            <CartPill onClick={cart} />
+            <MenuPill onClick={close} open />
+          </div>
         </div>
       }
       print={
@@ -81,16 +75,10 @@ export function MenuPanel() {
           <ul>
             {places.map(({ name, href }) => (
               <li key={name}>
-                {href ? (
-                  <Link data-rise="name" href={href} onClick={() => leaveFor(href)} aria-current={href === here ? "page" : undefined}>
-                    <span>{name}</span>
-                    {href === here && <Underline className={css.here} order={2} />}
-                  </Link>
-                ) : (
-                  <button data-rise="name" type="button" aria-haspopup="dialog" onClick={party}>
-                    <span>{name}</span>
-                  </button>
-                )}
+                <Link data-rise="name" href={href} onClick={() => leaveFor(href)} aria-current={href === here ? "page" : undefined}>
+                  <span>{name}</span>
+                  {href === here && <Underline className={css.here} order={2} />}
+                </Link>
               </li>
             ))}
           </ul>

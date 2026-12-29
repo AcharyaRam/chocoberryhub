@@ -2,8 +2,8 @@ import type { StaticImageData } from "next/image";
 import { pictures as onTiles } from "@/components/range/pictures";
 import type { Chocolate } from "@/data/menu";
 import brownieBowlDark from "./pictures/brownie-bowl-dark.webp";
-import brownieBowlMilk from "./pictures/brownie-bowl-milk.webp";
-import brownieWaffleBowlMilk from "./pictures/brownie-waffle-bowl-milk.webp";
+import brownieBowlWhite from "./pictures/brownie-bowl-white.webp";
+import brownieWaffleBowlDark from "./pictures/brownie-waffle-bowl-dark.webp";
 import brownieWaffleBowlWhite from "./pictures/brownie-waffle-bowl-white.webp";
 import brownieWaffleConeDark from "./pictures/brownie-waffle-cone-dark.webp";
 import brownieWaffleConeWhite from "./pictures/brownie-waffle-cone-white.webp";
@@ -15,12 +15,11 @@ import strawberryBowlTriple from "./pictures/strawberry-bowl-triple.webp";
 import strawberryBowlWhite from "./pictures/strawberry-bowl-white.webp";
 import strawberryConeDark from "./pictures/strawberry-cone-dark.webp";
 import strawberryConeDouble from "./pictures/strawberry-cone-double.webp";
-import strawberryConeMilk from "./pictures/strawberry-cone-milk.webp";
 import strawberryConeTriple from "./pictures/strawberry-cone-triple.webp";
 import strawberryConeWhite from "./pictures/strawberry-cone-white.webp";
-import strawberryInGlassMilk from "./pictures/strawberry-in-glass-milk.webp";
+import strawberryInGlassDark from "./pictures/strawberry-in-glass-dark.webp";
 import strawberryInGlassWhite from "./pictures/strawberry-in-glass-white.webp";
-import strawberryInPlateDouble from "./pictures/strawberry-in-plate-double.webp";
+import strawberryInPlateTriple from "./pictures/strawberry-in-plate-triple.webp";
 import strawberry from "@/components/opening/pictures/berry-small.webp";
 
 /**
@@ -30,19 +29,19 @@ import strawberry from "@/components/opening/pictures/berry-small.webp";
  * are the same size, standing in the same place, so one can pour over another.
  */
 const pictures: Record<string, Partial<Record<Chocolate, StaticImageData>>> = {
-  "brownie-bowl": { milk: brownieBowlMilk, dark: brownieBowlDark, white: onTiles["brownie-bowl"].image },
+  "brownie-bowl": { milk: onTiles["brownie-bowl"].image, dark: brownieBowlDark, white: brownieBowlWhite },
   "brownie-waffle-cone": {
     milk: onTiles["brownie-waffle-cone"].image,
     dark: brownieWaffleConeDark,
     white: brownieWaffleConeWhite,
   },
   "brownie-waffle-bowl": {
-    milk: brownieWaffleBowlMilk,
-    dark: onTiles["brownie-waffle-bowl"].image,
+    milk: onTiles["brownie-waffle-bowl"].image,
+    dark: brownieWaffleBowlDark,
     white: brownieWaffleBowlWhite,
   },
   "strawberry-cone": {
-    milk: strawberryConeMilk,
+    milk: onTiles["strawberry-cone"].image,
     dark: strawberryConeDark,
     white: strawberryConeWhite,
     double: strawberryConeDouble,
@@ -56,11 +55,11 @@ const pictures: Record<string, Partial<Record<Chocolate, StaticImageData>>> = {
     triple: strawberryBowlTriple,
   },
   "strawberry-in-glass": {
-    milk: strawberryInGlassMilk,
-    dark: onTiles["strawberry-in-glass"].image,
+    milk: onTiles["strawberry-in-glass"].image,
+    dark: strawberryInGlassDark,
     white: strawberryInGlassWhite,
   },
-  "strawberry-in-plate": { double: strawberryInPlateDouble, triple: onTiles["strawberry-in-plate"].image },
+  "strawberry-in-plate": { double: onTiles["strawberry-in-plate"].image, triple: strawberryInPlateTriple },
 };
 
 /**

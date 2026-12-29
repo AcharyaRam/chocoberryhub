@@ -10,9 +10,10 @@ import {
 const bowl: CartItem = { slug: "brownie-bowl", chocolate: "triple", size: "large", extras: ["Gems"], quantity: 2 };
 const cone: CartItem = { slug: "strawberry-cone", chocolate: "white", extras: [], quantity: 1 };
 
+// Approved by the owner on 29 December 2026, without a name or a note.
 test("the order message reads exactly as approved", () => {
   assert.equal(
-    orderMessage([bowl, cone], { name: " Asha ", note: "" }),
+    orderMessage([bowl, cone]),
     [
       "Hello ChocoBerry Hub, I'd like to order:",
       "",
@@ -21,19 +22,13 @@ test("the order message reads exactly as approved", () => {
       "",
       "Total: ₹780",
       "Pickup from the stall",
-      "Name: Asha",
     ].join("\n"),
   );
 });
 
-test("a note is added on one line", () => {
-  const message = orderMessage([cone], { name: "Asha", note: "Around 11 PM\n\nplease & thank you" });
-  assert.ok(message.endsWith("Name: Asha\nNote: Around 11 PM please & thank you"));
-});
-
 test("orders open a chat with Krupa and survive the trip", () => {
   assert.equal(orders.phone, "7567982057");
-  const message = orderMessage([bowl], { name: "Asha & Ravi #1", note: "50% less sauce + napkins?" });
+  const message = orderMessage([bowl, cone]);
   const url = new URL(whatsappUrl(message));
   assert.equal(url.origin + url.pathname, "https://wa.me/917567982057");
   assert.equal(url.searchParams.get("text"), message);
@@ -87,17 +82,17 @@ test("a damaged or outdated cart is cleaned, never trusted", () => {
 
 test("the party message", () => {
   assert.equal(
-    partyMessage({ date: "2027-01-02", people: "030", name: "Asha", note: "" }),
-    "Hello ChocoBerry Hub, I'd like to ask about a party order.\n\nDate: Saturday, 2 January 2027\nPeople: 30\nName: Asha",
+    partyMessage({ date: "2027-01-02", people: "030" }),
+    "Hello ChocoBerry Hub, I'd like to ask about a party order.\n\nDate: Saturday, 2 January 2027\nPeople: 30",
   );
   assert.equal(longDate("2026-12-31"), "Thursday, 31 December 2026");
 });
 
 test("the party form asks for what is missing", () => {
   const today = "2026-12-27";
-  const good = { date: today, people: " 30 ", name: "Asha", note: "" };
+  const good = { date: today, people: " 30 " };
   assert.deepEqual(partyProblems(good, today), {});
-  assert.deepEqual(Object.keys(partyProblems({ date: "", people: "", name: " ", note: "" }, today)), ["date", "people", "name"]);
+  assert.deepEqual(Object.keys(partyProblems({ date: "", people: "" }, today)), ["date", "people"]);
   assert.ok(partyProblems({ ...good, date: "2026-12-26" }, today).date);
   for (const people of ["0", "-3", "2.5", "many", "1e3"]) {
     assert.ok(partyProblems({ ...good, people }, today).people, people);

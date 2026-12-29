@@ -1,50 +1,47 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef } from "react";
 import { Blot, Heart } from "@/components/brand/Doodles";
 import strawberry from "@/components/opening/pictures/berry-small.webp";
 import { placeholder } from "@/components/range/pictures";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { Field } from "@/components/ui/Field";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
 import { Price } from "@/components/ui/Price";
-import { orders, whatsappUrl } from "@/data/stall";
-import { emptyCart, useCart } from "@/lib/cart";
+import { orders } from "@/data/stall";
+import { emptyCart, markAsked, useAsked, useCart } from "@/lib/cart";
 import { keyOf, MOST, orderMessage, totalOfCart } from "@/lib/order";
-import { openParty, registerPanel } from "@/lib/panels";
+import { registerPanel } from "@/lib/panels";
 import { useNight } from "@/lib/useNight";
 import { CartRow } from "./CartRow";
 import css from "./cart.module.css";
+import { SendOrder } from "./SendOrder";
 
 /**
- * The cart, and the order it becomes. The site cannot take payment or know
- * whether the message was sent, and says so.
+ * "Your order": what was picked, the total, and one button that writes it all
+ * into WhatsApp. The site cannot take payment or know whether the message was
+ * sent, and says so.
  */
 export function CartPanel() {
   const panelRef = useRef<Panel>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
   const items = useCart();
   const { night } = useNight();
-  const [name, setName] = useState("");
-  const [note, setNote] = useState("");
-  const [nameless, setNameless] = useState(false);
-  /** WhatsApp was opened with exactly this message. */
-  const [opened, setOpened] = useState("");
+  const asked = useAsked();
 
   const close = () => panelRef.current?.close();
   const toHeading = () => headingRef.current?.focus();
-  const forget = useCallback(() => setOpened(""), []);
+  const forget = useCallback(() => markAsked(""), []);
   useEffect(() => registerPanel("cart", () => panelRef.current?.open()), []);
 
-  const message = items.length > 0 ? orderMessage(items, { name, note }) : "";
   const total = totalOfCart(items);
-  const waiting = opened !== "" && opened === message;
+  /** WhatsApp was opened with exactly this order. */
+  const waiting = asked !== "" && asked === orderMessage(items);
 
   return (
     <PouringPanel
       ref={panelRef}
-      label="Your cart"
+      label="Your order"
       ground="cream"
       color="var(--color-cream)"
       side
@@ -53,7 +50,7 @@ export function CartPanel() {
       <div className="flex min-h-full flex-col px-5 sm:px-8">
         <div className="flex h-19 shrink-0 items-center justify-between">
           <h2 ref={headingRef} tabIndex={-1} className="headline text-berry whitespace-nowrap outline-none [--size:clamp(2.1rem,9.6vw,2.9rem)]">
-            Your cart
+            Your order
           </h2>
           <Button kind="quiet" className="min-h-12! px-6!" onClick={close}>
             Close
@@ -75,8 +72,8 @@ export function CartPanel() {
               <Heart className={css.heart} order={2} />
             </p>
             <div data-rise>
-              <ButtonLink href="/menu" onClick={close}>
-                See the menu
+              <ButtonLink href="/desserts" onClick={close}>
+                See the desserts
               </ButtonLink>
             </div>
           </div>
@@ -91,44 +88,13 @@ export function CartPanel() {
             {items.some(({ quantity }) => quantity >= MOST) && (
               <p className="mt-4 text-lg leading-snug">
                 {MOST} of one dessert is the most here. For more,{" "}
-                <button
-                  type="button"
-                  aria-haspopup="dialog"
-                  className="cursor-pointer font-extrabold underline underline-offset-4"
-                  onClick={() => {
-                    close();
-                    openParty();
-                  }}
-                >
+                <Link href="/parties" onClick={close} className="font-extrabold underline underline-offset-4">
                   ask for a party order
-                </button>
+                </Link>
                 .
               </p>
             )}
-            <div data-rise className="mt-8 grid gap-7">
-              <Field
-                ref={nameRef}
-                id="cart-name"
-                label="Your name"
-                autoComplete="given-name"
-                maxLength={60}
-                value={name}
-                problem={nameless ? "Please add your name, so we know whose order it is." : undefined}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  if (event.target.value.trim()) setNameless(false);
-                }}
-              />
-              <Field
-                id="cart-note"
-                label="Note"
-                optional
-                maxLength={300}
-                value={note}
-                onChange={(event) => setNote(event.target.value)}
-              />
-            </div>
-            <p data-rise className="mt-7 mb-8 text-lg leading-snug">
+            <p data-rise className="mt-6 mb-8 text-lg leading-snug">
               Pick up from the stall. Your order is confirmed once {orders.name} replies in
               WhatsApp, where you also agree how to pay.
               {night && !night.open && (
@@ -163,37 +129,17 @@ export function CartPanel() {
                     <Button
                       onClick={() => {
                         emptyCart();
-                        setNote("");
                         forget();
                         toHeading();
                       }}
                     >
-                      Yes, clear my cart
+                      Yes, I sent it
                     </Button>
-                    <ButtonLink kind="quiet" href={whatsappUrl(message)} target="_blank" rel="noopener">
-                      Open it again
-                    </ButtonLink>
+                    <SendOrder kind="quiet">Open WhatsApp again</SendOrder>
                   </div>
                 </div>
               ) : (
-                <ButtonLink
-                  href={whatsappUrl(message)}
-                  target="_blank"
-                  rel="noopener"
-                  className="w-full shallow:w-auto shallow:flex-1"
-                  onClick={(event) => {
-                    if (!name.trim()) {
-                      event.preventDefault();
-                      setNameless(true);
-                      nameRef.current?.focus();
-                      nameRef.current?.scrollIntoView({ block: "start" });
-                      return;
-                    }
-                    setOpened(message);
-                  }}
-                >
-                  Send order on WhatsApp
-                </ButtonLink>
+                <SendOrder className="w-full shallow:w-auto shallow:flex-1" />
               )}
             </div>
           </>

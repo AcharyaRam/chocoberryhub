@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { describe, findLine, menu, startingPrice, totalOf } from "../src/data/menu.ts";
+import { describe, findLine, firstChocolate, menu, priceOf, startingPrice, totalOf } from "../src/data/menu.ts";
 
-const folder = "src/app/(site)/menu";
+const folder = "src/app/(site)/desserts";
 
 test("every dessert has its own page, and no page is left over", () => {
   for (const { slug } of menu) {
@@ -28,6 +28,17 @@ test("totals add the size and the extras", () => {
 test("starting prices are the lowest printed", () => {
   assert.deepEqual(startingPrice(findLine("brownie-bowl")), { from: 180, varies: true });
   assert.deepEqual(startingPrice(findLine("fruit-dish-platter")), { from: 300, varies: true });
+});
+
+test("every dessert is first seen in Milk where it comes in Milk, at the price it is said to start from", () => {
+  const code = readFileSync("src/components/range/pictures.ts", "utf8");
+  for (const line of menu) {
+    const first = firstChocolate(line);
+    assert.equal(first, line.variants.some(({ chocolate }) => chocolate === "milk") ? "milk" : "double", line.name);
+    assert.equal(priceOf(line.variants[0]), startingPrice(line).from, line.name);
+    const shown = code.match(new RegExp(`"${line.slug}": \\{[^}]*shown: "(\\w+)"`))?.[1];
+    if (line.slug !== "fruit-dish-platter") assert.equal(shown, first, `${line.name} is pictured in another chocolate`);
+  }
 });
 
 test("every description names its chocolate", () => {

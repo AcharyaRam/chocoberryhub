@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useState } from "react";
 import { Heart, Underline } from "@/components/brand/Doodles";
-import { wears } from "@/components/desserts/Dessert";
 import { Travelling } from "@/components/desserts/Travelling";
 import { pictureOf } from "@/components/product/pictures";
 import { Poured } from "@/components/product/Poured";
@@ -15,23 +14,16 @@ import { Price } from "@/components/ui/Price";
 import {
   chocolateNames,
   chocolates,
+  firstChocolate,
   menu,
   nameOf,
   priceOf,
   type Chocolate,
-  type Kind,
   type ProductLine,
   type SizeId,
 } from "@/data/menu";
 import { dessertHref, rememberInAddress } from "@/lib/address";
 import css from "./menu.module.css";
-
-const kinds: { id: Kind | undefined; label: string }[] = [
-  { id: undefined, label: "Everything" },
-  { id: "brownie", label: "Brownie" },
-  { id: "strawberry", label: "Strawberry" },
-  { id: "fruit", label: "Fruit" },
-];
 
 type PricesProps = { line: ProductLine; size?: SizeId; chosen?: Chocolate };
 
@@ -71,11 +63,11 @@ type SheetProps = { line: ProductLine; chosen?: Chocolate; before?: Chocolate; s
 
 /** One dessert, on a sheet of its own, with every price it has. */
 function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
-  const chocolate = chosen ?? wears[line.slug];
+  const chocolate = chosen ?? firstChocolate(line);
   const { chocolate: shown } = pictureOf(line.slug, chocolate);
   const picture = (
     <span className={css.lean}>
-      <Poured slug={line.slug} chocolate={chocolate} before={before ?? (chosen && wears[line.slug])} lazy={!first} silent />
+      <Poured slug={line.slug} chocolate={chocolate} before={before ?? (chosen && firstChocolate(line))} lazy={!first} silent />
     </span>
   );
   return (
@@ -101,7 +93,7 @@ function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
         )}
         {placeholder && (
           <p className={css.tape}>
-            <b>Placeholder</b> {shown ? `${chocolateNames[shown]} shown` : "Menu picture"}
+            <b>Placeholder</b> {shown && shown !== chocolate ? `${chocolateNames[shown]} shown` : "picture"}
           </p>
         )}
       </div>
@@ -130,33 +122,24 @@ function Sheet({ line, chosen, before, still, first, onAdd }: SheetProps) {
 
 type BoardProps = {
   chocolate?: Chocolate;
-  kind?: Kind;
-  /** The filters in the address, while this page is the one showing. */
+  /** The filter in the address, while this page is the one showing. */
   arrived?: string;
   still?: boolean;
 };
 
-function Board({ chocolate, kind, arrived, still }: BoardProps) {
-  const [choice, setChoice] = useState<{ chosen?: Chocolate; before?: Chocolate; kind?: Kind }>({
-    chosen: chocolate,
-    kind,
-  });
-  // As in Product: a link here wins over filters left from last time.
+function Board({ chocolate, arrived, still }: BoardProps) {
+  const [{ chosen, before }, setChoice] = useState<{ chosen?: Chocolate; before?: Chocolate }>({ chosen: chocolate });
+  // As in Product: a link here wins over a filter left from last time.
   const [seen, setSeen] = useState(arrived);
   if (arrived && arrived !== seen) {
     setSeen(arrived);
-    if (chocolate !== choice.chosen || kind !== choice.kind) setChoice({ chosen: chocolate, kind });
+    if (chocolate !== chosen) setChoice({ chosen: chocolate });
   }
-  const { chosen, before } = choice;
-  const lines = menu.filter(
-    (line) =>
-      (!choice.kind || line.kind === choice.kind) &&
-      (!chosen || line.variants.some((variant) => variant.chocolate === chosen)),
-  );
+  const lines = menu.filter((line) => !chosen || line.variants.some((variant) => variant.chocolate === chosen));
 
-  const choose = (next: Pick<typeof choice, "chosen" | "kind">) => {
-    setChoice({ ...next, before: next.chosen === chosen ? undefined : chosen });
-    rememberInAddress({ chocolate: next.chosen, kind: next.kind });
+  const choose = (next?: Chocolate) => {
+    setChoice({ chosen: next, before: chosen });
+    rememberInAddress({ chocolate: next });
   };
 
   const [adding, setAdding] = useState<{ line: ProductLine; closing?: boolean } | null>(null);
@@ -165,21 +148,12 @@ function Board({ chocolate, kind, arrived, still }: BoardProps) {
 
   return (
     <>
-      <fieldset className={css.kinds}>
-        <legend className="sr-only">Show</legend>
-        {kinds.map(({ id, label }) => (
-          <label key={label}>
-            <input type="radio" name="kind" checked={choice.kind === id} onChange={() => choose({ chosen, kind: id })} />
-            {label}
-          </label>
-        ))}
-      </fieldset>
       <fieldset className={css.filter}>
         <legend className="sr-only">Chocolate</legend>
         <div>
           {[undefined, ...chocolates].map((id) => (
             <label key={id ?? "any"}>
-              <input type="radio" name="chocolate" checked={chosen === id} onChange={() => choose({ chosen: id, kind: choice.kind })} />
+              <input type="radio" name="chocolate" checked={chosen === id} onChange={() => choose(id)} />
               <span aria-hidden="true" className={css.dot}>
                 <span className={css.ring} />
                 <span className={css.gap} />
@@ -225,15 +199,10 @@ function Board({ chocolate, kind, arrived, still }: BoardProps) {
 
 function BoardFromAddress() {
   const query = useSearchParams();
-  const showing = usePathname() === "/menu";
+  const showing = usePathname() === "/desserts";
   const chocolate = chocolates.find((id) => id === query.get("chocolate"));
-  const kind = kinds.find(({ id }) => id && id === query.get("kind"))?.id;
   return (
-    <Board
-      chocolate={chocolate}
-      kind={kind}
-      arrived={showing ? `${chocolate} ${kind}` : undefined}
-    />
+    <Board chocolate={chocolate} arrived={showing ? String(chocolate) : undefined} />
   );
 }
 

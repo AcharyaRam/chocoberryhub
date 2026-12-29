@@ -228,6 +228,12 @@ export function describe(line: ProductLine, variant: Variant): string {
 
 export const nameOf = (variant: Variant) => variant.printedName ?? chocolateNames[variant.chocolate];
 
+/**
+ * What a dessert is shown in until someone chooses: the first on its printed
+ * menu, Milk wherever it comes in Milk. It is always the "from" price.
+ */
+export const firstChocolate = (line: ProductLine) => line.variants[0].chocolate;
+
 /** The lowest price in a line, and whether anything costs more. */
 export function startingPrice(line: ProductLine) {
   const prices = line.variants.flatMap(({ price }) =>

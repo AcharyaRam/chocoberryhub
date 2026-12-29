@@ -9,7 +9,7 @@ export function NothingHere() {
           Nothing here but crumbs.
         </h1>
         <p className="text-xl sm:text-2xl">This page doesn’t exist, but the desserts do.</p>
-        <ButtonLink href="/menu">See the menu</ButtonLink>
+        <ButtonLink href="/desserts">See the desserts</ButtonLink>
       </section>
     </main>
   );

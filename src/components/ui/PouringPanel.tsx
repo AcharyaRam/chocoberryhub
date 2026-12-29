@@ -13,7 +13,7 @@ type Props = {
   label: string;
   ground: "berry" | "chocolate" | "cream";
   color: string;
-  /** Stand at the left on wide screens, under the cart button, instead of covering everything. */
+  /** Stand at the right on wide screens, under the order button, instead of covering everything. */
   side?: boolean;
   onClosed?: () => void;
   /** Stays where it is from the first moment to the last. */
@@ -155,7 +155,7 @@ export function PouringPanel({
         />
       )}
       <div
-        className={`absolute inset-y-0 left-0 w-full overflow-hidden ${side ? "sm:w-[34rem]" : ""}`}
+        className={`absolute inset-y-0 right-0 w-full overflow-hidden ${side ? "sm:w-[34rem]" : ""}`}
       >
         <Sheet ref={curtainRef} color={color}>
           {print}

@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { SendOrder } from "@/components/cart/SendOrder";
 import { swatches } from "@/components/ui/ChocolatePicker";
 import { Price } from "@/components/ui/Price";
 import { SizePicker } from "@/components/ui/SizePicker";
 import { nameOf, priceOf, type Chocolate, type ProductLine, type SizeId } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
-import { addToCart } from "@/lib/cart";
+import { addToCart, useCart } from "@/lib/cart";
+import { countOf, totalOfCart } from "@/lib/order";
 import { openCart } from "@/lib/panels";
 import css from "./range.module.css";
 
-/** A drop of the chosen chocolate goes up into the cart button. */
+/** A drop of the chosen chocolate goes up into the bag. */
 function dropInCart(from: Element | null, host: Element) {
   const target = document.querySelector("header [data-cart-button]");
   if (!from || !target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -42,15 +44,17 @@ type Props = {
 };
 
 /**
- * Every chocolate a dessert comes in. Pressing one puts it in the cart, using
- * the same menu, prices and cart as the rest of the site: nothing is worked
- * out here.
+ * Every chocolate a dessert comes in. Pressing one puts it in the order, which
+ * can then be sent from here. It uses the same menu, prices and order as the
+ * rest of the site: nothing is worked out here.
  */
 export function QuickAdd({ line, titleId, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<SizeId>("regular");
   const [added, setAdded] = useState<{ chocolate: Chocolate; times: number } | null>(null);
   const [fresh, setFresh] = useState(false);
+  const items = useCart();
+  const count = countOf(items);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -101,8 +105,8 @@ export function QuickAdd({ line, titleId, onClose }: Props) {
           );
         })}
       </ul>
-      <p className={css.more}>
-        {added ? (
+      {added && items.length > 0 ? (
+        <div className={css.after}>
           <button
             type="button"
             onClick={() => {
@@ -110,17 +114,25 @@ export function QuickAdd({ line, titleId, onClose }: Props) {
               openCart();
             }}
           >
-            See your cart
+            Your order: {count} {count === 1 ? "dessert" : "desserts"}, ₹{totalOfCart(items)}
           </button>
-        ) : (
+          <SendOrder
+            onSend={() => {
+              onClose();
+              openCart();
+            }}
+          />
+        </div>
+      ) : (
+        <p className={css.more}>
           <span>Tap one to add it.</span>
-        )}
-        <Link href={dessertHref(line.slug, undefined, line.sizes && size)}>
-          {line.extras.length > 0 ? "Choose extras" : "Take a closer look"}
-        </Link>
-      </p>
+          <Link href={dessertHref(line.slug, undefined, line.sizes && size)}>
+            {line.extras.length > 0 ? "Choose extras" : "Take a closer look"}
+          </Link>
+        </p>
+      )}
       <span role="status" className="sr-only">
-        {added && latest && `${line.name}, ${nameOf(latest)} added to your cart${added.times > 1 ? `. ${added.times} added so far` : ""}`}
+        {added && latest && `${line.name}, ${nameOf(latest)} added to your order${added.times > 1 ? `. ${added.times} added so far` : ""}`}
       </span>
     </div>
   );
