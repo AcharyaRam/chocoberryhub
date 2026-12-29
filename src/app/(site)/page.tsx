@@ -4,8 +4,7 @@ import { Makers } from "@/components/ending/Makers";
 import { PartyInvitation } from "@/components/ending/PartyInvitation";
 import { Listing } from "@/components/layout/Listing";
 import { Opening } from "@/components/opening/Opening";
-import { DessertGrid } from "@/components/range/DessertGrid";
-import { PureLine } from "@/components/range/PureLine";
+import { Blank, DessertGrid } from "@/components/range/DessertGrid";
 import { OpenTonight } from "@/components/visit/OpenTonight";
 import { stallListing } from "@/lib/listing";
 import { homePicture, sharing } from "@/lib/sharing";
@@ -29,7 +28,7 @@ export default function Home() {
       <Listing data={stallListing()} />
       <main>
         <Opening />
-        <PureLine />
+        <Blank />
         <DessertGrid />
         <Cone />
         <PartyInvitation />

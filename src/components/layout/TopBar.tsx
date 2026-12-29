@@ -9,8 +9,10 @@ import css from "./pills.module.css";
 /** The colour of the section now passing under the bar. */
 function groundAt(y: number) {
   // Next.js keeps pages that were left, hidden: only one main has a size.
-  const parts = [...document.querySelectorAll<HTMLElement>("main > *, footer")];
-  const under = parts.find((part) => {
+  // The still opening is several posters below one another, each with its own colour.
+  const parts = [...document.querySelectorAll<HTMLElement>('main > *, main > [data-simple="true"] [data-ground], footer')];
+  // The last one, because a section that slides over another comes after it.
+  const under = parts.findLast((part) => {
     const box = part.getBoundingClientRect();
     return box.height > 0 && box.top <= y && box.bottom > y;
   });

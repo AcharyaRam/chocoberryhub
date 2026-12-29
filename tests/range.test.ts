@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
-import { menu, nameOf, startingPrice } from "../src/data/menu.ts";
+import { findLine, menu, nameOf, startingPrice } from "../src/data/menu.ts";
 import { add, detailsOf, orderMessage, totalOfCart, type CartItem, type Choice } from "../src/lib/order.ts";
 
 const read = (file: string) => readFileSync(`src/components/range/${file}`, "utf8");
@@ -74,4 +74,23 @@ test("every dessert has a picture, labelled as a placeholder until the photograp
     else assert.ok(variants.some(({ chocolate }) => chocolate === shown), `${slug} shows a chocolate it does not come in`);
   }
   if (code.includes("PROTOTYPE")) assert.match(code, /placeholder = true/);
+});
+
+test("the glass of the opening lands in the middle box, and every dessert keeps its price and quick add", () => {
+  const code = read("DessertGrid.tsx");
+  assert.match(code, /LANDS = "strawberry-in-glass"/);
+  assert.equal(findLine("strawberry-in-glass").name, "Strawberry in Glass");
+  assert.match(code, /tiles\.splice\(1, 0,/, "second of three to a row is the middle");
+  assert.match(code, /tiles\.map\(\(line\) => \(\s*<Tile/);
+  assert.match(code, /css\.price/);
+  assert.match(code, /choose a chocolate/);
+  const css = read("range.module.css");
+  assert.match(css, /repeat\(3, minmax\(0, 1fr\)\)/);
+  assert.match(css, /data-line="strawberry-in-glass"\] \{\s*order: -1;/, "first where there is one box to a row");
+});
+
+test("no dessert is ever seen outside its box, and the ninth box leads to every price", () => {
+  assert.match(read("range.module.css").match(/\n\.picture \{([^}]*)\}/)?.[1] ?? "", /overflow: hidden;/);
+  assert.equal(menu.length % 3, 2, "three to a row leaves one box to fill");
+  assert.match(read("DessertGrid.tsx"), /css\.last\}>\s*<Link href="\/desserts">/);
 });

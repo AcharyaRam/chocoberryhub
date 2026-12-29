@@ -6,19 +6,13 @@ import type { StaticImageData } from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow, Underline } from "@/components/brand/Doodles";
-import { AddToCart } from "@/components/cart/AddToCart";
 import { ButtonLink } from "@/components/ui/Button";
-import { ChocolatePicker } from "@/components/ui/ChocolatePicker";
-import { Sheet, type Curtain } from "@/components/ui/Sheet";
-import { Price } from "@/components/ui/Price";
-import { describe, findLine, priceOf } from "@/data/menu";
-import { dessertHref } from "@/lib/address";
 import { glideTo } from "@/lib/scroll";
 import { lightFor, trust } from "@/lib/weak";
-import { CoatPicker, isCoat } from "./CoatPicker";
 import { bringParts, takeParts } from "./early";
 import { facts } from "./facts";
 import { reportOpening } from "./intro";
+import { lendGlass } from "./landing";
 import css from "./opening.module.css";
 import cornerLeft from "./pictures/corner-left.webp";
 import cornerLeftSmall from "./pictures/corner-left-small.webp";
@@ -26,9 +20,10 @@ import cornerRight from "./pictures/corner-right.webp";
 import cornerRightSmall from "./pictures/corner-right-small.webp";
 import still from "./pictures/berry.webp";
 import stillSmall from "./pictures/berry-small.webp";
-import type { Coat, OpeningScene, SpotName, Spots } from "./scene/scene";
-import { dippedPictures, glassPictures } from "./stills";
-import { actAt, FACT_TIMES, GLASS, LENGTH, MELT, part, STOPS, TURN, WORD_TIMES, type Act } from "./timeline";
+import type { OpeningScene, SpotName, Spots } from "./scene/scene";
+import { PureLine } from "./PureLine";
+import { glassPicture } from "./stills";
+import { actAt, FACT_TIMES, filledAt, FLOOD, isBrown, LAYER_WORDS, LEAVE, LENGTH, part, POUR, RISE, TURN } from "./timeline";
 
 /** On phones, twice the screen's own size is as sharp as the eye can see. */
 const SIZES = "(max-aspect-ratio: 2/3) min(55vw, 25svh), min(47vw, 75svh)";
@@ -39,8 +34,6 @@ const corner = (large: StaticImageData, small: StaticImageData) => ({
   srcSet: `${small.src} ${small.width}w, ${large.src} ${large.width}w`,
   src: large.src,
 });
-
-const glass = findLine("strawberry-in-glass");
 
 /** An empty box that tells the 3D where on the page to be. */
 const Spot = ({ name }: { name: SpotName }) => (
@@ -57,9 +50,14 @@ function Word({ className }: { className: string }) {
 }
 
 /**
- * The opening of the home page: one strawberry, from the headline, through the
- * chocolate, to the top of a Strawberry in Glass. Words sit both behind and in
- * front of the 3D, which fills the space between them.
+ * The opening of the home page: one strawberry leaves the headline, turns past
+ * four facts and goes down into the chocolate that comes up the page. On that is
+ * the big line, with three chocolates poured behind it. Below it stands an empty
+ * glass under its name, in the middle. It is filled layer by layer, with words close
+ * round it, and the strawberry lands on top. Then it turns while all the words go on
+ * up behind it, so it seems to go down. The next section slides over it, and it comes
+ * out below that one, in its box among the desserts (`landing.ts`). All of it follows the scrolling, both ways. The 3D
+ * fills the space between the words behind it and the words in front of it.
  *
  * Without movement or 3D the same parts simply follow one another down the
  * page, with still pictures.
@@ -68,15 +66,10 @@ export function Opening() {
   preload(still.src, { as: "image", imageSrcSet: SOURCES, imageSizes: SIZES, fetchPriority: "high" });
   const track = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const curtain = useRef<Curtain>(null);
   const scene = useRef<OpeningScene | null>(null);
   const [state, setState] = useState<"waiting" | "live" | "simple">("waiting");
-  const [coat, setCoat] = useState<Coat>("milk");
   /** Started with the pictures, and the 3D has arrived since. */
   const [arrived, setArrived] = useState(false);
-  /** The glass is near, so its picture is worth fetching. */
-  const [close, setClose] = useState(false);
-  const variant = glass.variants.find((item) => item.chocolate === coat) ?? glass.variants[0];
 
   useEffect(() => {
     const root = track.current;
@@ -90,6 +83,7 @@ export function Opening() {
     const simplify = () => {
       if (gone) return;
       setState("simple");
+      lendGlass(null);
       scene.current?.dispose();
       scene.current = null;
       reportOpening(1);
@@ -125,21 +119,53 @@ export function Opening() {
     if (arrived) requestAnimationFrame(() => ScrollTrigger.refresh());
 
     const timed = [...root.querySelectorAll<HTMLElement>("[data-from]")];
+    const filled = [...root.querySelectorAll<HTMLElement>("[data-at]")];
     const acts = [...root.querySelectorAll<HTMLElement>("[data-name]")];
     const set = (node: HTMLElement, name: string, value: string) => {
       if (node.dataset[name] !== value) node.dataset[name] = value;
     };
+    /**
+     * Moves parts up the page together: so many screens below their place. Set on
+     * the parts themselves. As a variable on the whole opening it would be handed
+     * down to everything in it, on every frame, and clearing that up costs a pause.
+     */
+    const ride = (group: string) => {
+      const nodes = [...root.querySelectorAll<HTMLElement>(`[data-rides="${group}"]`)];
+      let now = "";
+      return (below: number) => {
+        const next = `0 ${(below * 100).toFixed(2)}svh`;
+        if (next === now) return;
+        now = next;
+        for (const node of nodes) node.style.translate = next;
+      };
+    };
+    const moveChocolate = ride("chocolate");
+    const moveWords = ride("words");
+    const line = root.querySelector<HTMLElement>('[data-name="pure"]');
+    let poured = "";
+    /** The section of chocolate, and all that belongs to the 3D, moves with it frame by frame. */
+    const onFrame = (at: number) => {
+      const lift = part(at, LEAVE);
+      moveChocolate(1 - part(at, FLOOD) - lift);
+      moveWords(1 - lift - part(at, RISE) * (RISE[1] - RISE[0]));
+      const pour = part(at, POUR).toFixed(3);
+      if (pour !== poured) line?.style.setProperty("--pour", pour);
+      poured = pour;
+      // The strawberry goes into it, so it is behind the 3D until it covers everything.
+      set(root, "over", String(!scene.current || at >= FLOOD[1]));
+      const full = filledAt(at);
+      for (const node of filled) set(node, "on", String(full > 0 && full >= Number(node.dataset.at)));
+    };
     const follow = (progress: number) => {
       story = progress * LENGTH;
-      if (story > GLASS[0]) setClose(true);
       const act = actAt(story);
       for (const node of acts) set(node, "on", String(node.dataset.name === act));
       for (const node of timed) set(node, "on", String(story >= Number(node.dataset.from)));
+      set(root, "ground", isBrown(story) ? "chocolate" : "vanilla");
       root.style.setProperty("--go", part(story, TURN).toFixed(3));
-      const melt = part(story, MELT);
-      set(root, "ground", act === "dip" || melt > 0.42 ? "chocolate" : "vanilla");
+      if (!scene.current) onFrame(story);
       scene.current?.setStory(story);
-      curtain.current?.draw(melt);
+      scene.current?.setVisible(near && story < LENGTH);
     };
     const trigger = ScrollTrigger.create({
       trigger: root,
@@ -160,7 +186,7 @@ export function Opening() {
     window.addEventListener("pointermove", onPointer, { passive: true });
     const seen = new IntersectionObserver(([entry]) => {
       near = entry.isIntersecting;
-      scene.current?.setVisible(near);
+      scene.current?.setVisible(near && story < LENGTH);
     });
     seen.observe(surface);
 
@@ -186,17 +212,18 @@ export function Opening() {
         if (gone) return;
         reportOpening(0.2);
         const made = await createScene(surface, {
-          coat: "milk",
           story,
           parts,
           spots,
+          onFrame,
           onLost: simplify,
           onProgress: (amount) => reportOpening(0.2 + amount * 0.8),
         });
         if (gone) return made.dispose();
         scene.current = made;
         made.setStory(story);
-        made.setVisible(near);
+        made.setVisible(near && story < LENGTH);
+        lendGlass(made.paint);
         setState("live");
       } catch (error) {
         if (gone) return;
@@ -211,27 +238,18 @@ export function Opening() {
       trigger.kill();
       seen.disconnect();
       window.removeEventListener("pointermove", onPointer);
+      lendGlass(null);
       scene.current?.dispose();
       scene.current = null;
     };
   }, [arrived]);
 
-  const choose = (next: string) => {
-    if (!isCoat(next)) return;
-    setCoat(next);
-    scene.current?.setChocolate(next);
-  };
-
-  /** The Tab key can land on something from another moment, so go there. */
+  /** The Tab key can come back to the button on the first screen, so go there. */
   const travel = (event: FocusEvent<HTMLElement>) => {
     const root = track.current;
     const act = event.target.closest<HTMLElement>("[data-name]");
-    const stop = STOPS[act?.dataset.name as Act];
-    if (!root || stop === undefined || state === "simple" || !event.target.matches(":focus-visible")) return;
-    const top = root.getBoundingClientRect().top + window.scrollY;
-    const length = root.offsetHeight - window.innerHeight;
-    const melting = window.scrollY > top + (MELT[0] / LENGTH) * length;
-    if (act?.dataset.on !== "true" || melting) glideTo(top + (stop / LENGTH) * length, 0.7);
+    if (!root || !act || act.dataset.on === "true" || state === "simple" || !event.target.matches(":focus-visible")) return;
+    glideTo(root.getBoundingClientRect().top + window.scrollY, 0.7);
   };
 
   return (
@@ -241,7 +259,6 @@ export function Opening() {
       data-ground="vanilla"
       data-state={state}
       data-simple={state === "simple"}
-      data-coat={coat}
       className={css.opening}
       style={{ "--length": LENGTH } as CSSProperties}
     >
@@ -339,70 +356,33 @@ export function Opening() {
           </ul>
         </div>
 
-        {/* The dip */}
-        <div data-name="dip" className={`${css.act} ${css.dip}`}>
+        {/* The strawberry goes down into this. It comes up the page like any section, and the 3D draws its surface. */}
+        <div className={css.act}>
           <Spot name="dip" />
-          <h2>
-            <span className={css.rich}>Rich</span> <span className={css.chocolate}>Chocolate</span>
-          </h2>
         </div>
+        <div data-rides="chocolate" className={css.flood} aria-hidden="true" />
 
-        {/* Dipped */}
-        <div data-name="happy" className={`${css.act} ${css.happy}`}>
-          <Spot name="happy" />
-          <h2 className="sr-only">A strawberry dipped in chocolate</h2>
-          <CoatPicker value={coat} onChange={choose} />
-          <picture className={css.still}>
-            <img src={state === "simple" ? dippedPictures[coat].src : undefined} width={800} height={900} alt="" />
-          </picture>
-        </div>
+        <PureLine />
 
-        {/* Strawberry in Glass, being filled */}
-        <div data-name="layers" className={`${css.act} ${css.layers}`}>
-          <Spot name="glass" />
-          <h2>
-            <span className={css.layersOf}>
-              <Brush>Layers of</Brush>
-            </span>{" "}
-            <span data-from={WORD_TIMES[0]}>Freshness,</span> <span data-from={WORD_TIMES[1]}>Richness</span>{" "}
-            <span data-from={WORD_TIMES[2]}>&amp; Happiness</span>
-          </h2>
-        </div>
-
-        {/* And served */}
+        {/* The glass fills up under its name, and the words of its layers come round it one by one. Then they all go on up */}
         <div data-name="served" className={`${css.act} ${css.served}`}>
           <Spot name="served" />
           <picture className={css.glassPicture}>
-            <img
-              src={close || state === "simple" ? glassPictures[coat].src : undefined}
-              width={800}
-              height={1000}
-              alt=""
-              data-dessert={glass.slug}
-            />
+            <img src={state === "simple" ? glassPicture.src : undefined} width={800} height={1000} alt="" />
           </picture>
-          <div data-ground="vanilla" className={css.order}>
-            <h2>
-              <span>Strawberry</span> <span>in Glass</span>
-            </h2>
-            <p key={priceOf(variant)} className={css.price}>
-              <Blot>
-                <Price amount={priceOf(variant)} />
-              </Blot>
-            </p>
-            <p className={css.about}>{describe(glass, variant)}</p>
-            <ChocolatePicker line={glass} name="opening-glass" value={coat} onChange={choose} compact />
-            <div className={css.buttons}>
-              <AddToCart choice={{ slug: glass.slug, chocolate: coat, extras: [] }} />
-              <ButtonLink kind="quiet" href={dessertHref(glass.slug, coat)}>
-                Take a closer look
-              </ButtonLink>
-            </div>
-          </div>
-        </div>
-
-        <div className={css.curtain}>
-          <Sheet ref={curtain} color="var(--color-chocolate)" />
+          <h2 data-rides="words">
+            <span>Strawberry</span> <span>in Glass</span>
+          </h2>
+          <p data-rides="words" className={css.layers}>
+            <span data-at={LAYER_WORDS[0]}>
+              <Brush>Layers of</Brush>
+            </span>{" "}
+            <span data-at={LAYER_WORDS[1]}>Freshness,</span> <span data-at={LAYER_WORDS[2]}>Richness</span>{" "}
+            <span data-at={LAYER_WORDS[3]}>&amp; Happiness</span>
+          </p>
+          <p data-rides="words" className={css.spoon}>
+            <span>Grab a</span> <span>Spoon</span>
+          </p>
         </div>
       </div>
     </section>

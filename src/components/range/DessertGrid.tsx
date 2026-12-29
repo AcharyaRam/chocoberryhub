@@ -4,12 +4,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Blot, Burst, Heart, Underline } from "@/components/brand/Doodles";
+import { Arrow, Burst, Heart, Underline } from "@/components/brand/Doodles";
 import { ButtonLink } from "@/components/ui/Button";
-import { swatches } from "@/components/ui/ChocolatePicker";
 import { chocolateNames, menu, startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
 import { onOpening } from "@/components/opening/intro";
+import berry from "@/components/opening/pictures/berry-small.webp";
+import { arrive } from "./arrive";
 import { ChoicesSheet } from "./ChoicesSheet";
 import { pictures, placeholder } from "./pictures";
 import { QuickAdd } from "./QuickAdd";
@@ -17,7 +18,16 @@ import css from "./range.module.css";
 import { warmSections } from "./warm";
 
 /** Room for the choices inside the tile itself. Otherwise they come up from below. */
-const ROOMY = "(min-aspect-ratio: 5/4) and (min-width: 1000px) and (min-height: 561px)";
+const ROOMY = "(min-width: 1060px) and (min-height: 680px)";
+
+/**
+ * The dessert of the opening goes under the chocolate in the middle of the page, so
+ * it comes out in the middle box of the first row. Where there is one box to a
+ * row it is the first (see range.module.css). The rest keep the order of the menu.
+ */
+const LANDS = "strawberry-in-glass";
+const tiles = menu.filter(({ slug }) => slug !== LANDS);
+tiles.splice(1, 0, ...menu.filter(({ slug }) => slug === LANDS));
 
 type Open = { slug: string; how: "tile" | "sheet"; closing?: boolean };
 
@@ -49,9 +59,8 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
 
   return (
     <li className={css.tile} data-line={line.slug} data-kind={line.kind} data-ground="pink" data-open={inTile}>
-      <div className={css.paper} />
       <div className={css.face} inert={inTile}>
-        <div className={css.picture}>
+        <div className={css.picture} data-picture="">
           {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}
           <img
             // Before src: a copy made by warmSections would otherwise fetch it at once.
@@ -62,42 +71,31 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
             height={image.height}
             alt={`${line.name}${shown ? ` in ${chocolateNames[shown].toLowerCase()}` : ""}`}
           />
+          {line.slug === LANDS && <canvas aria-hidden="true" />}
+          {placeholder && (
+            <p className={css.tape}>Placeholder</p>
+          )}
         </div>
-        {placeholder && (
-          <p className={css.tape}>
-            <b>Placeholder</b> picture
-          </p>
-        )}
-        <div className={css.words}>
+        <div className={css.foot}>
           <h3>
             <Link href={dessertHref(line.slug)}>{line.name}</Link>
           </h3>
           <p className={css.price}>
-            <Blot>
-              {varies && <small>from</small>} ₹{from}
-            </Blot>
+            {varies && <small>from</small>} ₹{from}
           </p>
-          <p className={css.dots}>
-            <span className="sr-only">
-              Comes in {line.variants.length} chocolates
-            </span>
-            {line.variants.map(({ chocolate }) => (
-              <span key={chocolate} aria-hidden="true" style={{ background: swatches[chocolate] }} />
-            ))}
-          </p>
+          <button
+            ref={plus}
+            type="button"
+            className={`dip ${css.plus}`}
+            aria-label={`Add ${line.name}: choose a chocolate`}
+            aria-expanded={isOpen}
+            onClick={onOpen}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3V21M3 12H21" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+            </svg>
+          </button>
         </div>
-        <button
-          ref={plus}
-          type="button"
-          className={`dip ${css.plus}`}
-          aria-label={`Add ${line.name}: choose a chocolate`}
-          aria-expanded={isOpen}
-          onClick={onOpen}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4V20M4 12H20" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
-          </svg>
-        </button>
       </div>
       {inTile && (
         <div
@@ -126,7 +124,12 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
   );
 }
 
-/** All eight desserts, laid out on the chocolate like pages from the menu. */
+/** Chocolate and nothing else, between the opening and the desserts, until there is something for it. */
+export function Blank() {
+  return <div data-ground="chocolate" className={css.blank} aria-hidden="true" />;
+}
+
+/** All eight desserts, in equal boxes on the chocolate. */
 export function DessertGrid() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState<Open | null>(null);
@@ -146,28 +149,11 @@ export function DessertGrid() {
     return () => document.removeEventListener("pointerdown", away);
   }, [slug, close]);
 
-  // Each dessert is set down as its tile comes into view.
   useEffect(() => {
     const section = root.current;
     if (!section || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     gsap.registerPlugin(ScrollTrigger);
-    const context = gsap.context(() => {
-      const tiles = gsap.utils.toArray<HTMLElement>("[data-line]");
-      tiles.forEach((tile) => (tile.dataset.waiting = "true"));
-      ScrollTrigger.batch(tiles, {
-        start: "top 88%",
-        once: true,
-        onEnter: (batch) =>
-          batch.forEach((tile, i) => {
-            (tile as HTMLElement).style.setProperty("--wait", `${i * 0.09}s`);
-            delete (tile as HTMLElement).dataset.waiting;
-          }),
-      });
-    }, section);
-    return () => {
-      context.revert();
-      section.querySelectorAll<HTMLElement>("[data-waiting]").forEach((tile) => delete tile.dataset.waiting);
-    };
+    return arrive(section);
   }, []);
 
   // Once the opening is ready, get these sections ready too.
@@ -178,8 +164,8 @@ export function DessertGrid() {
       const section = root.current;
       if (amount < 1 || begun || !section || document.documentElement.dataset.light) return;
       begun = true;
-      const below: Element[] = [];
-      for (let next = section.previousElementSibling; next; next = next.nextElementSibling) below.push(next);
+      const below: Element[] = [...document.querySelectorAll('[data-name="pure"]')];
+      for (let next: Element | null = section; next; next = next.nextElementSibling) below.push(next);
       const footer = document.querySelector("footer");
       if (footer) below.push(footer);
       void warmSections(below as HTMLElement[], () => wanted);
@@ -194,21 +180,22 @@ export function DessertGrid() {
 
   return (
     <section ref={root} id="desserts" data-ground="chocolate" className={css.desserts}>
-      <header className={css.head}>
-        <h2>
-          <span>Our eight</span> <span>desserts.</span>
-        </h2>
-        <p className={css.note}>
-          More strawberries,
-          <br />
-          more happiness
-          <Underline className={css.noteLine} order={1} />
-          <Heart className={css.noteHeart} order={2} />
-          <Burst className={css.noteBurst} order={3} />
-        </p>
-      </header>
+      <p className={css.note}>
+        More strawberries,
+        <br />
+        more happiness
+        <Underline className={css.noteLine} order={1} />
+        <Heart className={css.noteHeart} order={2} />
+        <Burst className={css.noteBurst} order={3} />
+      </p>
+      <h2 className={css.head}>
+        <span>Our eight</span>{" "}
+        {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}
+        <img src={berry.src} width={berry.width} height={berry.height} alt="" loading="lazy" decoding="async" />
+        <span>desserts.</span>
+      </h2>
       <ul className={css.grid}>
-        {menu.map((line) => (
+        {tiles.map((line) => (
           <Tile
             key={line.slug}
             line={line}
@@ -218,6 +205,22 @@ export function DessertGrid() {
             onClosed={closed}
           />
         ))}
+        {/* Fills the last row where there are three to a row. Elsewhere there is a button below. */}
+        <li className={css.last}>
+          <Link href="/desserts">
+            <span className={css.lastWords}>
+              See
+              <br />
+              every
+              <br />
+              price
+            </span>
+            <span className={css.lastFoot}>
+              All desserts, all chocolates
+              <Arrow className={css.lastArrow} order={0} />
+            </span>
+          </Link>
+        </li>
       </ul>
       {placeholder && (
         <p className={css.honest}>

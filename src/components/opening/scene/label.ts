@@ -7,6 +7,7 @@ import {
   SRGBColorSpace,
 } from "three";
 import { logoShape } from "@/components/brand/logo-shape";
+import { outerAt } from "@/components/three/glass";
 
 /**
  * The name on the glass, where the printed menu shows it. Drawn from the same
@@ -45,8 +46,7 @@ function picture() {
   return canvas;
 }
 
-/** `radiusAt` is the outside of the glass at each height. */
-export function createLabel(radiusAt: (y: number) => number) {
+export function createLabel() {
   const [middle, tall, wide] = [0.78, 0.62, 0.98];
   const [across, down] = [32, 6];
   const position: number[] = [];
@@ -55,9 +55,9 @@ export function createLabel(radiusAt: (y: number) => number) {
   const index: number[] = [];
   for (let i = 0; i <= down; i++) {
     const y = middle + (0.5 - i / down) * tall;
-    const r = radiusAt(y) + 0.004;
+    const r = outerAt(y) + 0.004;
     for (let j = 0; j <= across; j++) {
-      const angle = ((j / across - 0.5) * wide) / radiusAt(middle);
+      const angle = ((j / across - 0.5) * wide) / outerAt(middle);
       position.push(Math.sin(angle) * r, y, Math.cos(angle) * r);
       normal.push(Math.sin(angle), 0, Math.cos(angle));
       uv.push(j / across, 1 - i / down);

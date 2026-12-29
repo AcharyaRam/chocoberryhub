@@ -1,9 +1,5 @@
-"use client";
-
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useEffect, useRef } from "react";
-import css from "./range.module.css";
+import type { CSSProperties } from "react";
+import css from "./pure.module.css";
 
 type Path = { path: string; end: readonly [x: number, y: number] };
 type Pour = { kind: "milk" | "dark" | "white"; wide: Path; tall: Path };
@@ -31,7 +27,7 @@ function Ribbons({ shape, box }: { shape: "wide" | "tall"; box: string }) {
   return (
     <svg viewBox={box} preserveAspectRatio="xMidYMid slice" aria-hidden="true" className={`${css.ribbons} ${css[shape]}`}>
       {pours.map(({ kind, [shape]: { path, end } }, i) => (
-        <g key={kind} className={css[kind]} style={{ "--turn": i } as React.CSSProperties}>
+        <g key={kind} className={css[kind]} style={{ "--turn": i } as CSSProperties}>
           <path d={path} pathLength={1} className={css.body} />
           <path d={path} pathLength={1} className={css.light} />
           <path d={path} pathLength={1} className={css.shine} />
@@ -51,53 +47,23 @@ function Ribbons({ shape, box }: { shape: "wide" | "tall"; box: string }) {
 }
 
 /**
- * What the melt arrives at: the line printed on the Brownie Bowl menu. It lies
- * over the last screen of the opening, so the words come in with the chocolate
- * instead of after it. The words never change; the three chocolates are poured
- * behind them.
+ * The line printed on the Brownie Bowl menu, on the chocolate the strawberry went
+ * into. The words never change; the three chocolates are poured behind them, as far
+ * as the visitor has scrolled (`--pour`).
  */
 export function PureLine() {
-  const ref = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const section = ref.current;
-    if (!section) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const follow = (self: ScrollTrigger) => {
-      // Screens scrolled since the words filled the window exactly.
-      const past = (self.scroll() - self.start) / window.innerHeight - 1;
-      // On a tall screen the chocolate has further to run before it is behind them.
-      const on = String(past > (window.innerWidth < window.innerHeight * 1.25 ? -0.1 : -0.17));
-      if (section.dataset.on !== on) section.dataset.on = on;
-      section.style.setProperty("--pour", gsap.utils.clamp(0, 1, (past + 0.1) / 0.48).toFixed(3));
-    };
-    const trigger = ScrollTrigger.create({
-      trigger: section,
-      start: "top bottom",
-      end: "bottom top",
-      onUpdate: follow,
-      onRefresh: follow,
-    });
-    section.dataset.armed = "true";
-    follow(trigger);
-    return () => trigger.kill();
-  }, []);
-
   return (
-    <section ref={ref} data-ground="chocolate" className={css.pure}>
-      <div className={css.pureStage}>
-        <Ribbons shape="wide" box="0 0 1440 900" />
-        <Ribbons shape="tall" box="0 0 390 844" />
-        <h2 className={css.pureWords}>
-          <span>
-            <span>Pure</span> <span>Chocolate.</span>
-          </span>{" "}
-          <span>
-            <span>Pure</span> <span>Happiness.</span>
-          </span>
-        </h2>
-      </div>
-    </section>
+    <div data-name="pure" data-rides="chocolate" data-ground="chocolate" className={css.pure}>
+      <Ribbons shape="wide" box="0 0 1440 900" />
+      <Ribbons shape="tall" box="0 0 390 844" />
+      <h2 className={css.words}>
+        <span>
+          <span>Pure</span> <span>Chocolate.</span>
+        </span>{" "}
+        <span>
+          <span>Pure</span> <span>Happiness.</span>
+        </span>
+      </h2>
+    </div>
   );
 }

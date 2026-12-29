@@ -45,16 +45,8 @@
   height: calc(62.5 * var(--u));
   pointer-events: none;
 }
-.act a,
-.act button,
-.act label {
+.act a {
   pointer-events: auto;
-}
-.curtain {
-  position: absolute;
-  z-index: 5;
-  inset: 0;
-  pointer-events: none;
 }
 
 /* Where the 3D goes. Set by its middle and its height. */
@@ -80,25 +72,19 @@
 }
 .dipSpot {
   --x: 50;
-  --y: 33;
-  --h: 47;
+  --y: 28.5;
+  --h: 39;
 }
-.happySpot,
-.happy .still {
-  --x: 54;
-  --y: 32;
-  --h: 45;
-}
-.glassSpot {
-  --x: 75;
-  --y: 32.6;
-  --h: 48;
+/* The glass stands in the middle. Its words are placed by it, further down. */
+.served {
+  --glass-y: 32.6;
+  --glass-h: 47;
 }
 .servedSpot,
 .glassPicture {
-  --x: 28;
-  --y: 32.6;
-  --h: 48;
+  --x: 50;
+  --y: var(--glass-y);
+  --h: var(--glass-h);
 }
 
 /*
@@ -106,24 +92,16 @@
  * only see-through, never removed: a screen reader reads the whole story, and
  * the Tab key reaches every choice (the page then travels there).
  */
-.act h2,
-.act h2 [data-from],
-.act li,
-.coats,
-.order > * {
+.act li {
   opacity: 0;
   transition:
     opacity 0.16s,
     transform 0.16s var(--ease-pour);
 }
-.act:not([data-on="true"]) :is(a, button, label) {
+.act:not([data-on="true"]) a {
   pointer-events: none;
 }
-.act[data-on="true"] h2,
-.act[data-on="true"] h2 [data-from][data-on="true"],
-.act[data-on="true"] li[data-on="true"],
-.act[data-on="true"] .coats,
-.act[data-on="true"] .order > * {
+.act[data-on="true"] li[data-on="true"] {
   opacity: 1;
   transform: none;
   transition:
@@ -462,162 +440,141 @@
   width: calc(4 * var(--u));
 }
 
-/* The dip: everything is chocolate, so the words are pink. */
-
-.dip h2 {
-  font-family: var(--display);
-  font-size: calc(17.5 * var(--u));
-  font-weight: 400;
-  line-height: 0.88;
-  letter-spacing: -0.02em;
-  color: var(--color-pink);
-}
-.dip h2 span {
+/*
+ * A plain section of chocolate, which comes up the page and goes on up. While the
+ * strawberry goes into it, it lies behind the 3D, which draws the surface near by
+ * in the same colour. After that it lies in front.
+ */
+.flood {
   position: absolute;
   z-index: 3;
-  rotate: -3deg;
-}
-.dip h2 .rich {
-  top: calc(7 * var(--u));
-  left: calc(6 * var(--u));
-}
-.dip h2 .chocolate {
-  right: calc(4 * var(--u));
-  bottom: calc(4.5 * var(--u));
-}
-
-/* White chocolate is too pale for pink words. */
-.opening[data-coat="white"] .dip h2 {
-  color: var(--color-berry);
-}
-
-/* Dipped */
-
-.coats {
-  position: absolute;
-  z-index: 3;
-  top: calc(22 * var(--u));
-  left: calc(7 * var(--u));
-  display: flex;
-  gap: calc(1.8 * var(--u));
-  transform: translateY(calc(3 * var(--u)));
-}
-.coats legend {
-  margin-bottom: calc(1.4 * var(--u));
-  font-family: var(--hand);
-  font-size: max(1.5rem, calc(3.6 * var(--u)));
-  font-weight: 700;
-  line-height: 1.1;
-}
-.coats label {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  font-size: max(1.05rem, calc(1.4 * var(--u)));
-  font-weight: 700;
-  line-height: 1.25;
-  cursor: pointer;
-}
-.coats input {
-  position: absolute;
-  opacity: 0;
-}
-.dot {
-  position: relative;
-  width: max(3.75rem, calc(5.6 * var(--u)));
-  aspect-ratio: 1;
-  margin-bottom: 0.45rem;
-  transition: scale 0.3s var(--ease-pour);
-}
-.ring,
-.gap,
-.coat {
-  position: absolute;
-  border-radius: 50%;
-}
-.ring {
   inset: 0;
-  background: var(--color-berry);
+  background: var(--color-chocolate);
+  /* The scrolling sets this. */
+  translate: 0 100svh;
+  pointer-events: none;
+  will-change: translate;
 }
-.gap {
-  inset: 5%;
-  background: var(--color-vanilla);
-}
-.coat {
-  inset: 12%;
-  /* White chocolate would melt into the page without a rim. */
-  border: 1.5px solid var(--color-chocolate);
-}
-.ring,
-.gap {
-  scale: 0.6;
-  transition: scale 0.3s var(--ease-pour);
-}
-.coats label:has(:checked) .ring,
-.coats label:has(:checked) .gap {
-  scale: 1;
-}
-.coats label:has(:focus-visible) {
-  outline: 3px solid var(--color-chocolate);
-  outline-offset: 5px;
-}
-@media (hover: hover) {
-  .coats label:hover .dot {
-    scale: 1.08;
-  }
-}
-
-/* Strawberry in Glass */
-
-.layers h2 {
-  position: absolute;
+.opening[data-over="false"] .flood {
   z-index: 1;
-  top: calc(13 * var(--u));
-  left: calc(5 * var(--u));
-  font-family: var(--display);
-  font-size: calc(8.5 * var(--u));
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  color: var(--color-berry);
 }
-.layers h2 > span {
-  display: block;
-  width: fit-content;
+
+/* Words that rise out of nothing, line by line, as the headline does. */
+.served h2 span {
+  position: absolute;
   white-space: nowrap;
 }
-.layers h2 [data-from] {
-  transform: translateY(0.35em);
+.layers > span {
+  position: absolute;
+  white-space: nowrap;
+  clip-path: inset(0 -0.3em 100%);
+  transform: translateY(100%);
+  transition:
+    clip-path 0.2s,
+    transform 0.2s;
 }
-.layersOf {
-  margin-bottom: 0.7em;
-  margin-left: -0.4em;
-  font-size: 0.38em;
+.layers > span[data-on="true"] {
+  clip-path: inset(-0.3em);
+  transform: none;
+  transition:
+    clip-path 0.8s var(--ease-pour),
+    transform 0.8s var(--ease-pour);
+}
+/*
+ * Strawberry in Glass: the dessert in the middle, its name at the top and the
+ * words of its layers close round it, all behind the glass. They come up the
+ * page with it, below the chocolate, and later go on up without it.
+ */
+.served h2,
+.layers,
+.spoon {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--color-berry);
+  /* The scrolling sets this. */
+  translate: 0 100svh;
+  /* Without this the letters are drawn anew at every step, which costs a visible pause. */
+  will-change: translate;
+}
+.served h2 span {
+  top: calc(9 * var(--u));
+  font-size: calc(7.3 * var(--u));
+}
+.served h2 span:first-child {
+  left: calc(2.2 * var(--u));
+}
+.served h2 span:last-child {
+  left: calc(55.6 * var(--u));
+}
+/*
+ * A word stands at --at, in heights of the glass from its middle, and just
+ * touches it there: the glass is 0.298 of its height to a side at the rim, and
+ * narrower towards its foot. So the words stay round it on every screen.
+ */
+.layers {
+  --type: 5.7;
+  --tuck: 1.2;
+}
+.layers > span {
+  --beside: calc(50 + (0.279 - var(--at) * 0.124) * var(--glass-h) - var(--tuck));
+  top: calc((var(--glass-y) + var(--at) * var(--glass-h)) * var(--u) - 0.5em);
+  right: calc(var(--beside) * var(--u));
+  font-size: calc(var(--type) * var(--u));
+}
+.layers > span:nth-child(1) {
+  --at: -0.19;
+  right: auto;
+  left: calc(4.4 * var(--u));
+  font-size: calc(3.2 * var(--u));
   letter-spacing: 0;
   rotate: -3deg;
-  -webkit-text-stroke: 0;
 }
-/* The still pictures share the 3D's places. The one of the glass is also what
-   flies into the cart, so it is always there, unseen. */
+.layers > span:nth-child(2) {
+  --at: -0.03;
+}
+.layers > span:nth-child(3) {
+  --at: 0.15;
+  right: auto;
+  left: calc(var(--beside) * var(--u));
+}
+.layers > span:nth-child(4) {
+  --at: 0.33;
+}
+/*
+ * It stands below the screen, and passes the middle of the glass just before the
+ * next section comes: one half at each side, tucked a little behind it.
+ */
+.spoon > span {
+  position: absolute;
+  top: calc(var(--glass-y) * var(--u) + 82svh - 0.5em);
+  right: calc((50 + 0.279 * var(--glass-h) - 1) * var(--u));
+  font-size: calc(9.6 * var(--u));
+  white-space: nowrap;
+}
+.spoon > span:last-child {
+  right: auto;
+  left: calc((50 + 0.279 * var(--glass-h) - 1) * var(--u));
+}
+/* The still pictures share the 3D's places. */
 .still,
 .glassPicture {
   position: absolute;
   z-index: 1;
-  /* Taken with a margin all round, for the drop and the shadow. */
+  display: none;
+  /* The glass was taken with a margin all round, for its shadow. */
   --all: calc(var(--h) * var(--room, 1.2));
   top: calc((var(--y) - var(--all) / 2) * var(--u));
   left: calc((var(--x) - var(--all) * 4 / 9) * var(--u));
   width: calc(var(--all) * 8 / 9 * var(--u));
   height: calc(var(--all) * var(--u));
 }
-.facts .still {
-  --room: 1;
-}
-.glassPicture {
-  opacity: 0;
-}
 .still {
-  display: none;
+  --room: 1;
 }
 .still img,
 .glassPicture img {
@@ -625,104 +582,17 @@
   height: 100%;
   object-fit: contain;
 }
-.order {
-  position: absolute;
-  z-index: 3;
-  top: 50%;
-  left: calc(53 * var(--u));
-  width: calc(40 * var(--u));
-  translate: 0 -50%;
-}
-.order > * {
-  transform: translateY(calc(3 * var(--u)));
-}
-.order h2 {
-  font-family: var(--display);
-  font-size: calc(6.6 * var(--u));
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.02em;
-  color: var(--color-berry);
-}
-.order h2 span {
-  display: block;
-}
-.price {
-  position: absolute;
-  z-index: 1;
-  top: calc(-7.6 * var(--u));
-  left: calc(-2 * var(--u));
-  font-size: calc(5 * var(--u));
-  rotate: -6deg;
-}
-.price > span > svg {
-  color: var(--color-pink);
-}
-.about {
-  max-width: 34ch;
-  margin-block: calc(1.6 * var(--u)) calc(0.8 * var(--u));
-  font-size: max(1.125rem, calc(1.5 * var(--u)));
-  line-height: 1.4;
-  text-wrap: balance;
-}
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: calc(2.2 * var(--u));
-}
 
 /* Phones held sideways: no room for anything extra, and the bar is large. */
 @media (min-aspect-ratio: 5/4) and (max-height: 560px) {
-  .about,
-  .price {
-    display: none;
-  }
   .factOne {
     top: calc(13 * var(--u));
   }
   .facts .factOne strong {
     font-size: calc(19 * var(--u));
   }
-  .dip h2 .rich {
-    top: calc(8 * var(--u));
-    left: calc(19 * var(--u));
-    font-size: 0.85em;
-  }
-  .happySpot,
-  .happy .still {
-    --y: 34;
-    --h: 40;
-  }
-  .coats {
-    top: calc(20 * var(--u));
-  }
-  .coats legend {
-    margin-bottom: 0.1rem;
-    font-size: 1rem;
-  }
-  .dot {
-    width: 2.75rem;
-    margin-bottom: 0.15rem;
-  }
-  .order {
-    top: calc(54% + 1rem);
-    left: calc(49 * var(--u));
-    width: calc(60 * var(--u));
-  }
-  .order h2 {
-    font-size: calc(5.6 * var(--u));
-  }
-  .order h2 span {
-    display: inline;
-  }
-  .buttons {
-    flex-wrap: nowrap;
-    margin-top: 0.6rem;
-  }
-  .buttons > * {
-    flex: 1 1 auto;
-    padding-inline: 1rem;
+  .served h2 span {
+    top: calc(10.5 * var(--u));
   }
 }
 
@@ -815,71 +685,40 @@
   }
 
   .dipSpot {
-    --y: 66;
-    --h: 72;
-  }
-  .dip h2 {
-    font-size: calc(17.4 * var(--u));
-  }
-  .dip h2 .rich {
-    top: calc(20 * var(--u));
-  }
-  .dip h2 .chocolate {
-    right: auto;
-    bottom: calc(19 * var(--u));
-    left: calc(3.5 * var(--u));
-  }
-
-  .happySpot,
-  .happy .still {
-    --x: 50;
-    --y: 51;
-    --h: 60;
-  }
-  /* In the middle, under the strawberry. */
-  .coats {
-    top: auto;
-    right: 0;
-    bottom: calc(6 * var(--u));
-    left: 0;
-    justify-content: center;
-    gap: calc(4 * var(--u));
-    text-align: center;
-  }
-  .coats legend {
-    width: 100%;
-    font-size: calc(5 * var(--u));
-  }
-
-  .glassSpot {
-    --x: 62;
-    --y: 86;
-    --h: 66;
-  }
-  /* In front here, so what falls into the glass passes behind the
-     words, and leaves a little room around them. */
-  .layers h2 {
-    z-index: 3;
-    -webkit-text-stroke: 0.09em var(--color-vanilla);
-    paint-order: stroke fill;
-    top: calc(14 * var(--u));
-    font-size: calc(12 * var(--u));
-    line-height: 1;
-  }
-  .servedSpot,
-  .glassPicture {
-    --x: 25;
-    --y: 70;
+    --y: 62;
     --h: 64;
   }
-  .order {
-    left: calc(51 * var(--u));
-    width: calc(45 * var(--u));
+}
+@media (max-aspect-ratio: 1/1) {
+  .served {
+    --glass-y: 81;
+    --glass-h: 57;
   }
-  .price {
-    top: calc(-13 * var(--u));
-    left: 0;
-    font-size: calc(6.6 * var(--u));
+  .served h2 span {
+    top: calc(15 * var(--u));
+    font-size: calc(13 * var(--u));
+  }
+  .served h2 span:first-child {
+    left: calc(5 * var(--u));
+  }
+  .served h2 span:last-child {
+    top: calc(27.5 * var(--u));
+    left: calc(36 * var(--u));
+  }
+  .layers {
+    --type: 5.2;
+  }
+  .layers > span:nth-child(1) {
+    left: calc(3.6 * var(--u));
+    font-size: calc(3.4 * var(--u));
+  }
+}
+/* Nearly square windows are wide enough for the words beside the glass. */
+@media (min-aspect-ratio: 1001/1000) and (max-aspect-ratio: 5/4) {
+  .served {
+    --u: 1vw;
+    top: calc(50% - 31.25 * var(--u));
+    height: calc(62.5 * var(--u));
   }
 }
 
@@ -889,7 +728,7 @@
   .opening {
     --u: min(1vw, 0.462svh);
     /* A thumb covers less ground than a wheel. */
-    --pace: 0.76;
+    --pace: 0.8;
   }
   .act {
     top: calc(50% - 108 * var(--u));
@@ -1032,102 +871,56 @@
   }
 
   .dipSpot {
-    --y: 104;
-    --h: 88;
+    --y: 96;
+    --h: 78;
   }
-  .dip h2 {
-    font-size: calc(33 * var(--u));
+  .served {
+    --glass-y: 125;
+    --glass-h: 84;
   }
-  .dip h2 .rich {
-    top: calc(28 * var(--u));
-    left: calc(6 * var(--u));
+  .served h2 span {
+    top: calc(26.5 * var(--u));
+    font-size: calc(14.4 * var(--u));
   }
-  .dip h2 .chocolate {
-    bottom: calc(52 * var(--u));
-    left: calc(3 * var(--u));
-    font-size: 0.555em;
+  .served h2 span:first-child {
+    left: calc(4 * var(--u));
   }
-
-  .happySpot,
-  .happy .still {
-    --x: 51;
-    --y: 86;
-    --h: 92;
+  .served h2 span:last-child {
+    top: calc(40 * var(--u));
+    left: calc(24 * var(--u));
   }
-  .coats {
-    right: 0;
-    bottom: calc(12 * var(--u));
-    left: 0;
-    justify-content: center;
-    gap: calc(5 * var(--u));
-    padding: 0;
-    font-size: 1.1rem;
+  /* No room beside the glass for letters this big: one line, read as it comes out above. */
+  .spoon {
     text-align: center;
   }
-  .coats legend {
-    width: 100%;
-    font-size: calc(6 * var(--u));
-  }
-
-  .glassSpot {
-    --x: 50;
-    --y: 148;
-    --h: 90;
-  }
-  .layers h2 {
-    top: calc(27 * var(--u));
-    left: calc(6 * var(--u));
-    font-size: calc(14 * var(--u));
-    line-height: 1;
-  }
-  .layersOf {
-    margin-bottom: 0.35em;
-    margin-left: -0.25em;
-    font-size: 0.42em;
-  }
-  .servedSpot,
-  .glassPicture {
-    --x: 50;
-    --y: 68;
-    --h: 74;
-  }
-  .order {
-    top: auto;
-    bottom: calc(6 * var(--u));
-    left: calc(5 * var(--u));
-    width: calc(90 * var(--u));
-    translate: none;
-  }
-  .order h2 {
-    font-size: calc(13 * var(--u));
-  }
-  .price {
-    top: calc(10 * var(--u));
-    right: calc(2 * var(--u));
+  .spoon > span,
+  .spoon > span:last-child {
+    position: relative;
+    right: auto;
     left: auto;
-    font-size: calc(9.5 * var(--u));
+    font-size: calc(13.2 * var(--u));
   }
-  .about {
-    display: none;
+  .spoon > span:last-child {
+    margin-left: 0.12em;
   }
-  .buttons {
-    flex-wrap: nowrap;
-    gap: 0.6rem;
-    margin-top: calc(4 * var(--u));
+  /* Beside the rim there is little room, so the words stand where the dessert is slim. */
+  .layers > span:nth-child(1) {
+    --at: -0.415;
+    left: calc(3.5 * var(--u));
+    font-size: calc(4 * var(--u));
   }
-  .buttons > * {
-    flex: 1 1 auto;
-    padding-inline: 1rem;
+  .layers > span:nth-child(2) {
+    --type: 5.9;
+    --at: -0.3;
+    --tuck: 14;
   }
-}
-
-/* Short phones: the same poster is smaller, but thumbs are not. */
-@media (max-width: 40rem) and (max-height: 740px) and (orientation: portrait) {
-  .coats {
-    bottom: calc(4 * var(--u));
+  .layers > span:nth-child(3) {
+    --type: 5.3;
+    --at: 0.06;
   }
-  .dot {
-    width: 3.25rem;
+  .layers > span:nth-child(4) {
+    --type: 4.6;
+    --at: 0.42;
   }
 }
 
@@ -1138,7 +931,7 @@
  */
 :global([data-light]) .opening,
 .opening[data-simple="true"] {
-  /* Nothing parts here, wherever the page was when the 3D gave up. */
+  /* Nothing moves here, wherever the page was when the 3D gave up. */
   --go: 0 !important;
   height: auto;
 }
@@ -1155,37 +948,25 @@
   left: auto;
   margin-inline: auto;
 }
-:global([data-light]) :is(.canvas, .curtain, .dip, .layers),
-.opening[data-simple="true"] :is(.canvas, .curtain, .dip, .layers) {
+:global([data-light]) :is(.canvas, .flood, .spoon, .act:not([data-name])),
+.opening[data-simple="true"] :is(.canvas, .flood, .spoon, .act:not([data-name])) {
   display: none;
 }
-:global([data-light]) .still,
-.opening[data-simple="true"] .still {
+:global([data-light]) :is(.still, .glassPicture),
+.opening[data-simple="true"] :is(.still, .glassPicture) {
   display: block;
 }
-:global([data-light]) .glassPicture,
-.opening[data-simple="true"] .glassPicture {
+:global([data-light]) :is(.act li, .act h2 span, .layers > span, .hero > p, .buy),
+.opening[data-simple="true"] :is(.act li, .act h2 span, .layers > span, .hero > p, .buy) {
   opacity: 1;
-}
-:global([data-light]) :is(.act h2, .act li, .coats, .order > *, .hero > p, .buy),
-.opening[data-simple="true"] :is(.act h2, .act li, .coats, .order > *, .hero > p, .buy) {
-  opacity: 1;
+  clip-path: none;
   transform: none;
 }
-:global([data-light]) .act :is(a, button, label),
-.opening[data-simple="true"] .act :is(a, button, label) {
+:global([data-light]) :is(.served h2, .layers),
+.opening[data-simple="true"] :is(.served h2, .layers) {
+  translate: none !important;
+}
+:global([data-light]) .act a,
+.opening[data-simple="true"] .act a {
   pointer-events: auto;
-}
-/* No pool of chocolate below the strawberry, so the choice moves up to it. */
-@media (max-aspect-ratio: 5/4) {
-  :global([data-light]) .coats,
-  .opening[data-simple="true"] .coats {
-    bottom: calc(24 * var(--u));
-  }
-}
-@media (max-aspect-ratio: 2/3), (max-width: 40rem) and (orientation: portrait) {
-  :global([data-light]) .coats,
-  .opening[data-simple="true"] .coats {
-    bottom: calc(44 * var(--u));
-  }
 }

@@ -23,7 +23,6 @@ import {
   type Side,
 } from "three";
 import { basePoint, random, smoothstep } from "./shape";
-import { GLASS_STEPS } from "./steps";
 import { Thread } from "./thread";
 
 /**
@@ -37,14 +36,18 @@ const HEIGHT = 2.3;
 const FLOOR = 0.16;
 const WALL = 0.045;
 
-const outerAt = (y: number) => MathUtils.lerp(0.7, 0.98, y / HEIGHT);
+/** The outside of the glass at each height. */
+export const outerAt = (y: number) => MathUtils.lerp(0.7, 0.98, y / HEIGHT);
 const innerAt = (y: number) => outerAt(y) - WALL;
 
 /** Where the whole strawberry comes to rest, and how big it is. */
 export const TOPPING = { y: 2.99, scale: 0.36 };
 
-export const within = (q: number, [from, to]: readonly [number, number]) =>
-  MathUtils.clamp((q - from) / (to - from), 0, 1);
+type Span = readonly [from: number, to: number];
+/** When each part happens, in seconds. */
+export type GlassSteps = Record<"cream1" | "halves1" | "cream2" | "halves2" | "cream3" | "chunks", Span>;
+
+const within = (at: number, [from, to]: Span) => MathUtils.clamp((at - from) / (to - from), 0, 1);
 
 /** Height still to fall, for something dropped from above. Ends in a small hop. */
 export function fall(t: number, height = 5.4) {
@@ -207,8 +210,8 @@ type Piece = {
   position: Vector3;
   rotation: Quaternion;
   size: number;
-  /** Its own part of the scroll. */
-  time: [number, number];
+  /** Its own part of the filling. */
+  time: Span;
   spin: number;
 };
 
@@ -231,11 +234,11 @@ class Pieces {
     mesh.castShadow = true;
   }
 
-  update(q: number) {
-    if (q === this.last) return;
-    this.last = q;
+  update(at: number) {
+    if (at === this.last) return;
+    this.last = at;
     this.pieces.forEach((piece, i) => {
-      const t = within(q, piece.time);
+      const t = within(at, piece.time);
       const drop = fall(t);
       this.place.copy(piece.position);
       this.place.y += drop;
@@ -249,8 +252,8 @@ class Pieces {
 }
 
 /** Gives piece number i of n its own start inside a step, so they overlap. */
-function staggered([from, to]: readonly [number, number], i: number, n: number): [number, number] {
-  const each = (to - from) * 0.5;
+function staggered([from, to]: Span, i: number, n: number): Span {
+  const each = (to - from) * 0.6;
   const start = from + (to - from - each) * (n > 1 ? i / (n - 1) : 0);
   return [start, start + each];
 }
@@ -311,7 +314,7 @@ function glassMaterial(side: Side) {
 
 export type GlassColours = { cream: Color; solid: Color };
 
-export function createGlass(small: boolean) {
+export function createGlass(small: boolean, { cream, solid }: GlassColours, steps: GlassSteps) {
   const vary = random(41);
   const group = new Group();
   const contents = new Group();
@@ -319,6 +322,7 @@ export function createGlass(small: boolean) {
 
   // Cream -----------------------------------------------------------------
   const creamMaterial = new MeshPhysicalMaterial({
+    color: cream,
     roughness: 0.42,
     clearcoat: 0.35,
     clearcoatRoughness: 0.3,
@@ -333,16 +337,16 @@ export function createGlass(small: boolean) {
   contents.add(...creams.map((cream) => cream.mesh));
 
   // Behind the strawberries, so the glass is packed and not see-through.
-  const coreMaterial = new MeshPhysicalMaterial({ roughness: 0.5, envMapIntensity: 0.7, side: DoubleSide });
+  const coreMaterial = new MeshPhysicalMaterial({ color: solid.clone().lerp(cream, 0.35), roughness: 0.5, envMapIntensity: 0.7, side: DoubleSide });
   const cores = [
-    { cream: new Cream(coreMaterial, 0.46, 1.16, 0, 0, 0.2), step: GLASS_STEPS.halves1 },
-    { cream: new Cream(coreMaterial, 1.28, 1.97, 0, 0, 0.2), step: GLASS_STEPS.halves2 },
+    { cream: new Cream(coreMaterial, 0.46, 1.16, 0, 0, 0.2), step: steps.halves1 },
+    { cream: new Cream(coreMaterial, 1.28, 1.97, 0, 0, 0.2), step: steps.halves2 },
   ];
   contents.add(...cores.map((core) => core.cream.mesh));
 
   // Strawberry halves -----------------------------------------------------
   const halves: Piece[] = [];
-  const ring = (count: number, y: number, step: readonly [number, number], turn: number) => {
+  const ring = (count: number, y: number, step: Span, turn: number) => {
     const wide = (innerAt(y) - 0.045) / 0.78;
     for (let i = 0; i < count; i++) {
       const order = (i * 4) % count;
@@ -355,8 +359,8 @@ export function createGlass(small: boolean) {
       });
     }
   };
-  ring(9, 0.8, GLASS_STEPS.halves1, 0.1);
-  ring(10, 1.61, GLASS_STEPS.halves2, 0.4);
+  ring(9, 0.8, steps.halves1, 0.1);
+  ring(10, 1.61, steps.halves2, 0.4);
   const half = new Pieces(
     new InstancedMesh(
       halfGeometry(),
@@ -374,13 +378,14 @@ export function createGlass(small: boolean) {
 
   // Chocolate beads in the gaps --------------------------------------------
   const solidMaterial = new MeshPhysicalMaterial({
+    color: solid,
     roughness: 0.3,
     clearcoat: 0.8,
     clearcoatRoughness: 0.12,
     envMapIntensity: 0.95,
   });
   const beads: Piece[] = [];
-  const seam = (y: number, step: readonly [number, number], count: number) => {
+  const seam = (y: number, step: Span, count: number) => {
     for (let i = 0; i < count; i++) {
       const size = 0.032 + vary() * 0.03;
       const angle = ((i + vary() * 0.7) / count) * TAU;
@@ -395,12 +400,12 @@ export function createGlass(small: boolean) {
       });
     }
   };
-  const [first, second] = [GLASS_STEPS.halves1, GLASS_STEPS.halves2];
+  const [first, second] = [steps.halves1, steps.halves2];
   const count = small ? 34 : 44;
-  seam(0.53, [first[0], first[0] + 0.08], count);
-  seam(1.05, [first[1] - 0.06, first[1] + 0.02], count);
-  seam(1.36, [second[0], second[0] + 0.08], count);
-  seam(1.86, [second[1] - 0.06, second[1] + 0.02], count);
+  seam(0.53, [first[0], first[0] + 0.55], count);
+  seam(1.05, [first[1] - 0.45, first[1] + 0.1], count);
+  seam(1.36, [second[0], second[0] + 0.55], count);
+  seam(1.86, [second[1] - 0.45, second[1] + 0.1], count);
   const bead = new Pieces(
     new InstancedMesh(new SphereGeometry(1, 16, 12), solidMaterial, beads.length),
     beads,
@@ -411,6 +416,7 @@ export function createGlass(small: boolean) {
   chunkGeometry.computeVertexNormals();
   // Flat faces mirror whole lights at once, so these are kept duller.
   const chunkMaterial = new MeshPhysicalMaterial({
+    color: solid,
     roughness: 0.52,
     clearcoat: 0.18,
     clearcoatRoughness: 0.4,
@@ -430,7 +436,7 @@ export function createGlass(small: boolean) {
         new Euler((vary() - 0.5) * 1.5, vary() * TAU, (vary() - 0.5) * 1.5),
       ),
       size: 0.062 + vary() * 0.042,
-      time: staggered(GLASS_STEPS.chunks, i, heap),
+      time: staggered(steps.chunks, i, heap),
       spin: 2 + vary() * 3,
     });
   }
@@ -452,14 +458,14 @@ export function createGlass(small: boolean) {
   const shadowMaterial = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { strength: { value: 0 }, spread: { value: 1 }, tint: { value: new Color("#8d1f36") } },
+    uniforms: { tint: { value: new Color("#8d1f36") } },
     vertexShader: `varying vec2 at;
       void main() { at = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float strength, spread; uniform vec3 tint; varying vec2 at;
+    fragmentShader: `uniform vec3 tint; varying vec2 at;
       void main() {
-        float r = length(at - vec2(0.22, 0.05)) / spread;
+        float r = length(at - vec2(0.22, 0.05));
         float soft = exp(-r * r * 0.85) * 0.34 + exp(-pow(length(at) / 0.72, 6.0)) * 0.3;
-        gl_FragColor = vec4(tint, soft * strength);
+        gl_FragColor = vec4(tint, soft);
         #include <colorspace_fragment>
       }`,
   });
@@ -467,27 +473,18 @@ export function createGlass(small: boolean) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.renderOrder = 1;
 
-  const pours = [GLASS_STEPS.cream1, GLASS_STEPS.cream2, GLASS_STEPS.cream3];
+  const pours = [steps.cream1, steps.cream2, steps.cream3];
 
   return {
     group,
-    /** Stay outside the turning group. */
-    extras: [stream, shadow],
-    /** Follows the scroll, forwards or backwards. */
-    pose(q: number, time: number) {
-      const showing = q > GLASS_STEPS.arrive[0];
-      group.visible = shadow.visible = showing;
+    shadow,
+    /** The chocolate being poured. It stays outside the turning group. */
+    stream,
+    /** How far the glass is filled, in the count of the steps it was given. It runs backwards too. */
+    pose(at: number, time: number) {
       stream.visible = false;
-      if (!showing) return;
-      const arrive = within(q, GLASS_STEPS.arrive);
-      const above = 5.6 * (1 - arrive) ** 3;
-      group.position.y = above;
-      group.rotation.y = 0.35 + q * 1.5 + time * 0.12;
-      shadowMaterial.uniforms.strength.value = Math.exp(-above * 1.4);
-      shadowMaterial.uniforms.spread.value = 1 + above * 0.5;
-
       pours.forEach((step, i) => {
-        const t = within(q, step);
+        const t = within(at, step);
         const amount = smoothstep(0.16, 0.92, t);
         creams[i].fill(amount);
         if (t <= 0 || t >= 1) return;
@@ -496,7 +493,7 @@ export function createGlass(small: boolean) {
         const bottom = MathUtils.lerp(6.5, surface, Math.min(1, t / 0.2) ** 2);
         if (top - bottom < 0.02) return;
         stream.visible = true;
-        stream.position.set(0.05, above, 0);
+        stream.position.x = 0.05;
         thread.shape(top, bottom - 0.03, (along) => {
           const y = top + (bottom - top) * along;
           const flare = t > 0.2 ? 0.16 * Math.exp(-(y - bottom) / 0.07) : 0;
@@ -504,22 +501,10 @@ export function createGlass(small: boolean) {
           return (0.075 + 0.008 * Math.sin(y * 5 + time * 9)) * tail + flare;
         });
       });
-
-      cores.forEach(({ cream, step }) => cream.fill(smoothstep(0.25, 0.95, within(q, step))));
-      half.update(q);
-      bead.update(q);
-      chunk.update(q);
-    },
-    paint({ cream, solid }: GlassColours) {
-      creamMaterial.color.copy(cream);
-      solidMaterial.color.copy(solid);
-      chunkMaterial.color.copy(solid);
-      coreMaterial.color.copy(solid).lerp(cream, 0.35);
-      // White chocolate glows from within, or its shaded side turns beige.
-      const glow = 0.42 * smoothstep(0.3, 0.7, solid.r);
-      for (const material of [creamMaterial, solidMaterial, chunkMaterial, coreMaterial]) {
-        material.emissive.copy(material.color).multiplyScalar(glow);
-      }
+      cores.forEach(({ cream, step }) => cream.fill(smoothstep(0.25, 0.95, within(at, step))));
+      half.update(at);
+      bead.update(at);
+      chunk.update(at);
     },
     dispose() {
       for (const pieces of [half, bead, chunk]) pieces.mesh.dispose();

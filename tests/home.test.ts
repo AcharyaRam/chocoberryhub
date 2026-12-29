@@ -10,7 +10,7 @@ const layout = read("app/(site)/layout.tsx");
 
 test("the home page holds every section, in order", () => {
   const sections = [...home.slice(home.indexOf("<main>")).matchAll(/<([A-Z]\w+) \/>/g)].map(([, name]) => name);
-  assert.deepEqual(sections, ["Opening", "PureLine", "DessertGrid", "Cone", "PartyInvitation", "Makers", "OpenTonight"]);
+  assert.deepEqual(sections, ["Opening", "Blank", "DessertGrid", "Cone", "PartyInvitation", "Makers", "OpenTonight"]);
   assert.match(home, /<Listing data=\{stallListing\(\)\} \/>/, "Google is still told about the stall");
 });
 
@@ -61,7 +61,7 @@ test("there is one logo, in one place, and every window opens with the same shee
       .sort();
   assert.deepEqual(uses(/<Logo\b/), ["components/layout/Pills.tsx"]);
   assert.deepEqual(uses(/<HomePill\b/), ["components/layout/MenuPanel.tsx", "components/layout/TopBar.tsx"]);
-  assert.deepEqual(uses(/import \{ Sheet\b/), ["components/opening/Opening.tsx", "components/ui/PouringPanel.tsx"]);
+  assert.deepEqual(uses(/import \{ Sheet\b/), ["components/ui/PouringPanel.tsx"]);
   // The owner turned the drips down, first between sections and then here.
   assert.deepEqual(uses(/<(MeltEdge|DripCurtain)\b/), []);
 });

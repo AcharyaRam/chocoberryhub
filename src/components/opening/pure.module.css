@@ -1,0 +1,209 @@
+/*
+ * "Pure Chocolate. Pure Happiness.", with three chocolates poured behind it. It lies
+ * on the chocolate of the opening and moves up the page with it, so the pouring
+ * never shows above its edge.
+ */
+.pure {
+  --display: var(--font-shrikhand);
+  --hand: var(--font-hand);
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  /* The scrolling sets this, and how much is poured. */
+  translate: 0 100svh;
+  --pour: 0;
+  pointer-events: none;
+  will-change: translate;
+}
+.words {
+  position: relative;
+  padding-bottom: 0.3em;
+  color: var(--color-pink);
+  font-family: var(--display);
+  font-size: min(11vw, 23svh);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  text-align: center;
+  /* The chocolate parts around the letters, so nothing behind can hide them. */
+  -webkit-text-stroke: 0.15em var(--color-chocolate);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+}
+.words > span {
+  display: block;
+  transition:
+    opacity 0.3s,
+    transform 0.75s var(--ease-pour);
+}
+.words > span:last-child {
+  transition-delay: 0.12s;
+}
+.pure:not([data-on="true"]) .words > span {
+  opacity: 0;
+  transform: translateY(0.45em) rotate(1.5deg);
+  transition-duration: 0.12s;
+  transition-delay: 0s;
+}
+.ribbons {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* In a nearly square window it is a little smaller, or its outer names would touch the edges. */
+.wide {
+  height: min(100%, 77vw);
+  margin-block: auto;
+}
+.tall {
+  display: none;
+}
+.ribbons path {
+  --drawn: clamp(0, var(--pour) * 1.42 - var(--turn) * 0.18, 1);
+  fill: none;
+  stroke-linecap: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: calc(1 - var(--drawn));
+  /* Nothing at all before it starts, or its round end would show as a dot. */
+  opacity: clamp(0, var(--drawn) * 60, 1);
+}
+.body {
+  stroke: var(--coat);
+  stroke-width: 40;
+}
+.light {
+  stroke: var(--gloss);
+  stroke-width: 20;
+  transform: translate(-5px, -4px);
+  stroke-opacity: 0.5;
+}
+.shine {
+  stroke: var(--spark);
+  stroke-width: 4.5;
+  transform: translate(-9px, -7px);
+}
+.tall .body {
+  stroke-width: 24;
+}
+.tall .light {
+  stroke-width: 12;
+  transform: translate(-3px, -2px);
+}
+.tall .shine {
+  stroke-width: 2.8;
+  transform: translate(-5.5px, -4px);
+}
+.milk {
+  --coat: var(--color-coat-milk);
+  --gloss: var(--color-shine-milk);
+  --spark: var(--color-wafer);
+}
+.dark {
+  --coat: var(--color-coat-dark);
+  --gloss: var(--color-shine-dark);
+  --spark: var(--color-shine-milk);
+}
+.white {
+  --coat: var(--color-coat-white);
+  --gloss: var(--color-shine-white);
+  --spark: var(--color-shine-white);
+}
+.dark .light {
+  stroke-opacity: 1;
+}
+/* The drop at the end, and its name, arrive with the last of the pour. */
+.drop,
+.name {
+  --said: clamp(0, (var(--pour) * 1.42 - var(--turn) * 0.18 - 0.97) * 20, 1);
+}
+.drop {
+  transform: scale(var(--said));
+  --r: 34px;
+}
+.round {
+  r: var(--r);
+  fill: var(--coat);
+}
+.glow {
+  r: calc(var(--r) * 0.66);
+  fill: var(--gloss);
+  fill-opacity: 0.5;
+  transform: translate(calc(var(--r) * -0.16), calc(var(--r) * -0.14));
+}
+.dark .glow {
+  fill-opacity: 1;
+}
+.glint {
+  r: calc(var(--r) * 0.16);
+  fill: var(--spark);
+  transform: translate(calc(var(--r) * -0.4), calc(var(--r) * -0.38));
+}
+.name {
+  fill: var(--color-cream);
+  font-family: var(--hand);
+  font-size: 30px;
+  font-weight: 700;
+  text-anchor: middle;
+  opacity: var(--said);
+  transform: translateY(74px);
+}
+.tall .drop {
+  --r: 21px;
+}
+.tall .name {
+  font-size: 22px;
+  transform: translateY(48px);
+}
+
+@media (max-aspect-ratio: 5/4) {
+  .words {
+    font-size: min(15.8vw, 12svh);
+    line-height: 0.94;
+  }
+  .words > span > span {
+    display: block;
+  }
+  .wide {
+    display: none;
+  }
+  .tall {
+    display: block;
+  }
+}
+
+/* Low, wide windows cut the drawing off above and below. Its drops and their names must be seen. */
+@media (min-aspect-ratio: 8/5) {
+  .wide {
+    inset: min(50svh - 31.25vw, 100svh - 59.5vw) 0 auto;
+    height: 62.5vw;
+  }
+}
+
+/* Nearly square windows: the tall drawing is far taller than the screen, so it is
+   hung by its drops, which must be seen. */
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 5/4) {
+  .tall {
+    inset: min(82svh - 177.4vw, 99svh - 196vw) 0 auto;
+    height: 216.4vw;
+  }
+}
+
+/* Without movement or 3D it is a poster like the others, with everything poured. */
+:global([data-light]) .pure,
+:global([data-simple="true"]) .pure {
+  --pour: 1 !important;
+  position: relative;
+  translate: none !important;
+  height: max(100svh, 34rem);
+  padding-top: 6rem;
+  background: var(--color-chocolate);
+}
+:global([data-light]) .pure .words > span,
+:global([data-simple="true"]) .pure .words > span {
+  opacity: 1;
+  transform: none;
+}
