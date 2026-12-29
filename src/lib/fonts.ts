@@ -1,4 +1,4 @@
-import { Anek_Gujarati, Kalam, Shrikhand } from "next/font/google";
+import { Anek_Gujarati, Geist_Mono, Kalam, Shrikhand } from "next/font/google";
 
 /**
  * Reading text, prices and controls. Has its own rupee sign and Gujarati.
@@ -23,3 +23,6 @@ export const shrikhand = Shrikhand({
 
 /** Small handwritten notes. Never for reading text or prices. */
 export const kalam = Kalam({ weight: "700", subsets: ["latin"], variable: "--font-hand" });
+
+/** The footer's links only. Matches the reference the owner sent. At the end of the page, so never fetched ahead. */
+export const geistMono = Geist_Mono({ weight: "500", preload: false, subsets: ["latin"], variable: "--font-mono" });

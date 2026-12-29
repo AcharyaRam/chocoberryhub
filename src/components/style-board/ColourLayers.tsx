@@ -4,6 +4,7 @@ import { palette, type BrandColour } from "@/data/palette";
 /** Height follows how much of the site each colour should cover. */
 const layers: Record<BrandColour["id"], { box: string; name: string; button: boolean }> = {
   pink: { box: "bg-pink text-chocolate lg:min-h-[25rem]", name: "text-berry", button: true },
+  vanilla: { box: "bg-vanilla text-chocolate lg:min-h-[17rem]", name: "text-berry", button: true },
   berry: { box: "bg-berry text-cream lg:min-h-[17rem]", name: "", button: true },
   chocolate: { box: "bg-chocolate text-cream lg:min-h-[17rem]", name: "text-pink", button: true },
   cream: { box: "bg-cream text-chocolate lg:min-h-[11rem]", name: "text-berry", button: true },

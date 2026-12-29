@@ -26,8 +26,14 @@ const KEY = "chocoberry-opening";
  */
 export const OPENING_SCRIPT = `(function(){if(location.pathname!=="/")return;var d=document.documentElement;if(${WEAK_TEST}||matchMedia("(prefers-reduced-motion: reduce)").matches){d.dataset.light="true";return}try{if(sessionStorage.getItem("${KEY}"))return}catch(e){return}d.dataset.opening="pending"})()`;
 
-export function finishOpening() {
-  document.documentElement.dataset.opening = "done";
+/** The sheet lifts and the headline rises. */
+export function enterOpening() {
+  document.documentElement.dataset.opening = "entering";
+}
+
+/** `late`: the styles took the screen away before the page's code came. */
+export function finishOpening(late = false) {
+  document.documentElement.dataset.opening = late ? "late" : "done";
   try {
     sessionStorage.setItem(KEY, "seen");
   } catch {

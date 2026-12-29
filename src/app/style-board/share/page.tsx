@@ -42,7 +42,7 @@ const Tape = () => placeholder && <p className={css.tape}>Placeholder picture</p
 export default function ShareCards() {
   return (
     <main>
-      <Card id="home">
+      <Card id="home" ground="vanilla">
         <Logo className={css.logo} />
         <p className={css.real}>Real</p>
         <img src={berry.src} alt="" className={css.berry} />

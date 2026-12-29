@@ -1,56 +1,73 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/Button";
-import { MeltEdge } from "@/components/ui/MeltEdge";
-import { menu } from "@/data/menu";
-import { callUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
-import { dessertHref } from "@/lib/address";
+import { Call, Clock, Instagram, Place } from "@/components/brand/Icons";
+import { callUrl, directionsUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
 import { DippedName } from "./DippedName";
 import css from "./ending.module.css";
-import { PlayGame } from "./PlayGame";
+import { Shore } from "./Shore";
 
-/** The end of the page: everywhere to go next, a little game, and the name taking its own dip. */
+/** The end of the page: the curve with the game, three short columns, and the name taking its own dip. */
 export function Ending() {
+  const [building, ...area] = stall.address.split(", ");
   return (
     <footer data-ground="pink" className={css.ending}>
-      <MeltEdge color="var(--color-chocolate)" gloss="var(--color-coat-milk)" drop={170} seed={90} />
-      <div className={css.last}>
-        <PlayGame />
-        <nav aria-label="Desserts" className={css.links}>
+      <Shore />
+      <div className={css.columns}>
+        <nav aria-label="Explore" className={css.column}>
+          <h2 className={css.head}>Explore</h2>
           <ul>
-            {menu.map((line) => (
-              <li key={line.slug}>
-                <Link href={dessertHref(line.slug)}>{line.name}</Link>
-              </li>
-            ))}
+            <li>
+              <Link href="/menu">Desserts</Link>
+            </li>
+            <li>
+              <Link href="/#makers">Makers</Link>
+            </li>
+            <li>
+              <Link href="/#party">Parties</Link>
+            </li>
+            <li>
+              <Link href="/#visit">Find us</Link>
+            </li>
           </ul>
         </nav>
-        <div className={css.contact}>
+        <div className={css.column}>
+          <h2 className={css.head}>Follow</h2>
+          <ul>
+            <li>
+              <a href={instagramUrl} target="_blank" rel="noopener">
+                <Instagram className={css.icon} />
+                Instagram
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div className={css.column}>
+          <h2 className={css.head}>Contact</h2>
           <ul>
             {stall.makers.map(({ name, phone }) => (
               <li key={phone}>
                 <a href={callUrl(phone)}>
-                  {name}, {spokenPhone(phone)}
+                  <Call className={css.icon} />
+                  <span>
+                    {name} <span className={css.whole}>{spokenPhone(phone)}</span>
+                  </span>
                 </a>
               </li>
             ))}
+            <li>
+              <a href={directionsUrl} target="_blank" rel="noopener">
+                <Place className={css.icon} />
+                <span>
+                  {building}, <span className={css.whole}>{area.join(", ")}</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <p>
+                <Clock className={css.icon} />
+                {stall.hours}
+              </p>
+            </li>
           </ul>
-          <p>
-            <b>{stall.hours}</b>
-            <br />
-            {stall.address}
-            {stall.fssai && (
-              <>
-                <br />
-                FSSAI {stall.fssai}
-              </>
-            )}
-          </p>
-          <div className={css.go}>
-            <ButtonLink href="/menu">See the menu</ButtonLink>
-            <ButtonLink kind="quiet" href={instagramUrl} target="_blank" rel="noopener">
-              @{stall.instagram}
-            </ButtonLink>
-          </div>
         </div>
       </div>
       <DippedName />

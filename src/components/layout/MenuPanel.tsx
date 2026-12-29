@@ -1,90 +1,120 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Logo } from "@/components/brand/Logo";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Underline } from "@/components/brand/Doodles";
+import { EmblemMarks, EmblemShape } from "@/components/brand/Emblem";
+import { Call, Instagram } from "@/components/brand/Icons";
 import { PouringPanel, type Panel } from "@/components/ui/PouringPanel";
-import { Price } from "@/components/ui/Price";
-import { menu, startingPrice } from "@/data/menu";
-import { stall } from "@/data/stall";
-import { dessertHref } from "@/lib/address";
-import { registerPanel } from "@/lib/panels";
+import { callUrl, instagramUrl, spokenPhone, stall } from "@/data/stall";
+import { openCart, openParty, registerPanel } from "@/lib/panels";
+import { toTop } from "@/lib/scroll";
+import css from "./menu-panel.module.css";
+import { CartPill, HomePill, MenuPill } from "./Pills";
+import pills from "./pills.module.css";
 
-const lines = menu.map((line) => ({
-  slug: line.slug,
-  name: line.name,
-  from: startingPrice(line).from,
-}));
+/** Where to go on this website. The dishes and their prices are on /menu. */
+const places = [
+  { name: "Home", href: "/" },
+  { name: "Desserts", href: "/menu" },
+  { name: "Makers", href: "/#makers" },
+  { name: "Parties" },
+  { name: "Find us", href: "/#visit" },
+];
 
-/** The full-screen menu. Berry runs down over the page, then the names rise. */
+/** The site's menu. One sheet of chocolate covers the whole screen, then the names rise one after another. */
 export function MenuPanel() {
   const panelRef = useRef<Panel>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const path = usePathname();
+  const here = path.startsWith("/menu") ? "/menu" : path;
   const close = () => panelRef.current?.close();
+  const leaveFor = (href: string) => {
+    close();
+    if (href === "/" && path === "/") toTop();
+  };
+  const cart = () => {
+    close();
+    openCart();
+  };
+  const party = () => {
+    close();
+    openParty();
+  };
 
-  useEffect(() => registerPanel("menu", () => panelRef.current?.open()), []);
+  useEffect(
+    () =>
+      registerPanel("menu", () => {
+        // On the opening the logo is still large and bare, and has to take its cream ground here.
+        const past = document.querySelector<HTMLElement>("header[data-past]")?.dataset.past;
+        if (barRef.current) barRef.current.dataset.past = past;
+        panelRef.current?.open();
+      }),
+    [],
+  );
 
   return (
     <PouringPanel
       ref={panelRef}
       label="Menu"
-      ground="berry"
-      color="var(--color-berry)"
-      gloss="var(--color-pink)"
-      seed={4}
-    >
-      <div className="gutter relative flex min-h-full flex-col pb-8">
-        <div className="flex h-19 shrink-0 items-center justify-between">
-          <Logo look="sleeve" className="h-11 w-auto" />
-          <Button className="min-h-12! px-6!" onClick={close}>
-            Close
-          </Button>
+      ground="chocolate"
+      color="var(--color-chocolate)"
+      bar={
+        <div ref={barRef} className={pills.bar} data-inside="">
+          <HomePill onClick={close} />
+          <CartPill onClick={cart} />
+          <MenuPill onClick={close} open />
         </div>
-
-        <div className="mt-2 grid flex-1 content-between gap-10 lg:mt-6 lg:grid-cols-[1fr_minmax(16rem,26%)] lg:gap-[7vw]">
-          <div>
-            <p data-rise className="border-b-2 border-cream pb-2 text-right text-lg leading-none font-medium">
-              Prices from
-            </p>
-            <ul>
-              {lines.map((line) => (
-                <li
-                  key={line.slug}
-                  data-rise
-                  className="border-b-2 border-cream"
-                >
-                  <Link
-                    href={dessertHref(line.slug)}
-                    onClick={close}
-                    className="group flex items-baseline justify-between gap-4 py-[clamp(0.55rem,1.25svh,1rem)]"
-                  >
-                    <span className="headline transition-[translate] duration-300 ease-pour group-hover:translate-x-3 [--size:clamp(1.4rem,min(4.4vw,6svh),3.9rem)]">
-                      {line.name}
-                    </span>
-                    <Price
-                      amount={line.from}
-                      className="text-xl leading-none font-bold sm:text-3xl"
-                    />
+      }
+      print={
+        <svg viewBox="0 0 200 250" className={css.emblem}>
+          <g fill="var(--color-coat-milk)" opacity="0.42">
+            <EmblemShape />
+          </g>
+          <EmblemMarks color="var(--color-chocolate)" />
+        </svg>
+      }
+    >
+      <div id="site-menu" className={css.panel}>
+        <nav aria-label="Website" className={css.places}>
+          <ul>
+            {places.map(({ name, href }) => (
+              <li key={name}>
+                {href ? (
+                  <Link data-rise="name" href={href} onClick={() => leaveFor(href)} aria-current={href === here ? "page" : undefined}>
+                    <span>{name}</span>
+                    {href === here && <Underline className={css.here} order={2} />}
                   </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div data-rise className="self-end text-xl leading-snug font-medium lg:pb-3">
-            <ButtonLink href="/menu" onClick={close} className="mb-7">
-              See the whole menu
-            </ButtonLink>
-            <p className="font-extrabold">{stall.hours}</p>
-            <address className="mt-1 not-italic">
-              <Link
-                href="/#visit"
-                onClick={close}
-                className="flex min-h-12 items-center underline decoration-2 underline-offset-6 hover:decoration-4"
-              >
-                {stall.address}
-              </Link>
-            </address>
-          </div>
+                ) : (
+                  <button data-rise="name" type="button" aria-haspopup="dialog" onClick={party}>
+                    <span>{name}</span>
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div data-rise className={css.contact}>
+          <p>{stall.hours}</p>
+          <ul>
+            {stall.makers.map(({ name, phone }) => (
+              <li key={phone}>
+                <a href={callUrl(phone)}>
+                  <Call className={css.icon} />
+                  <span>
+                    {name} <span className={css.whole}>{spokenPhone(phone)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+            <li>
+              <a href={instagramUrl} target="_blank" rel="noopener">
+                <Instagram className={css.icon} />
+                Instagram
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
     </PouringPanel>

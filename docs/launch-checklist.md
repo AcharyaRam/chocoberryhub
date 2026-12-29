@@ -14,7 +14,7 @@ Nothing here has been done yet. Publishing is a separate decision for the owner.
 | FSSAI number | 14 digits, from the certificate. It appears in the footer | Strongly advised |
 | Eggless or not, and allergens | Customers will ask. The site says nothing until you confirm | Strongly advised |
 | Nights you close | The open sign assumes you open every night | Yes |
-| Logo file | The one shown is traced from a printed menu. A test stops the launch until it is replaced | Yes |
+| Logo file, if you have one | The logo on the site is approved. It was traced from a printed menu, so the original file would only make it a touch sharper | No |
 | Photos of the desserts, in each chocolate | The home page, menu, dessert pages and cart use placeholders cut from the menus; the Strawberry Cone and the glass in the opening are computer-made. The same test stops the launch | Yes |
 | Say whether Gems come on the Double and Triple brownie desserts | The menus picture them but never mention them, so those choices show another chocolate's picture for now | Yes |
 
@@ -22,7 +22,7 @@ Nothing here has been done yet. Publishing is a separate decision for the owner.
 
 1. Put the address in `src/data/site.ts`. This one line lets Google in and corrects the sharing links and site map.
 2. Put the FSSAI number in `src/data/stall.ts`.
-3. Once the photographs and the logo are in, take the ten link pictures again: `node tools/studio/share.mjs` with the site running.
+3. Once the photographs are in, take the ten link pictures again: `node tools/studio/share.mjs` with the site running.
 4. Run `npm test`, `npm run lint`, `npm run typecheck` and `npm run build`.
 5. Publish, only after the owner says yes.
 6. Open the live site on a real phone: opening, menu, cart, WhatsApp, map, phone calls.

@@ -1,7 +1,7 @@
 /**
- * PROTOTYPE. The owner's logo, traced from the printed Strawberry Chocolate menu
- * (docs/menus/strawberry-glass-and-plate.jpg). A stand-in until the original
- * file arrives: nothing was redrawn except the straight edges of HUB.
+ * The official logo, confirmed by the owner on 29 December 2026. Traced from the
+ * printed Strawberry Chocolate menu (docs/menus/strawberry-glass-and-plate.jpg);
+ * nothing was redrawn except the straight edges of HUB.
  */
 export const logoShape = {
   box: "24 18 858 224",

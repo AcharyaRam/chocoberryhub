@@ -1,6 +1,6 @@
-/** The five brand colours, in the order and proportion they are used. */
+/** The brand colours, in the order and proportion they are used. */
 export type BrandColour = {
-  id: "pink" | "berry" | "chocolate" | "cream" | "wafer";
+  id: "pink" | "vanilla" | "berry" | "chocolate" | "cream" | "wafer";
   name: string;
   hex: string;
   use: string;
@@ -13,10 +13,20 @@ export const palette: BrandColour[] = [
     id: "pink",
     name: "Strawberry milk",
     hex: "#f9b3bf",
-    use: "The main background. Berry headlines, chocolate reading text.",
+    use: "The menu, the footer and small touches. Berry headlines, chocolate reading text.",
     text: [
       { on: "chocolate", size: "any" },
       { on: "berry", size: "headline" },
+    ],
+  },
+  {
+    id: "vanilla",
+    name: "Vanilla",
+    hex: "#ffe9a8",
+    use: "The opening of the home page, where the red strawberry has to stand out.",
+    text: [
+      { on: "chocolate", size: "any" },
+      { on: "berry", size: "any" },
     ],
   },
   {

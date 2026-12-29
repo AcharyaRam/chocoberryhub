@@ -27,9 +27,6 @@
   place-items: center;
   overflow-x: clip;
 }
-.melt {
-  display: none;
-}
 .pureWords {
   position: relative;
   padding-bottom: 0.3em;
@@ -243,9 +240,6 @@
   grid-column: span 11;
   color: var(--color-chocolate);
 }
-.tile[data-kind="brownie"] {
-  --lit: var(--color-wafer);
-}
 .tile[data-line="brownie-bowl"] {
   grid-column: span 20;
 }
@@ -332,10 +326,6 @@
   line-height: 1.25;
   rotate: -1.5deg;
 }
-.tile[data-kind="brownie"]:hover .tape,
-.tile[data-kind="brownie"] .tape {
-  background: var(--color-pink);
-}
 .words {
   flex: 1;
   padding-top: 0.75rem;
@@ -378,9 +368,6 @@
   font-family: var(--hand);
   font-size: 0.58em;
   font-weight: 700;
-}
-.tile[data-kind="brownie"] .price svg {
-  color: var(--color-wafer);
 }
 .price svg {
   transition: color 0.35s;
@@ -794,9 +781,6 @@
   height: max(100svh, 34rem);
   padding-top: 6rem;
   overflow: clip;
-}
-:global([data-simple="true"]) + .pure .melt {
-  display: block;
 }
 @media (scripting: none) {
   .pure {

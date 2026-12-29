@@ -1,74 +1,38 @@
-/* Before the strawberry: its outline, filling with chocolate. */
+/* Before the strawberry: its emblem fills up on a sheet of chocolate, which then lifts. */
 .loader {
-  --u: min(1vw, 1.6svh);
   position: fixed;
   z-index: 50;
   inset: 0;
   display: none;
+  height: 100lvh;
   overflow: hidden;
-  background: var(--color-pink);
 }
-:global([data-opening="pending"]) .loader {
+:global(:is([data-opening="pending"], [data-opening="entering"])) .loader {
   display: block;
-  /* Unless the page's code has taken charge of it by then, see OpeningLoader. */
-  animation: gone 0.35s 0.75s forwards;
 }
-:global([data-opening="pending"]) .loader[data-held="true"] {
-  animation: none;
-}
-@keyframes gone {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-.loader[data-leaving="true"] {
-  opacity: 0;
-  transition: opacity 0.4s 0.05s;
-}
-.fruit {
+.sheet {
+  --curve: clamp(4.5rem, 15vh, 9.5rem);
   position: absolute;
-  top: 50%;
+  inset: 0;
+  background: var(--color-chocolate);
+}
+.sheet > svg {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--curve);
+}
+.emblem {
+  position: absolute;
+  top: 50svh;
   left: 50%;
-  width: calc(26 * var(--u));
+  height: clamp(9.5rem, 27svh, 17rem);
   translate: -50% -50%;
-  overflow: visible;
 }
 .level {
-  transform: translateY(calc((1 - var(--full, 0)) * 215px + 18px));
+  transform: translateY(calc((1 - var(--full, 0)) * 240px));
   transition: transform 0.45s var(--ease-pour);
-}
-.loader[data-leaving="true"] .fruit {
-  scale: 1.35;
-  transition: scale 0.45s cubic-bezier(0.5, 0, 0.8, 0.5);
-}
-/* Until the page's code takes charge, it fills and counts at a steady pace. */
-.loader:not([data-held="true"]) .level {
-  animation: fill 0.75s linear forwards;
-}
-@keyframes fill {
-  from {
-    transform: translateY(233px);
-  }
-  to {
-    transform: translateY(18px);
-  }
-}
-@property --count {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 0;
-}
-.number span:empty::before {
-  counter-reset: filled var(--count);
-  content: counter(filled);
-  /* In steps: every change of width counts against the page as something that moved. */
-  animation: count 0.75s steps(12) forwards;
-}
-@keyframes count {
-  to {
-    --count: 100;
-  }
 }
 .wave {
   animation: wave 1.6s linear infinite;
@@ -78,27 +42,130 @@
     transform: translateX(200px);
   }
 }
+
+/* Three wheels, each turning the next, as on an old counter. The number itself is animated, not the text. */
+@property --count {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .number {
+  --count: calc(var(--full, 0) * 100);
   position: absolute;
-  bottom: 3svh;
-  left: 4vw;
+  top: calc(100svh - 1.7em);
+  left: clamp(1.25rem, 3.2vw, 4rem);
+  display: flex;
   font-family: var(--font-shrikhand);
-  font-size: calc(20 * var(--u));
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  color: var(--color-berry);
+  font-size: clamp(3rem, 5.6vw, 6.5rem);
+  line-height: 1;
+  color: var(--color-pink);
+  transition: --count 0.45s var(--ease-pour);
+}
+.number > span {
+  height: 1.12em;
+  overflow: clip;
+  text-align: center;
+}
+.number > span > span {
+  display: block;
+  height: 1.12em;
+  line-height: 1.12;
+  translate: 0 calc(var(--at, 0) * -100%);
+}
+.ones {
+  --at: mod(var(--count), 10);
+}
+.tens {
+  --at: calc(mod(round(down, var(--count) / 10, 1), 10) + max(0, mod(var(--count), 10) - 9));
+}
+.hundreds {
+  --at: calc(round(down, var(--count) / 100, 1) + max(0, mod(var(--count), 100) - 99));
 }
 .number small {
-  font-size: 0.45em;
+  align-self: flex-end;
+  padding: 0 0 0.2em 0.15em;
+  font-size: 0.4em;
+}
+
+/* Until the page's code takes charge, it fills, counts and lifts by itself. */
+.loader:not([data-held="true"]) {
+  animation: gone 0s 1.45s forwards;
+}
+.loader:not([data-held="true"]) .level {
+  animation: fill 0.75s linear forwards;
+}
+.loader:not([data-held="true"]) .number {
+  animation:
+    count 0.75s linear forwards,
+    fade 0.2s 0.65s forwards;
+}
+.loader:not([data-held="true"]) .emblem {
+  animation: drain 0.3s 0.6s ease-in forwards;
+}
+.loader:not([data-held="true"]) .sheet {
+  animation: lift 0.7s 0.75s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes gone {
+  to {
+    visibility: hidden;
+  }
+}
+@keyframes fill {
+  from {
+    transform: translateY(240px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes count {
+  from {
+    --count: 0;
+  }
+  to {
+    --count: 100;
+  }
+}
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}
+/* The strawberry goes the way it came, from the bottom up. */
+@keyframes drain {
+  from {
+    clip-path: inset(0);
+  }
+  to {
+    clip-path: inset(0 0 100%);
+  }
+}
+@keyframes lift {
+  to {
+    translate: 0 calc(-100% - var(--curve));
+  }
+}
+.loader[data-leaving="true"] .emblem {
+  animation: drain 0.32s ease-in forwards;
+}
+.loader[data-leaving="true"] .number {
+  opacity: 0;
+  transition:
+    --count 0.45s var(--ease-pour),
+    opacity 0.2s 0.1s;
+}
+.loader[data-lifting="true"] .sheet {
+  animation: lift 0.7s cubic-bezier(0.6, 0, 0.2, 1) forwards;
 }
 @media (max-aspect-ratio: 5/4) {
-  .loader {
-    --u: min(1vw, 0.462svh);
-  }
-  .fruit {
-    width: calc(58 * var(--u));
-  }
   .number {
-    font-size: calc(38 * var(--u));
+    left: 50%;
+    font-size: clamp(3.4rem, 15vw, 6.5rem);
+    translate: -50%;
+  }
+}
+@media (max-width: 40rem) and (orientation: portrait) {
+  .emblem {
+    height: 25svh;
   }
 }

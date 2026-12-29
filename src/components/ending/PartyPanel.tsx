@@ -16,8 +16,6 @@ export default function PartyPanel({ asked }: { asked: number }) {
       label="Plan a party"
       ground="chocolate"
       color="var(--color-chocolate)"
-      gloss="var(--color-coat-milk)"
-      seed={18}
     >
       <div className={css.partyPanel}>
         <div className={css.partyTop}>

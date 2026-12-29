@@ -3,7 +3,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
-import { MeltEdge } from "@/components/ui/MeltEdge";
 import css from "./range.module.css";
 
 type Path = { path: string; end: readonly [x: number, y: number] };
@@ -87,9 +86,6 @@ export function PureLine() {
 
   return (
     <section ref={ref} data-ground="chocolate" className={css.pure}>
-      <div className={css.melt}>
-        <MeltEdge color="var(--color-pink)" gloss="var(--color-cream)" drop={190} seed={33} />
-      </div>
       <div className={css.pureStage}>
         <Ribbons shape="wide" box="0 0 1440 900" />
         <Ribbons shape="tall" box="0 0 390 844" />

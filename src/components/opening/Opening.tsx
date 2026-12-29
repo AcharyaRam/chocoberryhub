@@ -6,11 +6,10 @@ import type { StaticImageData } from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { preload } from "react-dom";
 import { Arrow, Blot, Brush, Burst, Heart, LoopArrow, Underline } from "@/components/brand/Doodles";
-import { Logo } from "@/components/brand/Logo";
 import { AddToCart } from "@/components/cart/AddToCart";
 import { ButtonLink } from "@/components/ui/Button";
 import { ChocolatePicker } from "@/components/ui/ChocolatePicker";
-import { DripCurtain, type Curtain } from "@/components/ui/DripCurtain";
+import { Sheet, type Curtain } from "@/components/ui/Sheet";
 import { Price } from "@/components/ui/Price";
 import { describe, findLine, priceOf } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
@@ -20,7 +19,6 @@ import { CoatPicker, isCoat } from "./CoatPicker";
 import { takeParts } from "./early";
 import { facts } from "./facts";
 import { reportOpening } from "./intro";
-import { OpenSign } from "./OpenSign";
 import css from "./opening.module.css";
 import cornerLeft from "./pictures/corner-left.webp";
 import cornerLeftSmall from "./pictures/corner-left-small.webp";
@@ -116,7 +114,7 @@ export function Opening() {
       for (const node of timed) set(node, "on", String(story >= Number(node.dataset.from)));
       root.style.setProperty("--go", part(story, TURN).toFixed(3));
       const melt = part(story, MELT);
-      set(root, "ground", act === "dip" || melt > 0.42 ? "chocolate" : "pink");
+      set(root, "ground", act === "dip" || melt > 0.42 ? "chocolate" : "vanilla");
       scene.current?.setStory(story);
       curtain.current?.draw(melt);
     };
@@ -217,7 +215,7 @@ export function Opening() {
     <section
       ref={track}
       onFocus={travel}
-      data-ground="pink"
+      data-ground="vanilla"
       data-state={state}
       data-simple={state === "simple"}
       data-coat={coat}
@@ -282,8 +280,6 @@ export function Opening() {
           <picture className={css.cornerRight}>
             <img {...corner(cornerRight, cornerRightSmall)} width={cornerRight.width} height={cornerRight.height} alt="" />
           </picture>
-          <Logo className={css.logo} />
-          <OpenSign />
         </div>
 
         {/* Four facts */}
@@ -364,7 +360,7 @@ export function Opening() {
               data-dessert={glass.slug}
             />
           </picture>
-          <div data-ground="pink" className={css.order}>
+          <div data-ground="vanilla" className={css.order}>
             <h2>
               <span>Strawberry</span> <span>in Glass</span>
             </h2>
@@ -385,7 +381,7 @@ export function Opening() {
         </div>
 
         <div className={css.curtain}>
-          <DripCurtain ref={curtain} color="var(--color-chocolate)" gloss="var(--color-coat-milk)" seed={12} />
+          <Sheet ref={curtain} color="var(--color-chocolate)" />
         </div>
       </div>
     </section>

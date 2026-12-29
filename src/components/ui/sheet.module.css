@@ -1,0 +1,41 @@
+.sheet {
+  --curve: clamp(4.5rem, 15vh, 9.5rem);
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  pointer-events: none;
+  translate: 0 calc((var(--down, 0) - 1) * (100% + var(--curve)));
+}
+.sheet > svg:last-child {
+  position: absolute;
+  top: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--curve);
+}
+
+/*
+ * A panel is as tall as the window ever gets, so nothing shows below it when a
+ * phone puts its address bar away. What is in it keeps to what can be seen.
+ */
+.panel {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100lvh;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  background: none;
+}
+.panel::backdrop {
+  background: none;
+}
+.content {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  height: 100dvh;
+}

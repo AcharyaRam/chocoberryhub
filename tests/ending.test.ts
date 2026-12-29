@@ -30,7 +30,7 @@ test("the last sections hold no prices, numbers, address or ordering of their ow
   assert.match(read("ending/PartyEnquiry.tsx"), /partyMessage/);
   // Neither it nor the game is fetched before it is asked for.
   assert.match(read("ending/PlanParty.tsx"), /dynamic\(\(\) => import\("\.\/PartyPanel"\)/);
-  assert.match(read("ending/PlayGame.tsx"), /dynamic\(\(\) => import\("\.\/Game"\)/);
+  assert.match(read("ending/Shore.tsx"), /dynamic\(\(\) => import\("\.\/Game"\)/);
 });
 
 test("the strawberry game is fair: every strawberry can be reached and counts once", () => {

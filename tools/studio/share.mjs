@@ -3,7 +3,7 @@
 import { rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { open, wait } from "./browser.mjs";
+import { open, profileOf, wait } from "./browser.mjs";
 const sharp = createRequire(import.meta.url)("sharp");
 
 const app = join(import.meta.dirname, "../../src/app");
@@ -32,5 +32,5 @@ for (const { id, y } of cards) {
 }
 if (b.errors.length) console.log("ERRORS", b.errors.slice(0, 4));
 await b.close();
-rmSync(join(import.meta.dirname, "profiles/share"), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+rmSync(profileOf("share"), { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 process.exit(0);

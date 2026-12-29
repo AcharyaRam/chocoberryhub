@@ -1,7 +1,11 @@
 // Drives a hidden, throwaway browser over its debugging port.
 import { spawn } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+/** Outside the project: the dev server watches everything inside it, and breaks on files a browser holds. */
+export const profileOf = (name) => join(tmpdir(), "chocoberry-studio", name);
 
 const here = import.meta.dirname;
 const URL_ = process.env.SITE ?? "http://localhost:3001/";
@@ -9,7 +13,7 @@ const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function open(name, port, { flags = [], width = 1440, height = 900, reduced = false, mobile = false } = {}) {
-  const profile = join(here, "profiles", name);
+  const profile = profileOf(name);
   rmSync(profile, { recursive: true, force: true });
   mkdirSync(profile, { recursive: true });
   const child = spawn(EDGE, [

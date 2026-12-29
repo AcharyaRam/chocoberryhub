@@ -40,24 +40,9 @@
     font-size: 0.8125rem;
   }
 }
-.makers {
-  --above: var(--color-cream);
-}
-.cone:has([data-chocolate="dark"], [data-chocolate="white"], [data-chocolate="triple"]) + .makers {
-  --above: var(--color-pink);
-}
-.cone:has([data-chocolate="double"]) + .makers {
-  --above: var(--color-wafer);
-}
-.coneMelt path,
-.coneMelt rect {
-  transition: fill 0.7s;
-}
-
 /* The makers */
 .makers {
-  z-index: 2;
-  padding: clamp(10rem, 17vw, 17rem) var(--gut) clamp(3.5rem, 6vw, 6.5rem);
+  padding: clamp(6rem, 8.5vw, 9rem) var(--gut);
   background: var(--color-berry);
   color: var(--color-cream);
 }
@@ -201,8 +186,7 @@
 
 /* Open tonight */
 .tonight {
-  z-index: 1;
-  padding: clamp(11rem, 17vw, 17rem) var(--gut) clamp(3.5rem, 6vw, 6.5rem);
+  padding: clamp(6rem, 8.5vw, 9rem) var(--gut) clamp(3.5rem, 5vw, 5.5rem);
   background: var(--color-chocolate);
   color: var(--color-cream);
 }
@@ -270,86 +254,83 @@
 /* The end */
 .ending {
   --ground: var(--color-pink);
-  background: var(--color-pink);
+  /* Chocolate at the very top, or the seam shows as a hair line on some screens. */
+  background: linear-gradient(var(--color-chocolate) 6px, var(--color-pink) 0);
   color: var(--color-chocolate);
-  padding-top: clamp(11rem, 16vw, 16rem);
+  padding-top: clamp(9rem, 13vw, 13rem);
   overflow: clip;
 }
-.last {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 1.15fr);
-  align-items: end;
-  gap: 4vw;
-  padding-inline: var(--gut);
+/* The chocolate above ends in one slow curve, with two strawberries resting on it. */
+.shore {
+  --berry: clamp(3.6rem, 5.6vw, 6rem);
+  --from: 13%;
+  position: absolute;
+  inset: -1px 0 auto;
+  height: clamp(6.5rem, 9.5vw, 9.5rem);
 }
-.play {
-  display: flex;
-  align-items: center;
-  gap: 1.2vw;
+.shore svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
-.play > img {
-  width: clamp(7rem, 11.5vw, 13rem);
+.shore img {
+  position: absolute;
+  width: calc(var(--berry) * var(--size, 1));
   height: auto;
-  flex: none;
-  rotate: -14deg;
+  transition: translate 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: rest 5s ease-in-out infinite alternate;
 }
-.play button {
-  margin-top: 0.8rem;
+.shore img:nth-of-type(1) {
+  top: 9%;
+  right: var(--from);
+  rotate: 11deg;
 }
-.catch {
-  position: relative;
-  font-family: var(--hand);
-  font-size: clamp(1.6rem, 2.1vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-  rotate: -4deg;
+.shore img:nth-of-type(2) {
+  --size: 0.7;
+  top: 33%;
+  right: calc(var(--from) + var(--berry) * 1.03);
+  rotate: -19deg;
+  animation-delay: -2.2s;
 }
-.catchArrow {
-  bottom: 88%;
-  left: -8%;
-  width: 3.6em;
-}
-.links ul {
-  columns: 2;
-  column-gap: 2vw;
-}
-.links li {
-  break-inside: avoid;
-}
-.links a,
-.contact li a {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  font-size: clamp(1.0625rem, 1.3vw, 1.5rem);
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
-}
-@media (hover: hover) {
-  .links a:hover,
-  .contact li a:hover {
-    text-decoration-thickness: 4px;
+@keyframes rest {
+  to {
+    transform: translateY(6%) rotate(2deg);
   }
 }
-.contact {
-  font-size: clamp(1.0625rem, 1.3vw, 1.5rem);
-  line-height: 1.4;
+/* Lies over both strawberries, so they are the button. */
+.play {
+  position: absolute;
+  top: 0;
+  right: calc(var(--from) - 0.5rem);
+  height: 82%;
+  padding: 0 calc(var(--berry) * 1.73 + 1.4rem) 0 0.6rem;
+  color: var(--color-pink);
+  font-family: var(--hand);
+  font-size: clamp(1.4rem, 1.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  outline-color: var(--color-pink);
+  cursor: pointer;
 }
-.contact > p {
-  margin-top: 0.5rem;
+.play > span {
+  display: block;
+  rotate: -5deg;
 }
-.go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.3rem;
+@media (hover: hover) {
+  .shore:has(.play:hover) img {
+    translate: 0 -12%;
+  }
 }
+
 .giant {
   position: relative;
+  /* A finger may drag the chocolate sideways. Up and down still scrolls. */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   margin-top: clamp(2.5rem, 4vw, 5rem);
   padding: 0 2.4vw 2.4vw;
   color: var(--color-berry);
@@ -488,16 +469,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 2.4rem;
   }
-  .last {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 2.4rem 5vw;
-  }
-  .play {
-    grid-column: 1 / -1;
-    justify-content: center;
-    gap: 1.6rem;
-  }
 }
 @media (max-width: 640px) {
   .names {
@@ -544,13 +515,14 @@
   .barNote {
     margin-left: 0;
   }
-  .barNote .barArrow,
-  .catchArrow {
+  .barNote .barArrow {
     display: none;
   }
-  .last {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.8rem;
+  .shore {
+    --from: 6%;
+  }
+  .play {
+    padding-bottom: 2.6rem;
   }
   .giant {
     padding-bottom: 5vw;
@@ -562,15 +534,88 @@
   }
 }
 
-/* No game without movement or scripting, only the strawberry. */
+/* No game without movement or scripting, only the strawberries. */
 @media (prefers-reduced-motion: reduce) {
-  .play > div {
+  .shore img {
+    animation: none;
+  }
+  .play {
     display: none;
   }
 }
 @media (scripting: none) {
-  .play > div,
+  .play,
   .party > button {
     display: none;
+  }
+}
+
+/* Three short columns under the curve: where to go, where to follow, who to call. */
+.columns {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 2.5rem clamp(1.5rem, 4vw, 4rem);
+  padding-inline: var(--gut);
+  margin-bottom: clamp(2.5rem, 4vw, 4.5rem);
+}
+.head {
+  color: var(--color-berry);
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 2.4vw, 2.6rem);
+  line-height: 1.1;
+}
+.column ul {
+  margin-top: 0.8rem;
+}
+.column a,
+.column p {
+  display: flex;
+  width: fit-content;
+  min-height: max(2.9rem, 2.75em);
+  padding-block: 0.3rem;
+  align-items: center;
+  gap: 0.8em;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(1rem, 1.35vw, 1.6rem);
+  font-weight: 500;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+.whole {
+  white-space: nowrap;
+}
+.icon {
+  width: 2.1em;
+  height: auto;
+  flex: none;
+  transition: rotate 0.4s cubic-bezier(0.3, 1.8, 0.5, 1), scale 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+/* Pointed at, a line is drawn under the words from the left. */
+.column a {
+  background: linear-gradient(var(--color-berry) 0 0) no-repeat 0 calc(50% + 0.85em) / 0 2px;
+  transition: background-size 0.35s var(--ease-pour);
+}
+.column a:has(.icon) {
+  background-position: 2.9em calc(50% + 0.85em);
+}
+@media (hover: hover) {
+  .column a:hover {
+    background-size: 100% 2px;
+  }
+  .column a:hover .icon {
+    rotate: -8deg;
+    scale: 1.12;
+  }
+}
+@media (max-width: 640px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    gap: 2rem;
+  }
+  /* Explore and Follow side by side, the longer lines below. */
+  .column:last-child {
+    grid-column: 1 / -1;
   }
 }

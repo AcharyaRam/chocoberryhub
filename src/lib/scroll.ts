@@ -21,6 +21,12 @@ export function holdScroll() {
   };
 }
 
+/** Back to the top at once, even behind an open panel. A link to the page you are on does not move it. */
+export function toTop() {
+  if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
+  else window.scrollTo({ top: 0, behavior: "instant" });
+}
+
 /** Travel to a point on the page at a steady, readable pace. */
 export function glideTo(top: number, seconds: number) {
   if (lenis) {

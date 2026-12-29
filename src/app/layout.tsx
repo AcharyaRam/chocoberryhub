@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { baseUrl, launched } from "@/data/site";
-import { anek, kalam, shrikhand } from "@/lib/fonts";
+import { anek, geistMono, kalam, shrikhand } from "@/lib/fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en-IN"
-      className={`${anek.variable} ${shrikhand.variable} ${kalam.variable}`}
+      className={`${anek.variable} ${shrikhand.variable} ${kalam.variable} ${geistMono.variable}`}
       // The loader's script marks this element before React arrives.
       suppressHydrationWarning
     >

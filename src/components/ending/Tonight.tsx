@@ -2,7 +2,6 @@
 
 import { Arrow } from "@/components/brand/Doodles";
 import { ButtonLink } from "@/components/ui/Button";
-import { MeltEdge } from "@/components/ui/MeltEdge";
 import { directionsUrl, stall } from "@/data/stall";
 import { useNight } from "@/lib/useNight";
 import css from "./ending.module.css";
@@ -13,7 +12,6 @@ export function Tonight() {
   const { night, headline, detail } = useNight();
   return (
     <section id="visit" data-ground="chocolate" data-open={night?.open ?? false} className={css.tonight}>
-      <MeltEdge color="var(--color-berry)" gloss="var(--color-pink)" drop={170} seed={77} />
       <h2>{headline}</h2>
       <p className={css.detail}>{detail}</p>
       <div className={css.where}>

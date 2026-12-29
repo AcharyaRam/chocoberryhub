@@ -57,7 +57,7 @@ export function ChocolatePicker({ line, value, size, name = line.slug, onChange,
             <span className="absolute -inset-1.5 scale-50 rounded-full bg-current transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
             <span className="absolute -inset-0.75 scale-50 rounded-full bg-(--ground) transition-[scale] duration-300 ease-pour group-has-checked:scale-100" />
             <span
-              className="absolute inset-0 rounded-full"
+              className="absolute inset-0 rounded-full border-[1.5px] border-chocolate"
               style={{ background: swatches[variant.chocolate] }}
             />
           </span>

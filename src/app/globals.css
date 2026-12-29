@@ -8,6 +8,7 @@
 @theme {
   --color-*: initial;
   --color-pink: #f9b3bf;
+  --color-vanilla: #ffe9a8;
   --color-berry: #ce1126;
   --color-chocolate: #4e1a06;
   --color-cream: #fbf1e0;
@@ -53,6 +54,9 @@
   --dip-text: var(--color-cream);
   --focus: var(--color-chocolate);
 }
+[data-ground="vanilla"] {
+  --ground: var(--color-vanilla);
+}
 [data-ground="cream"] {
   --ground: var(--color-cream);
 }
@@ -81,10 +85,25 @@
     background: var(--color-pink);
     -webkit-text-size-adjust: 100%;
   }
-  /* The page stays put behind an open menu or cart, and keeps its width. */
+  /* The loading screen is chocolate, from the first moment. */
+  html[data-opening="pending"],
+  html[data-opening="pending"] body {
+    background: var(--color-chocolate);
+  }
+  /* The page stays put behind an open window, and keeps its width. */
   html:has(dialog[open]) {
     overflow: hidden;
     scrollbar-gutter: stable;
+  }
+  /* A sheet covers everything, the scrollbar's place too. --bar-gone is its width, see PouringPanel. */
+  html:has(dialog[data-sheet][open]) {
+    scrollbar-gutter: auto;
+  }
+  html:has(dialog[data-sheet][open]) body {
+    border-right: var(--bar-gone, 0) solid var(--color-chocolate);
+  }
+  html:has(dialog[data-sheet="chocolate"][open]) {
+    background: var(--color-chocolate);
   }
   body {
     background: var(--color-pink);

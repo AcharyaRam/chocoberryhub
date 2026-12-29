@@ -1,4 +1,3 @@
-import { MeltEdge } from "@/components/ui/MeltEdge";
 import { ConeShow } from "./ConeShow";
 import css from "./ending.module.css";
 
@@ -17,15 +16,6 @@ export function Cone() {
           </p>
         }
       />
-    </div>
-  );
-}
-
-/** The cone's ground changes with its chocolate, and what melts below it follows. */
-export function ConeMelt() {
-  return (
-    <div className={css.coneMelt}>
-      <MeltEdge color="var(--above)" gloss="var(--color-shine-white)" drop={140} seed={62} />
     </div>
   );
 }

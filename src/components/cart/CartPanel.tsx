@@ -47,8 +47,6 @@ export function CartPanel() {
       label="Your cart"
       ground="cream"
       color="var(--color-cream)"
-      gloss="var(--color-shine-white)"
-      seed={23}
       side
       onClosed={forget}
     >

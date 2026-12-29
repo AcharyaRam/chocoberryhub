@@ -2,8 +2,9 @@
 
 import gsap from "gsap";
 import { useCallback, useEffect, useImperativeHandle, useRef, type ReactNode, type Ref } from "react";
-import { DripCurtain, type Curtain } from "@/components/ui/DripCurtain";
 import { holdScroll } from "@/lib/scroll";
+import { Sheet, type Curtain } from "./Sheet";
+import css from "./sheet.module.css";
 
 export type Panel = { open: () => void; close: () => void };
 
@@ -12,25 +13,27 @@ type Props = {
   label: string;
   ground: "berry" | "chocolate" | "cream";
   color: string;
-  gloss: string;
-  seed: number;
-  /** Stand at the right on wide screens, instead of covering everything. */
+  /** Stand at the left on wide screens, under the cart button, instead of covering everything. */
   side?: boolean;
   onClosed?: () => void;
-  /** Mark the parts that should rise one after another with `data-rise`. */
+  /** Stays where it is from the first moment to the last. */
+  bar?: ReactNode;
+  /** Comes down with the sheet, as part of it. */
+  print?: ReactNode;
+  /** Mark the parts that should rise one after another with `data-rise`, and names cut off below with `data-rise="name"`. */
   children: ReactNode;
 };
 
-/** A panel that runs down over the page, then its contents rise. */
+/** One sheet comes down and covers everything. Only then do its contents rise. */
 export function PouringPanel({
   ref,
   label,
   ground,
   color,
-  gloss,
-  seed,
   side,
   onClosed,
+  bar,
+  print,
   children,
 }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -54,14 +57,20 @@ export function PouringPanel({
       const content = contentRef.current;
       if (!dialog || !content) return;
       if (opening) {
-        if (!dialog.open) dialog.showModal();
+        if (!dialog.open) {
+          const page = document.documentElement;
+          page.style.setProperty("--bar-gone", `${window.innerWidth - page.clientWidth}px`);
+          dialog.showModal();
+        }
         content.scrollTop = 0;
         release.current ??= holdScroll();
       }
+      dialog.dataset.on = String(opening);
       motion.current?.kill();
       const draw = () => curtainRef.current?.draw(cover.current.amount);
       const shade = shadeRef.current;
-      const items = content.querySelectorAll("[data-rise]");
+      const names = content.querySelectorAll('[data-rise="name"]');
+      const items = content.querySelectorAll('[data-rise]:not([data-rise="name"])');
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         cover.current.amount = opening ? 1 : 0;
@@ -76,18 +85,21 @@ export function PouringPanel({
       if (shade) timeline.to(shade, { opacity: opening ? 1 : 0, duration: 0.4 }, 0);
       if (opening) {
         timeline
-          .set(content, { opacity: 1 }, 0)
-          .to(cover.current, { amount: 1, duration: 0.85, ease: "power1.inOut", onUpdate: draw }, 0)
+          .to(cover.current, { amount: 1, duration: 0.68, ease: "power2.inOut", onUpdate: draw }, 0)
+          .fromTo(content, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 0.42)
           .fromTo(
             items,
             { opacity: 0, y: 26 },
             { opacity: 1, y: 0, duration: 0.5, ease: "power3.out", stagger: 0.035 },
-            0.42,
+            names.length > 0 ? 0.95 : 0.46,
           );
+        if (names.length > 0) {
+          timeline.fromTo(names, { yPercent: 118 }, { yPercent: 0, duration: 0.7, ease: "power3.out", stagger: 0.07 }, 0.46);
+        }
       } else {
         timeline
           .to(content, { opacity: 0, duration: 0.18 }, 0)
-          .to(cover.current, { amount: 0, duration: 0.55, ease: "power1.inOut", onUpdate: draw }, 0.06)
+          .to(cover.current, { amount: 0, duration: 0.6, ease: "power2.inOut", onUpdate: draw }, 0.08)
           .call(finish);
       }
     },
@@ -118,6 +130,7 @@ export function PouringPanel({
     <dialog
       ref={dialogRef}
       data-ground={ground}
+      data-sheet={ground}
       data-lenis-prevent=""
       aria-label={label}
       onCancel={(event) => {
@@ -132,7 +145,7 @@ export function PouringPanel({
         curtainRef.current?.draw(0);
         finish();
       }}
-      className="fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-cream data-[ground=cream]:text-chocolate backdrop:bg-transparent"
+      className={`${css.panel} text-cream data-[ground=cream]:text-chocolate`}
     >
       {side && (
         <div
@@ -142,12 +155,15 @@ export function PouringPanel({
         />
       )}
       <div
-        className={`absolute inset-y-0 right-0 w-full overflow-hidden ${side ? "sm:w-[34rem]" : ""}`}
+        className={`absolute inset-y-0 left-0 w-full overflow-hidden ${side ? "sm:w-[34rem]" : ""}`}
       >
-        <DripCurtain ref={curtainRef} color={color} gloss={gloss} seed={seed} />
+        <Sheet ref={curtainRef} color={color}>
+          {print}
+        </Sheet>
+        {bar}
         <div
           ref={contentRef}
-          className="absolute inset-0 overflow-x-hidden overflow-y-auto overscroll-contain opacity-0 [scrollbar-color:var(--btn-line)_transparent]"
+          className={`${css.content} overflow-x-hidden overflow-y-auto overscroll-contain opacity-0 [scrollbar-color:var(--btn-line)_transparent]`}
         >
           {children}
         </div>

@@ -74,11 +74,11 @@ const prototypesIn = (folder: string) => {
   return [...files].filter((file) => /\.tsx?$/.test(file) && readFileSync(file, "utf8").includes("PROTOTYPE"));
 };
 
-test("the website cannot be launched with prototype pictures or the traced logo", () => {
+test("the website cannot be launched with prototype pictures", () => {
   // The search must work, or it would protect nothing.
   const found = (folder: string) => prototypesIn(folder).map((file) => file.replaceAll("\\", "/"));
   const site = found("src/app/(site)");
-  for (const name of ["brand/logo-shape.ts", "opening/stills.ts", "scene/label.ts", "range/pictures.ts", "product/pictures.ts", "ending/cone-pictures.ts"]) {
+  for (const name of ["opening/stills.ts", "scene/label.ts", "range/pictures.ts", "product/pictures.ts", "ending/cone-pictures.ts"]) {
     assert.ok(site.some((file) => file.endsWith(name)), `${name} is not marked, or not found`);
   }
   if (!launched) return;
