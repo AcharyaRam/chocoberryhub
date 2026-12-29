@@ -1,0 +1,239 @@
+/*
+ * One sentence on the chocolate that slides up over the last screen of the
+ * opening, where the glass is still turning. Its edge is a row of half circles.
+ */
+.statement {
+  --wave: 18.2vw;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 100svh;
+  margin-top: -100svh;
+  padding: 6vw 4vw 7vw;
+  place-items: center;
+  background: var(--color-chocolate);
+  color: var(--color-pink);
+}
+.statement::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  /* A hair over the section, so no line shows between them. */
+  bottom: calc(100% - 1px);
+  left: 0;
+  height: calc(var(--wave) / 2);
+  background: radial-gradient(circle at 50% 100%, var(--color-chocolate) calc(var(--wave) / 2 - 1px), transparent calc(var(--wave) / 2)) 50% 100% / var(--wave) 100% repeat-x;
+}
+.words {
+  position: relative;
+  font-family: var(--font-shrikhand);
+  font-size: min(6.3vw, 13svh);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-align: center;
+}
+.words > span {
+  display: block;
+}
+/*
+ * A block of chocolate among the words, with a word on three of its sides. It is
+ * as wide as the widest word, so the sentence never moves. --deep is half its
+ * height: the sides stand that far from its middle.
+ */
+.chip {
+  --deep: 0.47em;
+  display: inline-block;
+  height: 0.94em;
+  margin-inline: 0.06em;
+  vertical-align: bottom;
+  perspective: 5em;
+}
+.block {
+  position: relative;
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--deep) * -1));
+  will-change: transform;
+}
+.block > span {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  height: 0.94em;
+  padding-inline: 0.2em 0.24em;
+  place-items: center;
+  line-height: 0.9;
+  backface-visibility: hidden;
+}
+.block i {
+  position: absolute;
+  inset: 0;
+  background: var(--color-coat-dark);
+  opacity: 0;
+}
+/* The two ends, seen only while it turns. */
+.block > b {
+  position: absolute;
+  width: calc(var(--deep) * 2);
+  height: 100%;
+  background: var(--color-coat-milk);
+  backface-visibility: hidden;
+}
+.block > b:first-of-type {
+  left: calc(var(--deep) * -1);
+  transform: rotateY(-90deg);
+}
+.block > b:last-of-type {
+  right: calc(var(--deep) * -1);
+  left: auto;
+  transform: rotateY(90deg);
+}
+.milk {
+  background: var(--color-vanilla);
+  color: var(--color-coat-milk);
+  transform: translateZ(var(--deep));
+}
+.dark {
+  background: var(--color-berry);
+  color: var(--color-cream);
+  transform: rotateX(-90deg) translateZ(var(--deep));
+}
+.white {
+  background: var(--color-coat-white);
+  color: var(--color-chocolate);
+  transform: rotateX(-180deg) translateZ(var(--deep));
+}
+
+/* Drawn in lines hardly lighter than the chocolate, behind the words. */
+.drawings {
+  position: absolute;
+  inset: 0;
+  color: var(--color-coat-milk);
+  overflow: clip;
+  pointer-events: none;
+}
+.drawings > div {
+  position: absolute;
+}
+.drawings svg {
+  display: block;
+  width: 100%;
+}
+.bar {
+  top: 7%;
+  right: 3.5vw;
+  width: 16vw;
+}
+.bar svg {
+  rotate: 16deg;
+}
+.half {
+  bottom: 13%;
+  left: 4.5vw;
+  width: 13vw;
+}
+.half svg {
+  rotate: -20deg;
+}
+.smiley {
+  top: 12%;
+  left: 5.8vw;
+  width: 8.6vw;
+  color: var(--color-chocolate);
+}
+.face {
+  fill: var(--color-vanilla);
+}
+.leaves {
+  fill: var(--color-leaf);
+}
+.tongue {
+  fill: var(--color-berry);
+  stroke: var(--color-chocolate);
+  stroke-width: 3;
+}
+.note {
+  position: absolute;
+  right: 8vw;
+  bottom: 9%;
+  color: var(--color-vanilla);
+  font-family: var(--font-hand);
+  font-size: clamp(1.15rem, 1.7vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  rotate: -7deg;
+}
+.note svg {
+  position: absolute;
+  right: 78%;
+  bottom: 104%;
+  width: 3.6em;
+}
+.note [data-arrow] {
+  stroke-dasharray: 1;
+}
+
+/* Tall screens: the words run on, and the drawings keep above and below them. */
+@media (max-aspect-ratio: 1/1) {
+  .statement {
+    min-height: 92svh;
+    padding: 34vw 3vw 40vw;
+  }
+  .words {
+    max-width: 94vw;
+    font-size: min(11.9vw, 9svh);
+  }
+  .words > span {
+    display: inline;
+  }
+  .bar {
+    top: 5%;
+    right: 2vw;
+    width: 34vw;
+  }
+  .smiley {
+    top: 6%;
+    left: 7vw;
+    width: 21vw;
+  }
+  .half {
+    bottom: 5%;
+    left: 8vw;
+    width: 29vw;
+  }
+  .note {
+    right: 9vw;
+    bottom: 7%;
+    font-size: clamp(1.15rem, 3.4vw, 2.2rem);
+  }
+}
+
+/* Phones held sideways: the note keeps clear of the words. */
+@media (min-aspect-ratio: 1/1) and (max-height: 30rem) {
+  .statement {
+    padding-bottom: 12vw;
+  }
+  .note {
+    right: 5vw;
+    bottom: 5%;
+  }
+  .note svg {
+    width: 2.6em;
+  }
+}
+
+/* Without movement or 3D there is nothing to slide over. */
+:global([data-simple="true"]) + .statement {
+  margin-top: 0;
+}
+@media (scripting: none) {
+  .statement {
+    margin-top: 0;
+  }
+  /* The opening cannot move, so there is nothing to scroll through. */
+  :global(section):has(+ .statement) {
+    height: 100svh;
+  }
+}

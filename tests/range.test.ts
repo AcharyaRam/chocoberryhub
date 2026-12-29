@@ -94,3 +94,26 @@ test("no dessert is ever seen outside its box, and the ninth box leads to every 
   assert.equal(menu.length % 3, 2, "three to a row leaves one box to fill");
   assert.match(read("DessertGrid.tsx"), /css\.last\}>\s*<Link href="\/desserts">/);
 });
+
+test("the sentence above the desserts says only what is on the printed menus", () => {
+  const code = read("Statement.tsx");
+  const words = code.slice(code.indexOf("<h2")).replace(/\{" "\}|<[^>]*>/g, " ");
+  // "Fresh strawberries … covered in …", "Rich Chocolate" and "More strawberries, more happiness". Midnight is within 10 PM to 3 AM.
+  for (const said of [/Fresh strawberries,/, /covered in rich/, /chocolate,/, /for midnight cravings\./, /More strawberries,\s+more happiness/]) assert.match(words, said);
+  // The three on the turning block are plain chocolates the stall sells.
+  const kinds = code.match(/kinds = \[([^\]]*)\]/)?.[1].match(/\w+/g) ?? [];
+  assert.deepEqual(kinds, ["milk", "dark", "white"]);
+  for (const kind of kinds) assert.ok(menu.some(({ variants }) => variants.some(({ chocolate }) => chocolate === kind)), kind);
+  // It covers the glass, and turns with the scrolling, never by a clock.
+  const css = read("statement.module.css");
+  assert.match(css, /margin-top: -100svh;/);
+  assert.doesNotMatch(css + code, /@keyframes|animation:|setInterval|setTimeout/);
+});
+
+test("the thread behind the mouse is only for a mouse, and never in the way", () => {
+  const code = readFileSync("src/components/layout/Ribbon.tsx", "utf8");
+  assert.match(code, /\(hover: hover\) and \(pointer: fine\) and \(prefers-reduced-motion: no-preference\)/);
+  assert.match(code, /pointerType !== "mouse"/);
+  assert.match(code, /pointer-events:none/);
+  assert.match(code, /aria-hidden/);
+});

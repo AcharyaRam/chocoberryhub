@@ -3,6 +3,7 @@ import { CartPanel } from "@/components/cart/CartPanel";
 import { Ending } from "@/components/ending/Ending";
 import { MenuPanel } from "@/components/layout/MenuPanel";
 import { OpeningLoader } from "@/components/layout/OpeningLoader";
+import { Ribbon } from "@/components/layout/Ribbon";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { TopBar } from "@/components/layout/TopBar";
 import { OPENING_SCRIPT } from "@/components/opening/intro";
@@ -19,6 +20,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Ending />
       <MenuPanel />
       <CartPanel />
+      <Ribbon />
     </>
   );
 }

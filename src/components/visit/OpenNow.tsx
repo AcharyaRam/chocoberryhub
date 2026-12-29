@@ -10,7 +10,7 @@ export function OpenNow() {
   const { night, headline, detail } = useNight();
   return (
     <section data-ground="chocolate" data-open={night?.open ?? false} className={css.now}>
-      <h1>{headline}</h1>
+      <h1 data-waiting={!night || undefined}>{headline}</h1>
       <p className={css.detail}>{detail}</p>
       <div className={css.bar}>
         <NightBar elapsed={night?.open ? night.elapsed : 0} />

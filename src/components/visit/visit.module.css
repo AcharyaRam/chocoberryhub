@@ -21,6 +21,12 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
+/* Until the browser has told the time it says the hours, which are longer: on one line of the same height, so nothing below jumps. */
+.now h1[data-waiting] {
+  font-size: min(8.4vw, 15.93svh);
+  line-height: 1.312;
+  white-space: nowrap;
+}
 .detail {
   margin-top: 0.7rem;
   font-size: clamp(1.4rem, 2.1vw, 2.5rem);

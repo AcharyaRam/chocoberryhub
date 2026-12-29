@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Arrow, Burst, Heart, Underline } from "@/components/brand/Doodles";
+import { Arrow, Heart } from "@/components/brand/Doodles";
 import { ButtonLink } from "@/components/ui/Button";
 import { chocolateNames, menu, startingPrice, type ProductLine } from "@/data/menu";
 import { dessertHref } from "@/lib/address";
@@ -124,11 +124,6 @@ function Tile({ line, open, onOpen, onClose, onClosed }: TileProps) {
   );
 }
 
-/** Chocolate and nothing else, between the opening and the desserts, until there is something for it. */
-export function Blank() {
-  return <div data-ground="chocolate" className={css.blank} aria-hidden="true" />;
-}
-
 /** All eight desserts, in equal boxes on the chocolate. */
 export function DessertGrid() {
   const root = useRef<HTMLElement>(null);
@@ -165,7 +160,7 @@ export function DessertGrid() {
       if (amount < 1 || begun || !section || document.documentElement.dataset.light) return;
       begun = true;
       const below: Element[] = [...document.querySelectorAll('[data-name="pure"]')];
-      for (let next: Element | null = section; next; next = next.nextElementSibling) below.push(next);
+      for (let next = section.previousElementSibling; next; next = next.nextElementSibling) below.push(next);
       const footer = document.querySelector("footer");
       if (footer) below.push(footer);
       void warmSections(below as HTMLElement[], () => wanted);
@@ -180,14 +175,6 @@ export function DessertGrid() {
 
   return (
     <section ref={root} id="desserts" data-ground="chocolate" className={css.desserts}>
-      <p className={css.note}>
-        More strawberries,
-        <br />
-        more happiness
-        <Underline className={css.noteLine} order={1} />
-        <Heart className={css.noteHeart} order={2} />
-        <Burst className={css.noteBurst} order={3} />
-      </p>
       <h2 className={css.head}>
         <span>Our eight</span>{" "}
         {/* eslint-disable-next-line @next/next/no-img-element -- already the right size and format */}

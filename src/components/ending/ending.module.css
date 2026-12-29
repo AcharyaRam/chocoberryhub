@@ -248,18 +248,23 @@
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  margin-top: clamp(2.5rem, 4vw, 5rem);
-  padding: 0 2.4vw 2.4vw;
+  /* The very last thing on the page: the tail of the y stands on its edge. */
+  margin: clamp(2.5rem, 4vw, 5rem) var(--gut) 0;
+  container-type: inline-size;
   color: var(--color-berry);
+}
+/* From margin to margin, whatever a scrollbar takes: from the C to the b it is 8.61 of its own size long. */
+.giant p:not(:global(.sr-only)) {
+  margin-left: -0.047em;
   font-family: var(--display);
-  font-size: 10.6vw;
+  font-size: calc(100cqw / 8.61);
   line-height: 1;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
-.dipped {
+.giant .dipped {
   position: absolute;
-  inset: 0 2.4vw auto;
+  inset: 0 0 auto;
   color: var(--color-chocolate);
 }
 
@@ -425,14 +430,6 @@
   }
   .play {
     padding-bottom: 2.6rem;
-  }
-  .giant {
-    padding-bottom: 5vw;
-    font-size: 27vw;
-    line-height: 0.86;
-  }
-  .giant span {
-    display: block;
   }
 }
 

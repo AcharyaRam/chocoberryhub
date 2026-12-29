@@ -1,16 +1,3 @@
-/*
- * Plain chocolate, which slides up over the last screen of the opening, where the
- * dessert is still turning. It is empty on purpose: the owner will say what goes
- * here. Under a screen high, so nobody ever sees only brown.
- */
-.blank {
-  position: relative;
-  z-index: 1;
-  height: 75svh;
-  margin-top: -100svh;
-  background: var(--color-chocolate);
-}
-
 /* All eight desserts. */
 .desserts {
   --display: var(--font-shrikhand);
@@ -18,7 +5,7 @@
   --gut: clamp(1.25rem, 3.2vw, 4rem);
   position: relative;
   z-index: 1;
-  padding: clamp(3rem, 9svh, 7rem) var(--gut) clamp(5rem, 14svh, 9rem);
+  padding: clamp(1rem, 3svh, 3rem) var(--gut) clamp(5rem, 14svh, 9rem);
   background: var(--color-chocolate);
   color: var(--color-cream);
   overflow-x: clip;
@@ -39,37 +26,9 @@
   width: auto;
   height: 1.1em;
 }
-.note {
-  position: relative;
-  width: max-content;
-  margin: 0 3vw clamp(2rem, 7svh, 5rem) auto;
-  font-family: var(--hand);
-  font-size: clamp(1.3rem, 2vw, 2.4rem);
-  font-weight: 700;
-  line-height: 1.2;
-  rotate: -5deg;
-}
-.note svg,
 .every svg {
   color: var(--color-pink);
 }
-.noteLine {
-  top: 98%;
-  left: 0;
-  width: 88%;
-}
-.noteHeart {
-  bottom: -0.1em;
-  left: 102%;
-  width: 1.3em;
-  rotate: 8deg;
-}
-.noteBurst {
-  top: -0.2em;
-  right: 104%;
-  width: 1.2em;
-}
-
 /*
  * Equal boxes, three to a row. Each is a cream frame with the dessert inside, and
  * one line below it: name, price and plus. --tall is the height of a picture.
@@ -563,9 +522,6 @@
   .last {
     display: none;
   }
-  .note {
-    margin-right: 11vw;
-  }
   .head {
     display: block;
     font-size: clamp(3rem, 14vw, 7rem);
@@ -608,20 +564,5 @@
 @media (min-width: 900px), (min-width: 640px) and (min-aspect-ratio: 5/4) {
   .on {
     display: none;
-  }
-}
-
-/* Without movement or 3D there is nothing to slide over, and less to leave out. */
-:global([data-simple="true"]) + .blank {
-  height: 12svh;
-  margin-top: 0;
-}
-@media (scripting: none) {
-  .blank {
-    margin-top: 0;
-  }
-  /* The opening cannot move, so there is nothing to scroll through. */
-  :global(section):has(+ .blank) {
-    height: 100svh;
   }
 }

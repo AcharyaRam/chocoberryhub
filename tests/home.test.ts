@@ -10,7 +10,7 @@ const layout = read("app/(site)/layout.tsx");
 
 test("the home page holds every section, in order", () => {
   const sections = [...home.slice(home.indexOf("<main>")).matchAll(/<([A-Z]\w+) \/>/g)].map(([, name]) => name);
-  assert.deepEqual(sections, ["Opening", "Blank", "DessertGrid", "Cone", "PartyInvitation", "Makers", "OpenTonight"]);
+  assert.deepEqual(sections, ["Opening", "Statement", "DessertGrid", "Cone", "PartyInvitation", "Makers", "OpenTonight"]);
   assert.match(home, /<Listing data=\{stallListing\(\)\} \/>/, "Google is still told about the stall");
 });
 

@@ -34,11 +34,8 @@ test("the four facts are the ones on the printed menus", () => {
 test("scrolling happens in order: turn, facts, into the chocolate, the big line, the glass, its words go up", () => {
   const order = [TURN[0], TURN[1], FACT_TIMES[3], FLOOD[0], SINK[0], SINK[1], PURE, FLOOD[1], POUR[1], LEAVE[0], FILL[0], LEAVE[1], FILL[1], SPIN[0], RISE[0], RISE[1], SPIN[1], LENGTH];
   assert.deepEqual(order, [...order].sort((a, b) => a - b));
-  // With the plain chocolate below it, no more scrolling to the desserts than before the big line
-  // moved up here: 5.8 screens and a section of 1.3. The owner has asked twice for less.
-  const plain = Number(readFileSync("src/components/range/range.module.css", "utf8").match(/\n\.blank \{[^}]*?height: (\d+)svh/)?.[1]) / 100;
-  assert.ok(plain > 0.5 && plain < 1, "empty chocolate never fills more than a screen");
-  assert.ok(LENGTH + plain <= 7.35);
+  // The owner has asked twice for less scrolling, so the opening may not grow.
+  assert.ok(LENGTH <= 6.55);
   // Time to read the big line while it stands still, and the last chocolate is poured before it leaves.
   assert.ok(LEAVE[0] - FLOOD[1] >= 0.5);
   assert.ok(POUR[0] > SINK[1], "nothing is poured before the strawberry has gone in");

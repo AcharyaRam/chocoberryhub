@@ -18,11 +18,10 @@ function below(level: number, time = 0, heights?: Float32Array) {
   return `polygon(${points}104% 140%,-4% 140%)`;
 }
 
-/** Three lines on a phone, one line everywhere else. */
+/** One line on every screen: the owner found three lines on phones a waste of space. */
 const name = (
   <>
-    <span>Choco</span>
-    <span>Berry</span> <span>Hub</span>
+    <span>ChocoBerry</span> <span>Hub</span>
   </>
 );
 
@@ -93,7 +92,8 @@ export function DippedName() {
         onUpdate: draw,
         scrollTrigger: {
           trigger: name,
-          start: "top 92%",
+          // Small letters are at the end of the page almost as soon as they are seen, so there it starts before.
+          start: () => (name.offsetHeight < window.innerHeight * 0.15 ? "top 112%" : "top 92%"),
           end: "max",
           scrub: 0.5,
           onUpdate: (scroll) => {
