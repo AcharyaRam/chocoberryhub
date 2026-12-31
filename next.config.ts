@@ -1,6 +1,13 @@
+import os from "node:os";
 import type { NextConfig } from "next";
 
+const lanHosts = Object.values(os.networkInterfaces())
+  .flat()
+  .filter((info): info is os.NetworkInterfaceInfo => Boolean(info && !info.internal && info.family === "IPv4"))
+  .map((info) => info.address);
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: lanHosts,
   cacheComponents: true,
   partialPrefetching: true,
   devIndicators: false,

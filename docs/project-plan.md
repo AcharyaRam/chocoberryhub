@@ -230,7 +230,7 @@ A convincing 3D strawberry is the hardest part. Chocolate suits 3D well because 
 ### Phase 1: Foundations and style board
 1. **What:** project setup, version history, menu data, and one page showing colours, three headline fonts, buttons, price style and the melting edge.
 2. **Why:** settles the look while changes are still cheap.
-3. **Files:** `CLAUDE.md`, `src/app`, `src/styles`, `src/data/menu.ts`, `src/components/ui`.
+3. **Files:** `src/app`, `src/styles`, `src/data/menu.ts`, `src/components/ui`.
 4. **Result:** a style page you open in your browser. Not the website yet.
 5. **Testing:** every price checked against the menus, text contrast, phone and desktop.
 6. **You approve:** colours, headline font, overall feel.
